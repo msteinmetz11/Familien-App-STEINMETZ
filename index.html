@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Familie">
+<meta name="theme-color" content="#F3F5FA">
+<title>Familie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5FA;--card:#FFFFFF;--ink:#172033;--mut:#5B6478;--line:#E7EAF2;--acc:#C2391B;--ok:#0F6B4E;--okbg:#CDEFE2;--navy:#172033;--head:Fredoka,ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+input,select{font-family:inherit;font-size:16px;color:var(--ink)}
+h1,h2{font-family:var(--head);font-weight:600;margin:0}
+h1{font-size:28px;line-height:1.1}
+h2{font-size:19px}
+.page{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 100px);display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sub{font-size:13px;color:var(--mut);font-weight:500;margin-bottom:3px}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn.acc{background:var(--acc);color:#fff}
+.card{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.link{font-size:13px;font-weight:600;color:var(--acc);min-height:32px}
+.muted{color:var(--mut)}
+.small{font-size:12px}
+.warn{color:var(--acc);font-weight:600}
+.banner{background:#FFF1EC;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600;color:#8F2A12;display:flex;gap:10px;align-items:center}
+.avatars{display:flex;justify-content:space-between}
+.av-item{display:flex;flex-direction:column;align-items:center;gap:3px;width:20%;min-width:0}
+.av{border-radius:50%;font-family:var(--head);font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av-item .n{font-size:12px;font-weight:600}
+.av-item .st{font-size:11px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-item.me .av{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.ev{display:flex;gap:10px;align-items:center;min-height:44px}
+.ev-t{width:46px;font-size:13px;font-weight:600;color:var(--mut);flex-shrink:0}
+.ev-t.all{font-size:11px;line-height:1.2}
+.bar{width:4px;align-self:stretch;min-height:34px;border-radius:2px;flex-shrink:0}
+.ev-main{flex:1;text-align:left;min-width:0;padding:4px 0}
+.ev-title{font-size:14px;font-weight:600}
+.ev-sub{font-size:12px;color:var(--mut);margin-top:1px}
+.btn{height:38px;padding:0 14px;border-radius:12px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;flex-shrink:0}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn.okb{background:var(--okbg);color:var(--ok)}
+.btn.dark{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.45}
+.btn-big{height:50px;border-radius:14px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;width:100%}
+.btn-big.ghost{background:var(--bg);color:var(--ink)}
+.btn-big.danger{background:#FBE7E2;color:#9B2A10}
+.empty{font-size:14px;color:var(--mut);padding:4px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:34px;padding:0 12px;border-radius:17px;background:var(--card);font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--navy);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.week{background:var(--card);border-radius:20px;padding:8px 4px;display:flex;align-items:center}
+.wk-nav{width:28px;height:64px;display:flex;align-items:center;justify-content:center;color:var(--mut);flex-shrink:0}
+.days{flex:1;display:flex;justify-content:space-between}
+.day{width:13.5%;height:66px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.day .wd{font-size:11px;font-weight:600}
+.day .num{font-family:var(--head);font-size:18px;font-weight:600}
+.day .dots{display:flex;gap:2px;height:6px}
+.day .dots span{width:6px;height:6px;border-radius:50%}
+.day.sel{background:var(--navy);color:#fff}
+.day.today:not(.sel) .num{color:var(--acc)}
+.day.hol::after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#F5B700}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:4px 9px;border-radius:9px;background:#FFF4CC;color:#6B4E00}
+.tag.ph{background:#FBE7E2;color:#8F2A12}
+.ride{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px}
+.ride .t{flex:1;min-width:0}
+.pts{background:var(--navy);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.pts .big{font-family:var(--head);font-size:44px;font-weight:600;line-height:1;color:#FFB59E}
+.pts .lab{font-size:12px;font-weight:600;color:#C9D0DE}
+.rank{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600}
+.rank .nm{width:46px}
+.rank .tr{flex:1;height:8px;border-radius:4px;background:#2C3550;overflow:hidden}
+.rank .tr div{height:100%;border-radius:4px}
+.rank .v{width:34px;text-align:right}
+.chore{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 10px;border-radius:14px;background:var(--bg);width:100%;text-align:left}
+.chore.done{background:#EAF7F1}
+.chore:disabled{cursor:default}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid #9AA3B5;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chore.done .box{background:#1FA37A;border-color:#1FA37A}
+.chore .tt{flex:1;font-size:14px;font-weight:600}
+.chore.done .tt{color:var(--mut);text-decoration:line-through}
+.plus{font-size:13px;font-weight:600;color:#8A4A0B;background:#FDE3C8;border-radius:10px;padding:4px 8px}
+.rw{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--bg);border-radius:14px}
+.rw-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog div{height:100%;border-radius:3px;background:#F08A24}
+.mgr{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
+.mgr:last-of-type{border-bottom:none}
+.mgr .t{flex:1;min-width:0}
+.x{width:36px;height:36px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--mut);flex-shrink:0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+.nav-in{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;height:64px;align-items:center}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);min-width:64px;min-height:48px;justify-content:center}
+.nav button.on{color:var(--acc)}
+#sheet .back{position:fixed;inset:0;background:rgba(23,32,51,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sheet .panel{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.fld input,.fld select{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%;-webkit-appearance:none;appearance:none}
+.row2{display:flex;gap:10px}.row2>*{flex:1;min-width:0}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.tg{height:40px;padding:0 12px;border-radius:12px;background:var(--bg);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;border:2px solid transparent}
+.tg.on{border-color:var(--navy);background:#fff}
+.tgs{display:flex;gap:6px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:500;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:420px;margin:0 auto;padding:24px}
+.logo{width:72px;height:72px;border-radius:20px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick button{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+// ======= EINSTELLUNG =======
+// Adresse des Cloudflare Workers eintragen, z.B. 'https://familien-app.DEINNAME.workers.dev'
+// Leer lassen = Demo-Modus (Daten nur auf diesem Handy)
+const API_URL = '';
+// ===========================
+
+// ===== Gemeinsame Logik (App + Cloudflare Worker) =====
+// Jede Änderung ist eine "Operation" {id, t, p}. Beide Seiten wenden sie gleich an.
+
+const MEMBERS = [
+  { id: 'marco', name: 'Marco', role: 'parent', dot: '#2F6FED', bg: '#D6E3FC', fg: '#1D4BB0' },
+  { id: 'steph', name: 'Steph', role: 'parent', dot: '#E0457B', bg: '#FADBE6', fg: '#A3194A' },
+  { id: 'ethan', name: 'Ethan', role: 'child', dot: '#7B5CE6', bg: '#E6DFFB', fg: '#5634C2' },
+  { id: 'mex', name: 'Mex', role: 'child', dot: '#F08A24', bg: '#FDE3C8', fg: '#8A4A0B' },
+  { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
+];
+const MEMBER_IDS = MEMBERS.map(m => m.id);
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest'];
+
+function freshState() {
+  return {
+    v: 0,
+    status: { marco: '', steph: '', ethan: '', mex: '', amy: '' },
+    events: [],
+    rides: {},
+    chores: [
+      { id: 'c1', title: 'Müll rausbringen', who: 'ethan', points: 10, days: [0, 3] },
+      { id: 'c2', title: 'Auto ausräumen nach Einkauf', who: 'ethan', points: 10, days: [5] },
+      { id: 'c3', title: 'Spülmaschine ausräumen', who: 'mex', points: 15, days: [0, 1, 2, 3, 4, 5, 6] },
+      { id: 'c4', title: 'Tisch decken', who: 'mex', points: 10, days: [0, 1, 2, 3, 4] },
+      { id: 'c5', title: 'Tisch abräumen', who: 'amy', points: 10, days: [0, 1, 2, 3, 4, 5, 6] },
+      { id: 'c6', title: 'Zimmer aufräumen', who: 'amy', points: 20, days: [5] }
+    ],
+    done: {},
+    bank: {},
+    rewards: [
+      { id: 'r1', title: '30 Min. extra Bildschirmzeit', cost: 50 },
+      { id: 'r2', title: 'Abendessen aussuchen', cost: 80 },
+      { id: 'r3', title: 'Ein Tag ämtchenfrei', cost: 150 }
+    ],
+    requests: [],
+    seen: []
+  };
+}
+
+function str(x, n) { return String(x == null ? '' : x).trim().slice(0, n); }
+function isDate(x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x)); }
+function isTime(x) { return /^\d{2}:\d{2}$/.test(String(x)); }
+function clampInt(x, a, b) { x = Math.round(Number(x) || 0); return Math.max(a, Math.min(b, x)); }
+function validWho(w) { return MEMBER_IDS.includes(w); }
+
+function cleanEvent(p) {
+  return {
+    id: str(p.id, 40),
+    title: str(p.title, 60) || 'Termin',
+    date: isDate(p.date) ? p.date : '2026-01-01',
+    time: isTime(p.time) ? p.time : '',
+    who: (Array.isArray(p.who) ? p.who : []).filter(validWho),
+    driver: !!p.driver,
+    repeat: p.repeat === 'weekly' ? 'weekly' : 'none',
+    skip: (Array.isArray(p.skip) ? p.skip : []).filter(isDate).slice(-200)
+  };
+}
+
+// Punkte, die jemand insgesamt verdient hat (inkl. archivierter "bank")
+function earned(s, who) {
+  let sum = (s.bank && s.bank[who]) || 0;
+  for (const k in s.done) { const d = s.done[k]; if (d.who === who) sum += d.p; }
+  return sum;
+}
+function balance(s, who) {
+  let spent = 0;
+  for (const q of s.requests) if (q.who === who && q.status !== 'no') spent += q.cost;
+  return earned(s, who) - spent;
+}
+
+function applyOp(s, op, opts) {
+  opts = opts || {};
+  if (!op || typeof op !== 'object') return s;
+  if (op.id && s.seen.includes(op.id)) return s;
+  const p = op.p || {};
+  if (PARENT_OPS.includes(op.t) && opts.parent === false) return s;
+  switch (op.t) {
+    case 'status':
+      if (validWho(p.who)) s.status[p.who] = str(p.text, 30);
+      break;
+    case 'addEvent':
+      if (p.id && !s.events.some(e => e.id === p.id)) s.events.push(cleanEvent(p));
+      break;
+    case 'updateEvent': {
+      const i = s.events.findIndex(e => e.id === p.id);
+      if (i >= 0) s.events[i] = cleanEvent(p);
+      break;
+    }
+    case 'deleteEvent':
+      s.events = s.events.filter(e => e.id !== p.id);
+      for (const k in s.rides) if (k.indexOf(p.id + '|') === 0) delete s.rides[k];
+      break;
+    case 'skipOcc': {
+      const e = s.events.find(e => e.id === p.id);
+      if (e && isDate(p.date) && !e.skip.includes(p.date)) e.skip.push(p.date);
+      break;
+    }
+    case 'ride': {
+      const k = p.id + '|' + p.date;
+      if (p.driver && validWho(p.driver)) s.rides[k] = p.driver; else delete s.rides[k];
+      break;
+    }
+    case 'addChore':
+      if (p.id && validWho(p.who)) s.chores.push({
+        id: str(p.id, 40), title: str(p.title, 40) || 'Ämtchen', who: p.who,
+        points: clampInt(p.points, 1, 500),
+        days: (Array.isArray(p.days) ? p.days : []).map(Number).filter(d => d >= 0 && d <= 6)
+      });
+      break;
+    case 'deleteChore':
+      s.chores = s.chores.filter(c => c.id !== p.id);
+      break;
+    case 'toggleChore': {
+      const c = s.chores.find(c => c.id === p.id);
+      const k = p.id + '|' + p.date;
+      if (p.done && c && isDate(p.date)) s.done[k] = { who: c.who, p: c.points, date: p.date };
+      else delete s.done[k];
+      break;
+    }
+    case 'addReward':
+      if (p.id) s.rewards.push({ id: str(p.id, 40), title: str(p.title, 40) || 'Belohnung', cost: clampInt(p.cost, 1, 5000) });
+      break;
+    case 'deleteReward':
+      s.rewards = s.rewards.filter(r => r.id !== p.id);
+      break;
+    case 'requestReward': {
+      const r = s.rewards.find(r => r.id === p.rewardId);
+      if (r && validWho(p.who) && balance(s, p.who) >= r.cost)
+        s.requests.push({ id: str(p.id, 40), who: p.who, title: r.title, cost: r.cost, status: 'pending', at: str(p.at, 30) });
+      break;
+    }
+    case 'decideRequest': {
+      const q = s.requests.find(q => q.id === p.id);
+      if (q && q.status === 'pending') q.status = p.ok ? 'ok' : 'no';
+      break;
+    }
+  }
+  if (op.id) { s.seen.push(op.id); if (s.seen.length > 300) s.seen = s.seen.slice(-300); }
+  prune(s);
+  return s;
+}
+
+// Alte Daten zusammenfassen, damit der Speicher klein bleibt
+function prune(s) {
+  const keys = Object.keys(s.done);
+  if (keys.length > 2500) {
+    const cutoff = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+    for (const k of keys) {
+      const d = s.done[k];
+      if (d.date < cutoff) { s.bank[d.who] = (s.bank[d.who] || 0) + d.p; delete s.done[k]; }
+    }
+  }
+  if (s.requests.length > 150) {
+    const keep = s.requests.filter(q => q.status === 'pending');
+    const old = s.requests.filter(q => q.status !== 'pending');
+    for (const q of old.slice(0, old.length - 100)) if (q.status === 'ok') s.bank[q.who] = (s.bank[q.who] || 0) - q.cost;
+    s.requests = old.slice(-100).concat(keep);
+  }
+}
+
+
+// ---------- Hilfen ----------
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const DEMO = !API_URL;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = o => JSON.parse(JSON.stringify(o));
+const M = id => MEMBERS.find(m => m.id === id);
+const KIDS = MEMBERS.filter(m => m.role === 'child');
+
+const pad = n => String(n).padStart(2, '0');
+const ds = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const pd = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const today = () => ds(new Date());
+const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
+const dow = s => (pd(s).getDay() + 6) % 7;
+const mondayOf = s => addDays(s, -dow(s));
+const diffDays = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const fmtLong = s => { const d = pd(s); return WDL[dow(s)] + ', ' + d.getDate() + '. ' + MON[d.getMonth()]; };
+const fmtShort = s => { const d = pd(s); return WD[dow(s)] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+
+// ---------- Ferien & Feiertage Luxemburg (Quelle: guichet.public.lu) ----------
+const SCHOOL = [
+  ['2026-10-31', '2026-11-08', 'Allerheiligenferien'],
+  ['2026-12-19', '2027-01-03', 'Weihnachtsferien'],
+  ['2027-02-06', '2027-02-14', 'Fastnachtsferien'],
+  ['2027-03-27', '2027-04-11', 'Osterferien'],
+  ['2027-05-29', '2027-06-06', 'Pfingstferien'],
+  ['2027-07-16', '2027-09-14', 'Sommerferien'],
+  ['2027-10-30', '2027-11-07', 'Allerheiligenferien'],
+  ['2027-12-18', '2028-01-02', 'Weihnachtsferien'],
+  ['2028-02-12', '2028-02-20', 'Fastnachtsferien'],
+  ['2028-04-01', '2028-04-16', 'Osterferien'],
+  ['2028-05-27', '2028-06-04', 'Pfingstferien'],
+  ['2028-07-15', '2028-09-14', 'Sommerferien']
+];
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+    f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return y + '-' + pad(month) + '-' + pad(day);
+}
+const PH_CACHE = {};
+function publicHolidays(y) {
+  if (PH_CACHE[y]) return PH_CACHE[y];
+  const e = easter(y), r = {};
+  r[y + '-01-01'] = 'Neujahr';
+  r[addDays(e, 1)] = 'Ostermontag';
+  r[y + '-05-01'] = 'Tag der Arbeit';
+  r[y + '-05-09'] = 'Europatag';
+  r[addDays(e, 39)] = 'Christi Himmelfahrt';
+  r[addDays(e, 50)] = 'Pfingstmontag';
+  r[y + '-06-23'] = 'Nationalfeiertag';
+  r[y + '-08-15'] = 'Mariä Himmelfahrt';
+  r[y + '-11-01'] = 'Allerheiligen';
+  r[y + '-12-25'] = 'Weihnachten';
+  r[y + '-12-26'] = 'Stephanstag';
+  return (PH_CACHE[y] = r);
+}
+function dayInfo(s) {
+  const ph = publicHolidays(+s.slice(0, 4))[s];
+  const sh = SCHOOL.find(r => s >= r[0] && s <= r[1]);
+  const extra = s.slice(5) === '12-06' ? 'Kleeschen' : '';
+  return { ph: ph || '', sh: sh ? sh[2] : '', extra };
+}
+function holidayBanner(t) {
+  const cur = SCHOOL.find(r => t >= r[0] && t <= r[1]);
+  if (cur) { const left = diffDays(t, cur[1]); return cur[2] + ' – noch ' + (left === 0 ? 'heute' : left + ' Tage'); }
+  const next = SCHOOL.find(r => r[0] > t);
+  if (next) { const n = diffDays(t, next[0]); if (n <= 28) return n === 1 ? next[2] + ' beginnen morgen!' : next[2] + ' in ' + n + ' Tagen'; }
+  return '';
+}
+
+// ---------- Zustand ----------
+let state = LS.get('fa_state', null) || freshState();
+let pending = LS.get('fa_pending', []);
+let me = LS.get('fa_me', null);
+let famCode = LS.get('fa_code', '');
+let parentCode = LS.get('fa_pcode', '');
+const ui = { tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
+
+const isParent = () => me && M(me).role === 'parent';
+function persist() { LS.set('fa_state', state); LS.set('fa_pending', pending); }
+
+function dispatch(t, p) {
+  const op = { id: uid(), t, p };
+  state = applyOp(clone(state), op, {});
+  if (!DEMO) pending.push(op);
+  persist();
+  renderMain();
+  flush();
+}
+
+// ---------- Sync mit Cloudflare ----------
+let flushing = false;
+async function api(path, body, pcode) {
+  const r = await fetch(API_URL.replace(/\/$/, '') + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Family-Code': famCode, 'X-Parent-Code': pcode != null ? pcode : (parentCode || '') },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function adopt(server) {
+  state = pending.reduce((s, o) => applyOp(s, o, {}), clone(server));
+  ui.lastSync = new Date(); ui.syncErr = false;
+  persist();
+}
+async function flush() {
+  if (DEMO || flushing || !pending.length || !famCode) return;
+  flushing = true;
+  const batch = pending.slice();
+  try {
+    const r = await api('/api/op', { ops: batch });
+    pending = pending.slice(batch.length);
+    adopt(r.state);
+    if (r.rejected) toast('Das dürfen nur Marco & Steph ändern.');
+    renderMain();
+  } catch (e) {
+    ui.syncErr = true;
+    if (e.status === 401) return logout(true);
+    setTimeout(flush, 5000);
+  } finally { flushing = false; }
+}
+async function pull() {
+  if (DEMO || !famCode || flushing) return;
+  if (pending.length) return flush();
+  try {
+    const r = await api('/api/state');
+    const changed = r.state.v !== state.v;
+    adopt(r.state);
+    if (changed) renderMain(); else if (ui.tab === 'profil') renderMain();
+  } catch (e) {
+    ui.syncErr = true;
+    if (e.status === 401) logout(true);
+  }
+}
+setInterval(pull, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pull(); if (ui.sel < today()) { ui.sel = today(); ui.week = mondayOf(today()); renderMain(); } } });
+window.addEventListener('online', flush);
+
+function logout(bad) {
+  famCode = ''; parentCode = ''; me = null;
+  LS.del('fa_code'); LS.del('fa_pcode'); LS.del('fa_me');
+  if (bad) toast('Familien-Code ungültig.');
+  renderMain();
+}
+
+// ---------- Daten-Abfragen ----------
+function occursOn(e, s) {
+  if (e.skip && e.skip.includes(s)) return false;
+  if (e.repeat === 'weekly') return s >= e.date && dow(s) === dow(e.date);
+  return e.date === s;
+}
+const eventsOn = s => state.events.filter(e => occursOn(e, s)).sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
+const choresFor = (who, d) => state.chores.filter(c => c.who === who && c.days.includes(dow(d)));
+const isDone = (c, d) => !!state.done[c.id + '|' + d];
+function weekPoints(who, ws) {
+  const we = addDays(ws, 6); let s = 0;
+  for (const k in state.done) { const d = state.done[k]; if (d.who === who && d.date >= ws && d.date <= we) s += d.p; }
+  return s;
+}
+function openRides(from, days) {
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i);
+    for (const e of eventsOn(d)) if (e.driver && !state.rides[e.id + '|' + d]) out.push({ e, d });
+  }
+  return out;
+}
+
+// ---------- Bausteine ----------
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.8l6.1-.9z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>',
+  right: '<path d="M9 5l7 7-7 7"/>',
+  car: '<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>'
+};
+const svg = (n, sz, sw, col) => `<svg width="${sz || 22}" height="${sz || 22}" viewBox="0 0 24 24" fill="none" stroke="${col || 'currentColor'}" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const avatar = (m, sz) => `<span class="av" style="width:${sz}px;height:${sz}px;background:${m.bg};color:${m.fg};font-size:${Math.round(sz * 0.4)}px">${m.name[0]}</span>`;
+
+function eventRow(e, d) {
+  const who = e.who.map(M).filter(Boolean);
+  const color = who.length === 1 ? who[0].dot : '#172033';
+  let sub = esc(who.length ? who.map(m => m.name).join(', ') : 'Alle');
+  let action = '';
+  if (e.driver) {
+    const drv = state.rides[e.id + '|' + d];
+    if (drv) {
+      sub += ' · ' + (drv === me ? '<b style="color:#0F6B4E">Du fährst</b>' : esc(M(drv).name) + ' fährt');
+      if (drv === me) action = `<button class="btn okb" data-a="ride" data-id="${e.id}" data-date="${d}" data-d="" aria-label="Fahrt zurückgeben">${svg('check', 18, 2.5)}</button>`;
+    } else {
+      sub += ' · <span class="warn">Fahrt offen</span>';
+      action = `<button class="btn" data-a="ride" data-id="${e.id}" data-date="${d}" data-d="${me}">Ich fahre</button>`;
+    }
+  }
+  const t = e.time ? `<div class="ev-t">${e.time}</div>` : `<div class="ev-t all">Ganzer Tag</div>`;
+  return `<div class="ev">${t}<span class="bar" style="background:${color}"></span><button class="ev-main" data-a="editEvent" data-id="${e.id}" data-date="${d}"><div class="ev-title">${esc(e.title)}${e.repeat === 'weekly' ? ' <span class="muted small">↻</span>' : ''}</div><div class="ev-sub">${sub}</div></button>${action}</div>`;
+}
+
+function choreBtn(c, d, can) {
+  const done = isDone(c, d);
+  return `<button class="chore${done ? ' done' : ''}" data-a="chore" data-id="${c.id}" data-date="${d}" ${can ? '' : 'disabled'} aria-pressed="${done}"><span class="box">${done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(c.title)}</span><span class="plus">+${c.points}</span></button>`;
+}
+
+function nav() {
+  const it = (id, ic, l) => `<button class="${ui.tab === id ? 'on' : ''}" data-a="tab" data-tab="${id}">${svg(ic)}${l}</button>`;
+  return `<nav class="nav"><div class="nav-in">${it('heute', 'home', 'Heute')}${it('kalender', 'cal', 'Kalender')}${it('aemtchen', 'star', 'Ämtchen')}${it('profil', 'user', 'Profil')}</div></nav>`;
+}
+
+// ---------- Ansichten ----------
+function viewHeute() {
+  const t = today(), meM = M(me);
+  const h = new Date().getHours();
+  const greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+  const ban = holidayBanner(t);
+  const info = dayInfo(t);
+  const evs = eventsOn(t);
+  let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div><button class="icon-btn" data-a="newEvent" aria-label="Termin hinzufügen">${svg('plus')}</button></div>`;
+  if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
+  html += `<div class="avatars">${MEMBERS.map(m => {
+    const st = esc(state.status[m.id] || '–');
+    return m.id === me
+      ? `<button class="av-item me" data-a="status" aria-label="Meinen Status ändern">${avatar(m, 46)}<span class="n">${esc(m.name)}</span><span class="st">${st}</span></button>`
+      : `<div class="av-item">${avatar(m, 46)}<span class="n">${esc(m.name)}</span><span class="st">${st}</span></div>`;
+  }).join('')}</div>`;
+  html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="tab" data-tab="kalender">Kalender</button></div>${evs.length ? evs.map(e => eventRow(e, t)).join('') : '<div class="empty">Heute steht nichts an.</div>'}</section>`;
+
+  const rides = openRides(addDays(t, 1), 7);
+  if (rides.length) html += `<section class="card"><div class="card-h"><h2>Offene Fahrten</h2><span class="small warn">${rides.length} in 7 Tagen</span></div>${rides.slice(0, 3).map(r => rideRow(r)).join('')}</section>`;
+
+  if (meM.role === 'child') {
+    const mine = choresFor(me, t);
+    if (mine.length) html += `<section class="card"><div class="card-h"><h2>Meine Ämtchen</h2><span class="small muted">${mine.filter(c => isDone(c, t)).length}/${mine.length}</span></div>${mine.map(c => choreBtn(c, t, true)).join('')}</section>`;
+  } else {
+    const rows = KIDS.map(k => { const cs = choresFor(k.id, t); if (!cs.length) return ''; const dn = cs.filter(c => isDone(c, t)).length;
+      return `<div class="rank" style="color:#172033"><span class="nm">${esc(k.name)}</span><div class="tr" style="background:#E7EAF2"><div style="width:${Math.round(dn / cs.length * 100)}%;background:${k.dot}"></div></div><span class="v muted">${dn}/${cs.length}</span></div>`; }).join('');
+    const pend = state.requests.filter(q => q.status === 'pending').length;
+    if (rows || pend) html += `<section class="card"><div class="card-h"><h2>Ämtchen heute</h2><button class="link" data-a="tab" data-tab="aemtchen">${pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') : 'Details'}</button></div>${rows}</section>`;
+  }
+
+  const ws = mondayOf(t);
+  const board = KIDS.map(k => ({ k, p: weekPoints(k.id, ws) })).sort((a, b) => b.p - a.p);
+  if (board[0].p > 0) {
+    const c = board[0];
+    html += `<button class="pts" data-a="tab" data-tab="aemtchen" style="text-align:left"><div class="lab">Wochen-Champion</div><div style="display:flex;align-items:center;gap:12px">${avatar(c.k, 44)}<div><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(c.k.name)}</div><div class="lab">${board[1] ? esc(board[1].k.name) + ': ' + board[1].p + ' P' : ''}</div></div><div class="big" style="margin-left:auto;font-size:34px">${c.p} P</div></div></button>`;
+  }
+  return html;
+}
+
+function rideRow(r) {
+  const who = r.e.who.map(M).filter(Boolean).map(m => m.name).join(', ');
+  return `<div class="ride">${svg('car', 22)}<div class="t"><div style="font-size:14px;font-weight:600">${esc(r.e.title)}${who && r.e.title.indexOf(who) < 0 ? ' · ' + esc(who) : ''}</div><div class="small muted">${fmtShort(r.d)}${r.e.time ? ' · ' + r.e.time : ''}</div></div><button class="btn" data-a="ride" data-id="${r.e.id}" data-date="${r.d}" data-d="${me}">Übernehmen</button></div>`;
+}
+
+function viewKalender() {
+  const t = today(), ws = ui.week, sel = ui.sel;
+  const f = ui.filter;
+  const match = e => f === 'all' || !e.who.length || e.who.includes(f);
+  const d0 = pd(ws), d6 = pd(addDays(ws, 6));
+  const monthLbl = d0.getMonth() === d6.getMonth() ? MON[d0.getMonth()] + ' ' + d0.getFullYear() : MON[d0.getMonth()].slice(0, 3) + ' – ' + MON[d6.getMonth()].slice(0, 3) + ' ' + d6.getFullYear();
+  let html = `<div class="top"><div><div class="sub">${monthLbl}</div><h1>Kalender</h1></div><button class="icon-btn acc" data-a="newEvent" aria-label="Termin hinzufügen">${svg('plus', 22, 2.5)}</button></div>`;
+  html += `<div class="chips"><button class="chip${f === 'all' ? ' on' : ''}" data-a="filter" data-f="all">Alle</button>${MEMBERS.map(m => `<button class="chip${f === m.id ? ' on' : ''}" data-a="filter" data-f="${m.id}"><span class="dot" style="background:${m.dot}"></span>${esc(m.name)}</button>`).join('')}</div>`;
+  let days = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), inf = dayInfo(d);
+    const cols = eventsOn(d).filter(match).slice(0, 3).map(e => { const w = e.who.map(M).filter(Boolean); return w.length === 1 ? w[0].dot : '#172033'; });
+    days += `<button class="day${d === sel ? ' sel' : ''}${d === t ? ' today' : ''}${inf.sh || inf.ph ? ' hol' : ''}" data-a="day" data-d="${d}" aria-label="${fmtLong(d)}"><span class="wd">${WD[i]}</span><span class="num">${pd(d).getDate()}</span><span class="dots">${cols.map(c => `<span style="background:${c}"></span>`).join('')}</span></button>`;
+  }
+  html += `<div class="week"><button class="wk-nav" data-a="week" data-n="-7" aria-label="Vorherige Woche">${svg('left', 20)}</button><div class="days">${days}</div><button class="wk-nav" data-a="week" data-n="7" aria-label="Nächste Woche">${svg('right', 20)}</button></div>`;
+  const inf = dayInfo(sel);
+  const tags = [inf.ph && `<span class="tag ph">${esc(inf.ph)}</span>`, inf.sh && `<span class="tag">${esc(inf.sh)}</span>`, inf.extra && `<span class="tag">${esc(inf.extra)}</span>`].filter(Boolean).join('');
+  const evs = eventsOn(sel).filter(match);
+  html += `<section class="card"><div class="card-h"><h2>${sel === t ? 'Heute, ' + pd(sel).getDate() + '. ' + MON[pd(sel).getMonth()] : fmtLong(sel)}</h2>${sel !== t ? '<button class="link" data-a="goToday">Heute</button>' : ''}</div>${tags ? `<div class="tags">${tags}</div>` : ''}${evs.length ? evs.map(e => eventRow(e, sel)).join('') : `<div class="empty">Keine Termine.</div>`}<button class="btn ghost" data-a="newEvent" style="align-self:flex-start">+ Termin am ${fmtShort(sel)}</button></section>`;
+  const rides = openRides(t, 14);
+  html += `<section class="card"><div class="card-h"><h2>Fahrdienst-Börse</h2><span class="small ${rides.length ? 'warn' : 'muted'}">${rides.length} offen</span></div>${rides.length ? rides.map(rideRow).join('') : '<div class="empty">Alle Fahrten der nächsten 2 Wochen sind vergeben.</div>'}</section>`;
+  html += `<div class="sync">${svg('check', 16)}Schulferien &amp; Feiertage Luxemburg sind eingeblendet</div>`;
+  return html;
+}
+
+function viewAemtchen() {
+  const t = today(), ws = mondayOf(t);
+  if (!ui.choreWho) ui.choreWho = M(me).role === 'child' ? me : KIDS[0].id;
+  const who = ui.choreWho, wm = M(who);
+  const canTick = who === me || isParent();
+  let html = `<div class="top"><div><div class="sub">Punkte &amp; Belohnungen</div><h1>Ämtchen</h1></div></div>`;
+  html += `<div class="chips">${KIDS.map(k => `<button class="chip${who === k.id ? ' on' : ''}" data-a="choreWho" data-w="${k.id}"><span class="dot" style="background:${k.dot}"></span>${esc(k.name)}${k.id === me ? ' (ich)' : ''}</button>`).join('')}</div>`;
+  const wp = weekPoints(who, ws), bal = balance(state, who);
+  const board = KIDS.map(k => ({ k, p: weekPoints(k.id, ws) })).sort((a, b) => b.p - a.p);
+  const max = Math.max(1, ...board.map(b => b.p));
+  const rank = board.findIndex(b => b.k.id === who) + 1;
+  const ahead = rank > 1 ? board[rank - 2] : null;
+  html += `<div class="pts"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lab">${who === me ? 'Deine' : esc(wm.name) + 's'} Punkte diese Woche</div><div class="big" style="margin-top:4px">${wp}</div></div><div style="text-align:right"><div style="font-family:var(--head);font-size:22px;font-weight:600">Platz ${rank}</div><div class="lab">${ahead ? 'Noch ' + (ahead.p - wp + 1) + ' P bis ' + esc(ahead.k.name) : wp > 0 ? 'An der Spitze!' : 'Los geht\'s!'}</div></div></div>`;
+  html += board.map(b => `<div class="rank"><span class="nm">${esc(b.k.name)}</span><div class="tr"><div style="width:${Math.round(b.p / max * 100)}%;background:${b.k.dot}"></div></div><span class="v">${b.p}</span></div>`).join('');
+  html += `<div class="lab">Punktekonto zum Einlösen: <b style="color:#fff">${bal} P</b></div></div>`;
+
+  const cs = choresFor(who, t);
+  html += `<section class="card"><div class="card-h"><h2>Ämtchen heute</h2><span class="small muted">${cs.filter(c => isDone(c, t)).length}/${cs.length}</span></div>${cs.length ? cs.map(c => choreBtn(c, t, canTick)).join('') : '<div class="empty">Heute keine Ämtchen – frei!</div>'}</section>`;
+
+  const myReq = state.requests.filter(q => q.who === who && q.status === 'pending');
+  html += `<section class="card"><h2>Belohnungen</h2>${myReq.map(q => `<div class="rw" style="background:#FFF4CC"><div class="rw-top"><b style="font-size:14px">${esc(q.title)}</b><span class="small" style="color:#6B4E00;font-weight:600">wartet auf Freigabe</span></div></div>`).join('')}${state.rewards.map(r => {
+    const ok = bal >= r.cost;
+    const btn = who === me ? `<button class="btn" data-a="redeem" data-id="${r.id}" ${ok ? '' : 'disabled'}>Einlösen</button>` : '';
+    return `<div class="rw"><div class="rw-top"><div><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte${ok ? '' : ' · noch ' + (r.cost - bal)}</div></div>${btn}</div><div class="prog"><div style="width:${Math.min(100, Math.round(Math.max(0, bal) / r.cost * 100))}%"></div></div></div>`;
+  }).join('') || '<div class="empty">Noch keine Belohnungen.</div>'}</section>`;
+
+  if (isParent()) {
+    const pend = state.requests.filter(q => q.status === 'pending');
+    if (pend.length) html += `<section class="card"><div class="card-h"><h2>Anfragen</h2><span class="small warn">${pend.length} offen</span></div>${pend.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:#fff" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
+    const all = state.chores.filter(c => c.who === who);
+    html += `<section class="card"><div class="card-h"><h2>Ämtchen von ${esc(wm.name)}</h2><span class="small muted">Eltern</span></div>${all.map(c => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(c.title)}</div><div class="small muted">${c.days.length === 7 ? 'Täglich' : c.days.slice().sort().map(d => WD[d]).join(', ')} · ${c.points} P</div></div><button class="x" data-a="delChore" data-id="${c.id}" aria-label="${esc(c.title)} löschen">${svg('x', 16)}</button></div>`).join('') || '<div class="empty">Noch keine Ämtchen.</div>'}<button class="btn dark" data-a="newChore">+ Neues Ämtchen</button></section>`;
+    html += `<section class="card"><div class="card-h"><h2>Belohnungen verwalten</h2></div>${state.rewards.map(r => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte</div></div><button class="x" data-a="delReward" data-id="${r.id}" aria-label="${esc(r.title)} löschen">${svg('x', 16)}</button></div>`).join('')}<button class="btn ghost" data-a="newReward">+ Neue Belohnung</button></section>`;
+  }
+  return html;
+}
+
+function viewProfil() {
+  const m = M(me);
+  let sync;
+  if (DEMO) sync = 'Demo-Modus: Daten bleiben nur auf diesem Gerät. Für alle Handys den Cloudflare-Speicher einrichten (siehe Anleitung).';
+  else if (ui.syncErr) sync = 'Gerade keine Verbindung – Änderungen werden nachgeschickt' + (pending.length ? ' (' + pending.length + ' wartend)' : '') + '.';
+  else sync = 'Verbunden' + (ui.lastSync ? ' · aktualisiert ' + pad(ui.lastSync.getHours()) + ':' + pad(ui.lastSync.getMinutes()) : '');
+  const standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return `<div class="top"><div><div class="sub">Einstellungen</div><h1>Profil</h1></div></div>
+  <section class="card"><div style="display:flex;align-items:center;gap:14px">${avatar(m, 56)}<div style="flex:1"><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(m.name)}</div><div class="small muted">${m.role === 'parent' ? 'Elternteil' : 'Kind'}${isParent() && !DEMO ? ' · Eltern-Rechte aktiv' : ''}</div></div></div><button class="btn ghost" data-a="switchUser">Profil wechseln</button></section>
+  <section class="card"><h2>Synchronisierung</h2><div class="sync">${svg(DEMO ? 'x' : ui.syncErr ? 'x' : 'check', 16)}<span>${esc(sync)}</span></div>${DEMO ? '' : '<button class="btn ghost" data-a="sync">Jetzt aktualisieren</button>'}</section>
+  ${standalone ? '' : `<section class="card"><h2>Als App installieren</h2><div class="small muted" style="font-size:14px;line-height:1.5">In Safari unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet die Familien-App wie eine normale App.</div></section>`}
+  ${DEMO ? '<button class="btn-big danger" data-a="resetDemo">Demo-Daten zurücksetzen</button>' : '<button class="btn-big ghost" data-a="logout">Abmelden</button>'}`;
+}
+
+function viewLoginCode() {
+  return `<div class="login"><img class="logo" src="icon-192.png" alt=""><div><h1>Familien-App</h1><div class="muted" style="margin-top:6px">Gib euren Familien-Code ein.</div></div>
+  <label class="fld">Familien-Code<input id="f-code" type="password" autocomplete="current-password" autocapitalize="off"></label>
+  <button class="btn-big" data-a="loginCode">Weiter</button></div>`;
+}
+function viewPick() {
+  return `<div class="login"><div><h1>Wer bist du?</h1><div class="muted" style="margin-top:6px">Wähle dein Profil.</div></div>
+  <div class="pick">${MEMBERS.map(m => `<button data-a="pick" data-w="${m.id}">${avatar(m, 56)}<span>${esc(m.name)}</span><span class="small muted">${m.role === 'parent' ? 'Eltern' : 'Kind'}</span></button>`).join('')}</div></div>`;
+}
+
+// ---------- Rendern ----------
+function renderMain() {
+  const app = document.getElementById('app');
+  if (!DEMO && !famCode) { app.innerHTML = viewLoginCode(); return; }
+  if (!me || !M(me)) { app.innerHTML = viewPick(); return; }
+  const v = { heute: viewHeute, kalender: viewKalender, aemtchen: viewAemtchen, profil: viewProfil }[ui.tab] || viewHeute;
+  app.innerHTML = `<main class="page">${v()}</main>${nav()}`;
+}
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function openSheet(inner) {
+  document.getElementById('sheet').innerHTML = `<div class="back" data-a="closeSheet"><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div></div>`;
+}
+function closeSheet() { document.getElementById('sheet').innerHTML = ''; }
+const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+const onVals = id => [...document.querySelectorAll('#' + id + ' .tg.on')].map(b => b.dataset.v);
+
+function eventSheet(e, occDate) {
+  const edit = !!e;
+  e = e || { title: '', date: ui.tab === 'kalender' ? ui.sel : today(), time: '', who: [], driver: false, repeat: 'none' };
+  let html = `<h2>${edit ? 'Termin bearbeiten' : 'Neuer Termin'}</h2>
+  <label class="fld">Was?<input id="f-title" value="${esc(e.title)}" placeholder="z.B. Basketball-Training" maxlength="60"></label>
+  <div class="row2"><label class="fld">${e.repeat === 'weekly' ? 'Ab' : 'Datum'}<input id="f-date" type="date" value="${e.date}"></label><label class="fld">Uhrzeit<input id="f-time" type="time" value="${e.time}"></label></div>
+  <div class="fld">Für wen?<div class="tgs" id="f-who">${MEMBERS.map(m => `<button class="tg${e.who.includes(m.id) ? ' on' : ''}" data-a="tgl" data-v="${m.id}"><span class="dot" style="background:${m.dot}"></span>${esc(m.name)}</button>`).join('')}</div></div>
+  <label class="fld">Wiederholen<select id="f-repeat"><option value="none"${e.repeat !== 'weekly' ? ' selected' : ''}>Einmalig</option><option value="weekly"${e.repeat === 'weekly' ? ' selected' : ''}>Jede Woche</option></select></label>
+  <label class="check"><input type="checkbox" id="f-driver"${e.driver ? ' checked' : ''}>Fahrer gesucht (Fahrdienst-Börse)</label>
+  <button class="btn-big" data-a="saveEvent" data-id="${edit ? e.id : ''}">Speichern</button>`;
+  if (edit) {
+    if (e.repeat === 'weekly') html += `<button class="btn-big ghost" data-a="skipOcc" data-id="${e.id}" data-date="${occDate}">Nur ${fmtShort(occDate)} absagen</button><button class="btn-big danger" data-a="delEvent" data-id="${e.id}">Ganze Serie löschen</button>`;
+    else html += `<button class="btn-big danger" data-a="delEvent" data-id="${e.id}">Löschen</button>`;
+  }
+  openSheet(html);
+}
+
+// ---------- Aktionen ----------
+const A = {
+  tab(d) { ui.tab = d.tab; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
+  closeSheet(d, el, ev) { if (ev.target === el) closeSheet(); },
+  filter(d) { ui.filter = d.f; renderMain(); },
+  day(d) { ui.sel = d.d; renderMain(); },
+  week(d) { ui.week = addDays(ui.week, +d.n); ui.sel = ui.week <= today() && today() <= addDays(ui.week, 6) ? today() : ui.week; renderMain(); },
+  goToday() { ui.sel = today(); ui.week = mondayOf(today()); renderMain(); },
+  choreWho(d) { ui.choreWho = d.w; renderMain(); },
+  ride(d) { dispatch('ride', { id: d.id, date: d.date, driver: d.d || null }); toast(d.d ? 'Danke! Du fährst.' : 'Fahrt wieder offen.'); },
+  chore(d) {
+    const c = state.chores.find(c => c.id === d.id); if (!c) return;
+    const done = !isDone(c, d.date);
+    dispatch('toggleChore', { id: d.id, date: d.date, done });
+    if (done) toast('+' + c.points + ' Punkte!');
+  },
+  redeem(d) {
+    const r = state.rewards.find(r => r.id === d.id); if (!r) return;
+    if (!confirm('„' + r.title + '“ für ' + r.cost + ' Punkte einlösen?')) return;
+    dispatch('requestReward', { id: uid(), rewardId: r.id, who: me, at: new Date().toISOString() });
+    toast('Anfrage an Marco & Steph geschickt.');
+  },
+  decide(d) { dispatch('decideRequest', { id: d.id, ok: !!d.ok }); toast(d.ok ? 'Freigegeben.' : 'Abgelehnt.'); },
+  delChore(d) { if (confirm('Dieses Ämtchen löschen?')) dispatch('deleteChore', { id: d.id }); },
+  delReward(d) { if (confirm('Diese Belohnung löschen?')) dispatch('deleteReward', { id: d.id }); },
+  newEvent() { eventSheet(null); },
+  editEvent(d) { const e = state.events.find(e => e.id === d.id); if (e) eventSheet(e, d.date); },
+  tgl(d, el) { el.classList.toggle('on'); },
+  tglOne(d, el) { el.parentElement.querySelectorAll('.tg').forEach(b => b.classList.remove('on')); el.classList.add('on'); },
+  saveEvent(d) {
+    const title = val('f-title').trim(), date = val('f-date');
+    if (!title) return toast('Bitte einen Titel eingeben.');
+    if (!date) return toast('Bitte ein Datum wählen.');
+    const old = d.id ? state.events.find(e => e.id === d.id) : null;
+    const p = { id: d.id || uid(), title, date, time: val('f-time'), who: onVals('f-who'), driver: document.getElementById('f-driver').checked, repeat: val('f-repeat'), skip: old ? old.skip : [] };
+    dispatch(d.id ? 'updateEvent' : 'addEvent', p);
+    closeSheet();
+    if (!d.id && ui.tab === 'kalender') { ui.sel = date; ui.week = mondayOf(date); renderMain(); }
+    toast('Gespeichert.');
+  },
+  skipOcc(d) { dispatch('skipOcc', { id: d.id, date: d.date }); closeSheet(); toast('Termin am ' + fmtShort(d.date) + ' abgesagt.'); },
+  delEvent(d) { if (!confirm('Termin wirklich löschen?')) return; dispatch('deleteEvent', { id: d.id }); closeSheet(); },
+  status() {
+    const cur = state.status[me] || '';
+    const quick = ['Zuhause', 'Schule', 'Lycée', 'Arbeit', 'Homeoffice', 'Training', 'Unterwegs', 'Bei Freunden'];
+    openSheet(`<h2>Wo bist du?</h2><div class="tgs">${quick.map(q => `<button class="tg${q === cur ? ' on' : ''}" data-a="setStatus" data-v="${q}">${q}</button>`).join('')}</div>
+    <label class="fld">Oder eigener Text<input id="f-status" value="${esc(quick.includes(cur) ? '' : cur)}" maxlength="30" placeholder="z.B. zurück um 19 Uhr"></label>
+    <button class="btn-big" data-a="setStatus" data-v="">Speichern</button><button class="btn-big ghost" data-a="setStatus" data-v="-">Status leeren</button>`);
+  },
+  setStatus(d) {
+    const text = d.v === '-' ? '' : d.v || val('f-status').trim();
+    dispatch('status', { who: me, text }); closeSheet();
+  },
+  newChore() {
+    const who = ui.choreWho;
+    openSheet(`<h2>Neues Ämtchen</h2><label class="fld">Was?<input id="f-title" maxlength="40" placeholder="z.B. Hund füttern"></label>
+    <div class="fld">Für wen?<div class="tgs" id="f-who">${MEMBERS.map(m => `<button class="tg${m.id === who ? ' on' : ''}" data-a="tglOne" data-v="${m.id}"><span class="dot" style="background:${m.dot}"></span>${esc(m.name)}</button>`).join('')}</div></div>
+    <div class="fld">An welchen Tagen?<div class="tgs" id="f-days">${WD.map((w, i) => `<button class="tg on" data-a="tgl" data-v="${i}">${w}</button>`).join('')}</div></div>
+    <label class="fld">Punkte<input id="f-pts" type="number" inputmode="numeric" value="10" min="1" max="500"></label>
+    <button class="btn-big" data-a="saveChore">Speichern</button>`);
+  },
+  saveChore() {
+    const title = val('f-title').trim(), who = onVals('f-who')[0], days = onVals('f-days').map(Number);
+    if (!title) return toast('Bitte einen Namen eingeben.');
+    if (!who) return toast('Bitte eine Person wählen.');
+    if (!days.length) return toast('Bitte mindestens einen Tag wählen.');
+    dispatch('addChore', { id: uid(), title, who, points: val('f-pts'), days }); closeSheet();
+  },
+  newReward() {
+    openSheet(`<h2>Neue Belohnung</h2><label class="fld">Was?<input id="f-title" maxlength="40" placeholder="z.B. Kinoabend"></label>
+    <label class="fld">Kostet Punkte<input id="f-cost" type="number" inputmode="numeric" value="100" min="1"></label>
+    <button class="btn-big" data-a="saveReward">Speichern</button>`);
+  },
+  saveReward() {
+    const title = val('f-title').trim(); if (!title) return toast('Bitte einen Namen eingeben.');
+    dispatch('addReward', { id: uid(), title, cost: val('f-cost') }); closeSheet();
+  },
+  async loginCode() {
+    const c = val('f-code').trim(); if (!c) return;
+    famCode = c;
+    try { await api('/api/check', null, ''); LS.set('fa_code', c); renderMain(); pull(); }
+    catch (e) { famCode = ''; toast(e.status === 401 ? 'Code stimmt nicht.' : 'Keine Verbindung zum Server.'); }
+  },
+  pick(d) {
+    const m = M(d.w);
+    if (m.role === 'parent' && !DEMO && !parentCode) {
+      openSheet(`<h2>Eltern-Code</h2><div class="muted small" style="font-size:14px">Damit nur Marco &amp; Steph Ämtchen und Belohnungen verwalten.</div><label class="fld">Eltern-Code<input id="f-pcode" type="password" autocapitalize="off"></label><button class="btn-big" data-a="parentCode" data-w="${m.id}">Bestätigen</button>`);
+      return;
+    }
+    me = m.id; LS.set('fa_me', me); ui.choreWho = null; ui.tab = 'heute'; renderMain();
+  },
+  async parentCode(d) {
+    const c = val('f-pcode').trim(); if (!c) return;
+    try {
+      const r = await api('/api/check', null, c);
+      if (!r.parent) return toast('Eltern-Code stimmt nicht.');
+      parentCode = c; LS.set('fa_pcode', c); me = d.w; LS.set('fa_me', me); closeSheet(); ui.tab = 'heute'; renderMain();
+    } catch (e) { toast('Keine Verbindung zum Server.'); }
+  },
+  switchUser() { me = null; LS.del('fa_me'); renderMain(); },
+  sync() { pull(); toast('Aktualisiere …'); },
+  logout() { if (confirm('Auf diesem Handy abmelden?')) logout(false); },
+  resetDemo() { if (!confirm('Alle Demo-Daten löschen?')) return; state = freshState(); persist(); renderMain(); }
+};
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const fn = A[el.dataset.a];
+  if (fn) fn(el.dataset, el, ev);
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.id === 'f-code') A.loginCode();
+  if (ev.key === 'Escape') closeSheet();
+});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+renderMain();
+pull();
+</script>
+</body>
+</html>
