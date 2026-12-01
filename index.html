@@ -124,6 +124,17 @@ h2{font-size:19px}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pick button{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}
 .sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.cds{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.cds::-webkit-scrollbar{display:none}
+.cd{flex-shrink:0;width:136px;min-height:104px;background:var(--card);border-radius:18px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.cd .n{font-family:var(--head);font-size:30px;font-weight:600;line-height:1;color:var(--acc)}
+.cd .l{font-size:12px;font-weight:600;color:var(--mut)}
+.cd .t{font-size:14px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cd.first{background:var(--navy);color:#fff}.cd.first .n{color:#FFB59E}.cd.first .l{color:#C9D0DE}
+.cd.add{align-items:center;justify-content:center;color:var(--mut);border:2px dashed #D3D8E3;background:transparent;font-size:13px;font-weight:600;width:110px}
+.ride.btnrow{width:100%;text-align:left}
+.ev-title svg{vertical-align:-2px}
+.note{font-size:13px;color:var(--mut);line-height:1.45}
 </style>
 </head>
 <body>
@@ -148,7 +159,7 @@ const MEMBERS = [
   { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
 ];
 const MEMBER_IDS = MEMBERS.map(m => m.id);
-const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest'];
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking'];
 
 function freshState() {
   return {
@@ -172,8 +183,33 @@ function freshState() {
       { id: 'r3', title: 'Ein Tag ämtchenfrei', cost: 150 }
     ],
     requests: [],
+    cars: [{ id: 'car1', name: 'Familienauto' }],
+    bookings: [],
+    countdowns: [],
     seen: []
   };
+}
+
+// Ältere gespeicherte Stände um neue Felder ergänzen
+function norm(s) {
+  if (!Array.isArray(s.cars)) s.cars = [{ id: 'car1', name: 'Familienauto' }];
+  if (!Array.isArray(s.bookings)) s.bookings = [];
+  if (!Array.isArray(s.countdowns)) s.countdowns = [];
+  if (!s.bank) s.bank = {};
+  if (!Array.isArray(s.seen)) s.seen = [];
+  return s;
+}
+
+// Datums-Hilfen (für Worker und App)
+function _dow(d) { const a = d.split('-').map(Number); return (new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay() + 6) % 7; }
+function _occurs(e, d) {
+  if (e.skip && e.skip.includes(d)) return false;
+  if (e.repeat === 'weekly') return d >= e.date && _dow(d) === _dow(e.date);
+  return e.date === d;
+}
+function _overlap(a, b) { return a.car === b.car && a.date === b.date && a.from < b.to && b.from < a.to; }
+function carConflicts(s, b) {
+  return s.bookings.filter(x => x.id !== b.id && x.status !== 'no' && _overlap(x, b));
 }
 
 function str(x, n) { return String(x == null ? '' : x).trim().slice(0, n); }
@@ -210,6 +246,7 @@ function balance(s, who) {
 function applyOp(s, op, opts) {
   opts = opts || {};
   if (!op || typeof op !== 'object') return s;
+  norm(s);
   if (op.id && s.seen.includes(op.id)) return s;
   const p = op.p || {};
   if (PARENT_OPS.includes(op.t) && opts.parent === false) return s;
@@ -268,6 +305,34 @@ function applyOp(s, op, opts) {
         s.requests.push({ id: str(p.id, 40), who: p.who, title: r.title, cost: r.cost, status: 'pending', at: str(p.at, 30) });
       break;
     }
+    case 'addCar':
+      if (p.id && s.cars.length < 6) s.cars.push({ id: str(p.id, 40), name: str(p.name, 30) || 'Auto' });
+      break;
+    case 'deleteCar':
+      if (s.cars.length > 1) { s.cars = s.cars.filter(c => c.id !== p.id); s.bookings = s.bookings.filter(b => b.car !== p.id); }
+      break;
+    case 'bookCar': {
+      if (!p.id || !validWho(p.who) || !s.cars.some(c => c.id === p.car) || !isDate(p.date) || !isTime(p.from) || !isTime(p.to) || p.from >= p.to) break;
+      if (s.bookings.some(b => b.id === p.id)) break;
+      const auto = !!p.auto && opts.parent !== false;
+      s.bookings.push({ id: str(p.id, 40), car: p.car, who: p.who, date: p.date, from: p.from, to: p.to, note: str(p.note, 60), status: auto ? 'ok' : 'pending', by: validWho(p.by) ? p.by : p.who });
+      if (s.bookings.length > 400) s.bookings = s.bookings.slice(-400);
+      break;
+    }
+    case 'decideBooking': {
+      const b = s.bookings.find(b => b.id === p.id);
+      if (b && b.status === 'pending') b.status = p.ok ? 'ok' : 'no';
+      break;
+    }
+    case 'cancelBooking':
+      s.bookings = s.bookings.filter(b => b.id !== p.id);
+      break;
+    case 'addCountdown':
+      if (p.id && isDate(p.date) && s.countdowns.length < 30) s.countdowns.push({ id: str(p.id, 40), title: str(p.title, 40) || 'Countdown', date: p.date, by: validWho(p.by) ? p.by : '' });
+      break;
+    case 'deleteCountdown':
+      s.countdowns = s.countdowns.filter(c => c.id !== p.id);
+      break;
     case 'decideRequest': {
       const q = s.requests.find(q => q.id === p.id);
       if (q && q.status === 'pending') q.status = p.ok ? 'ok' : 'no';
@@ -288,6 +353,10 @@ function prune(s) {
       const d = s.done[k];
       if (d.date < cutoff) { s.bank[d.who] = (s.bank[d.who] || 0) + d.p; delete s.done[k]; }
     }
+  }
+  if (s.bookings && s.bookings.length > 300) {
+    const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+    s.bookings = s.bookings.filter(b => b.date >= cutoff);
   }
   if (s.requests.length > 150) {
     const keep = s.requests.filter(q => q.status === 'pending');
@@ -310,6 +379,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const clone = o => JSON.parse(JSON.stringify(o));
 const M = id => MEMBERS.find(m => m.id === id);
 const KIDS = MEMBERS.filter(m => m.role === 'child');
+const unb64 = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const b = atob(str), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
 
 const pad = n => String(n).padStart(2, '0');
 const ds = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -379,12 +449,12 @@ function holidayBanner(t) {
 }
 
 // ---------- Zustand ----------
-let state = LS.get('fa_state', null) || freshState();
+let state = norm(LS.get('fa_state', null) || freshState());
 let pending = LS.get('fa_pending', []);
 let me = LS.get('fa_me', null);
 let famCode = LS.get('fa_code', '');
 let parentCode = LS.get('fa_pcode', '');
-const ui = { tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
+const ui = { pushOn: !!LS.get('fa_push', ''), tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
 
 const isParent = () => me && M(me).role === 'parent';
 function persist() { LS.set('fa_state', state); LS.set('fa_pending', pending); }
@@ -410,7 +480,7 @@ async function api(path, body, pcode) {
   return r.json();
 }
 function adopt(server) {
-  state = pending.reduce((s, o) => applyOp(s, o, {}), clone(server));
+  state = pending.reduce((s, o) => applyOp(s, o, {}), norm(clone(server)));
   ui.lastSync = new Date(); ui.syncErr = false;
   persist();
 }
@@ -419,7 +489,7 @@ async function flush() {
   flushing = true;
   const batch = pending.slice();
   try {
-    const r = await api('/api/op', { ops: batch });
+    const r = await api('/api/op', { ops: batch, by: me });
     pending = pending.slice(batch.length);
     adopt(r.state);
     if (r.rejected) toast('Das dürfen nur Marco & Steph ändern.');
@@ -477,6 +547,15 @@ function openRides(from, days) {
   return out;
 }
 
+const carName = id => (state.cars.find(c => c.id === id) || { name: 'Auto' }).name;
+const bookingsOn = d => state.bookings.filter(b => b.date === d && b.status !== 'no').sort((a, b) => a.from.localeCompare(b.from));
+function agenda(d, f) {
+  const items = eventsOn(d).filter(e => !f || f === 'all' || !e.who.length || e.who.includes(f)).map(e => ({ t: e.time || '00:00', h: eventRow(e, d) }));
+  for (const b of bookingsOn(d)) if (!f || f === 'all' || b.who === f) items.push({ t: b.from, h: bookingRow(b) });
+  return items.sort((a, b) => a.t.localeCompare(b.t)).map(i => i.h);
+}
+function daysLabel(n) { return n === 0 ? ['Heute!', ''] : n === 1 ? ['1', 'Tag'] : [String(n), 'Tage']; }
+
 // ---------- Bausteine ----------
 const ICON = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -514,6 +593,22 @@ function eventRow(e, d) {
   return `<div class="ev">${t}<span class="bar" style="background:${color}"></span><button class="ev-main" data-a="editEvent" data-id="${e.id}" data-date="${d}"><div class="ev-title">${esc(e.title)}${e.repeat === 'weekly' ? ' <span class="muted small">↻</span>' : ''}</div><div class="ev-sub">${sub}</div></button>${action}</div>`;
 }
 
+function bookingRow(b) {
+  const m = M(b.who);
+  const st = b.status === 'pending' ? ' · <span class="warn">wartet auf Freigabe</span>' : '';
+  return `<div class="ev"><div class="ev-t">${b.from}</div><span class="bar" style="background:${m.dot}"></span><button class="ev-main" data-a="openBooking" data-id="${b.id}"><div class="ev-title">${svg('car', 15)} ${esc(m.name)} hat das Auto</div><div class="ev-sub">${esc(carName(b.car))} · ${b.from}–${b.to}${b.note ? ' · ' + esc(b.note) : ''}${st}</div></button></div>`;
+}
+function bookingCard(b, withDate) {
+  const m = M(b.who);
+  const st = b.status === 'pending' ? ' · <span class="warn">wartet</span>' : '';
+  return `<button class="ride btnrow" data-a="openBooking" data-id="${b.id}">${avatar(m, 30)}<div class="t"><div style="font-size:14px;font-weight:600">${esc(m.name)}${state.cars.length > 1 ? ' · ' + esc(carName(b.car)) : ''}${b.note ? ' · ' + esc(b.note) : ''}</div><div class="small muted">${withDate ? fmtShort(b.date) + ' · ' : ''}${b.from}–${b.to}${st}</div></div></button>`;
+}
+function countdownStrip(t) {
+  const list = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+  return `<div class="cds">${list.map((c, i) => { const n = diffDays(t, c.date), l = daysLabel(n);
+    return `<button class="cd${i === 0 ? ' first' : ''}" data-a="openCountdown" data-id="${c.id}"><span class="l">${n === 0 ? '' : 'noch'}</span><span class="n">${l[0]}</span><span class="l">${l[1]}</span><span class="t">${esc(c.title)}</span></button>`; }).join('')}<button class="cd add" data-a="newCountdown">+ Countdown</button></div>`;
+}
+
 function choreBtn(c, d, can) {
   const done = isDone(c, d);
   return `<button class="chore${done ? ' done' : ''}" data-a="chore" data-id="${c.id}" data-date="${d}" ${can ? '' : 'disabled'} aria-pressed="${done}"><span class="box">${done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(c.title)}</span><span class="plus">+${c.points}</span></button>`;
@@ -531,7 +626,7 @@ function viewHeute() {
   const greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
   const ban = holidayBanner(t);
   const info = dayInfo(t);
-  const evs = eventsOn(t);
+  const evs = agenda(t);
   let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div><button class="icon-btn" data-a="newEvent" aria-label="Termin hinzufügen">${svg('plus')}</button></div>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
   html += `<div class="avatars">${MEMBERS.map(m => {
@@ -540,7 +635,13 @@ function viewHeute() {
       ? `<button class="av-item me" data-a="status" aria-label="Meinen Status ändern">${avatar(m, 46)}<span class="n">${esc(m.name)}</span><span class="st">${st}</span></button>`
       : `<div class="av-item">${avatar(m, 46)}<span class="n">${esc(m.name)}</span><span class="st">${st}</span></div>`;
   }).join('')}</div>`;
-  html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="tab" data-tab="kalender">Kalender</button></div>${evs.length ? evs.map(e => eventRow(e, t)).join('') : '<div class="empty">Heute steht nichts an.</div>'}</section>`;
+  html += countdownStrip(t);
+  html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="tab" data-tab="kalender">Kalender</button></div>${evs.length ? evs.join('') : '<div class="empty">Heute steht nichts an.</div>'}</section>`;
+  if (isParent()) {
+    const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t).sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
+    if (pc.length) html += `<section class="card"><div class="card-h"><h2>Auto-Anfragen</h2><span class="small warn">${pc.length} offen</span></div>${pc.map(b => { const k = M(b.who), cf = carConflicts(state, b);
+      return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} möchte ${state.cars.length > 1 ? esc(carName(b.car)) : 'das Auto'}</div><div class="small muted">${fmtShort(b.date)} · ${b.from}–${b.to}${b.note ? ' · ' + esc(b.note) : ''}</div>${cf.length ? `<div class="small warn">Überschneidung mit ${cf.map(x => esc(M(x.who).name)).join(', ')}</div>` : ''}</div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decideBooking" data-id="${b.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:#fff" data-a="decideBooking" data-id="${b.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
+  }
 
   const rides = openRides(addDays(t, 1), 7);
   if (rides.length) html += `<section class="card"><div class="card-h"><h2>Offene Fahrten</h2><span class="small warn">${rides.length} in 7 Tagen</span></div>${rides.slice(0, 3).map(r => rideRow(r)).join('')}</section>`;
@@ -580,16 +681,18 @@ function viewKalender() {
   let days = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(ws, i), inf = dayInfo(d);
-    const cols = eventsOn(d).filter(match).slice(0, 3).map(e => { const w = e.who.map(M).filter(Boolean); return w.length === 1 ? w[0].dot : '#172033'; });
+    const cols = eventsOn(d).filter(match).map(e => { const w = e.who.map(M).filter(Boolean); return w.length === 1 ? w[0].dot : '#172033'; }).concat(bookingsOn(d).filter(b => f === 'all' || b.who === f).map(b => M(b.who).dot)).slice(0, 3);
     days += `<button class="day${d === sel ? ' sel' : ''}${d === t ? ' today' : ''}${inf.sh || inf.ph ? ' hol' : ''}" data-a="day" data-d="${d}" aria-label="${fmtLong(d)}"><span class="wd">${WD[i]}</span><span class="num">${pd(d).getDate()}</span><span class="dots">${cols.map(c => `<span style="background:${c}"></span>`).join('')}</span></button>`;
   }
   html += `<div class="week"><button class="wk-nav" data-a="week" data-n="-7" aria-label="Vorherige Woche">${svg('left', 20)}</button><div class="days">${days}</div><button class="wk-nav" data-a="week" data-n="7" aria-label="Nächste Woche">${svg('right', 20)}</button></div>`;
   const inf = dayInfo(sel);
   const tags = [inf.ph && `<span class="tag ph">${esc(inf.ph)}</span>`, inf.sh && `<span class="tag">${esc(inf.sh)}</span>`, inf.extra && `<span class="tag">${esc(inf.extra)}</span>`].filter(Boolean).join('');
-  const evs = eventsOn(sel).filter(match);
-  html += `<section class="card"><div class="card-h"><h2>${sel === t ? 'Heute, ' + pd(sel).getDate() + '. ' + MON[pd(sel).getMonth()] : fmtLong(sel)}</h2>${sel !== t ? '<button class="link" data-a="goToday">Heute</button>' : ''}</div>${tags ? `<div class="tags">${tags}</div>` : ''}${evs.length ? evs.map(e => eventRow(e, sel)).join('') : `<div class="empty">Keine Termine.</div>`}<button class="btn ghost" data-a="newEvent" style="align-self:flex-start">+ Termin am ${fmtShort(sel)}</button></section>`;
+  const evs = agenda(sel, f);
+  html += `<section class="card"><div class="card-h"><h2>${sel === t ? 'Heute, ' + pd(sel).getDate() + '. ' + MON[pd(sel).getMonth()] : fmtLong(sel)}</h2>${sel !== t ? '<button class="link" data-a="goToday">Heute</button>' : ''}</div>${tags ? `<div class="tags">${tags}</div>` : ''}${evs.length ? evs.join('') : `<div class="empty">Keine Termine.</div>`}<button class="btn ghost" data-a="newEvent" style="align-self:flex-start">+ Termin am ${fmtShort(sel)}</button></section>`;
   const rides = openRides(t, 14);
   html += `<section class="card"><div class="card-h"><h2>Fahrdienst-Börse</h2><span class="small ${rides.length ? 'warn' : 'muted'}">${rides.length} offen</span></div>${rides.length ? rides.map(rideRow).join('') : '<div class="empty">Alle Fahrten der nächsten 2 Wochen sind vergeben.</div>'}</section>`;
+  const up = state.bookings.filter(b => b.status !== 'no' && b.date >= t && b.date <= addDays(t, 13)).sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
+  html += `<section class="card"><div class="card-h"><h2>Auto</h2><span class="small muted">nächste 2 Wochen</span></div>${up.length ? up.map(b => bookingCard(b, true)).join('') : '<div class="empty">Keine Reservierungen.</div>'}<button class="btn dark" data-a="newBooking">${svg('car', 18)} Auto reservieren</button>${isParent() ? `<div class="small muted" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">Autos: ${state.cars.map(c => `<span class="tag" style="background:var(--bg);color:var(--ink)">${esc(c.name)}${state.cars.length > 1 ? ` <button data-a="delCar" data-id="${c.id}" aria-label="${esc(c.name)} entfernen" style="margin-left:4px">✕</button>` : ''}</span>`).join('')}<button class="link" data-a="newCar">+ Auto</button></div>` : ''}</section>`;
   html += `<div class="sync">${svg('check', 16)}Schulferien &amp; Feiertage Luxemburg sind eingeblendet</div>`;
   return html;
 }
@@ -640,8 +743,29 @@ function viewProfil() {
   return `<div class="top"><div><div class="sub">Einstellungen</div><h1>Profil</h1></div></div>
   <section class="card"><div style="display:flex;align-items:center;gap:14px">${avatar(m, 56)}<div style="flex:1"><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(m.name)}</div><div class="small muted">${m.role === 'parent' ? 'Elternteil' : 'Kind'}${isParent() && !DEMO ? ' · Eltern-Rechte aktiv' : ''}</div></div></div><button class="btn ghost" data-a="switchUser">Profil wechseln</button></section>
   <section class="card"><h2>Synchronisierung</h2><div class="sync">${svg(DEMO ? 'x' : ui.syncErr ? 'x' : 'check', 16)}<span>${esc(sync)}</span></div>${DEMO ? '' : '<button class="btn ghost" data-a="sync">Jetzt aktualisieren</button>'}</section>
+  ${pushCard(standalone)}
   ${standalone ? '' : `<section class="card"><h2>Als App installieren</h2><div class="small muted" style="font-size:14px;line-height:1.5">In Safari unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet die Familien-App wie eine normale App.</div></section>`}
   ${DEMO ? '<button class="btn-big danger" data-a="resetDemo">Demo-Daten zurücksetzen</button>' : '<button class="btn-big ghost" data-a="logout">Abmelden</button>'}`;
+}
+
+function pushCard(standalone) {
+  let inner;
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if (DEMO) inner = '<div class="note">Mitteilungen gibt es nur mit Verbindung zum Server.</div>';
+  else if (!supported) inner = `<div class="note">${standalone ? 'Dieses Gerät unterstützt keine Mitteilungen (iOS 16.4 oder neuer nötig).' : 'Füge die App zuerst zum Home-Bildschirm hinzu und öffne sie von dort, dann kannst du Mitteilungen hier einschalten.'}</div>`;
+  else if (Notification.permission === 'denied') inner = '<div class="note">Mitteilungen sind blockiert. In den iPhone-Einstellungen unter <b>Mitteilungen → Familie</b> erlauben.</div>';
+  else inner = `<div class="note">${isParent() ? 'Du bekommst: Fahrer gesucht, wer fährt, Auto- und Belohnungs-Anfragen, neue Termine für dich und Countdown-Erinnerungen.' : 'Du bekommst: Fahrer gesucht, neue Termine für dich, Antworten auf deine Anfragen, abends offene Ämtchen und Countdown-Erinnerungen.'}</div>
+    <button class="btn ${ui.pushOn ? 'ghost' : ''}" data-a="${ui.pushOn ? 'disablePush' : 'enablePush'}">${ui.pushOn ? 'Mitteilungen ausschalten' : 'Mitteilungen einschalten'}</button>`;
+  return `<section class="card"><div class="card-h"><h2>Mitteilungen</h2>${ui.pushOn ? '<span class="small" style="color:#0F6B4E;font-weight:600">an</span>' : ''}</div>${inner}</section>`;
+}
+async function syncPush() {
+  if (DEMO || !ui.pushOn || !me || !('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) await api('/api/subscribe', { who: me, sub: sub.toJSON() });
+    else { ui.pushOn = false; LS.del('fa_push'); }
+  } catch (e) {}
 }
 
 function viewLoginCode() {
@@ -694,6 +818,29 @@ function eventSheet(e, occDate) {
   openSheet(html);
 }
 
+function bookingSheet(b) {
+  const cars = state.cars;
+  const d = ui.tab === 'kalender' ? (ui.sel < today() ? today() : ui.sel) : today();
+  const whoList = isParent() ? MEMBERS : [M(me)];
+  openSheet(`<h2>Auto reservieren</h2>
+  ${cars.length > 1 ? `<div class="fld">Welches Auto?<div class="tgs" id="f-car">${cars.map((c, i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div></div>` : `<input type="hidden" id="f-car1" value="${cars[0].id}">`}
+  <div class="fld">Für wen?<div class="tgs" id="f-who">${whoList.map(m => `<button class="tg${m.id === me ? ' on' : ''}" data-a="tglOne" data-v="${m.id}"><span class="dot" style="background:${m.dot}"></span>${esc(m.name)}</button>`).join('')}</div></div>
+  <label class="fld">Datum<input id="f-date" type="date" value="${d}"></label>
+  <div class="row2"><label class="fld">Von<input id="f-from" type="time" value="18:00"></label><label class="fld">Bis<input id="f-to" type="time" value="22:00"></label></div>
+  <label class="fld">Wofür?<input id="f-note" maxlength="60" placeholder="z.B. Training, Freunde besuchen"></label>
+  ${isParent() ? '' : '<div class="note">Marco &amp; Steph bekommen eine Anfrage und geben das Auto frei.</div>'}
+  <button class="btn-big" data-a="saveBooking">${isParent() ? 'Reservieren' : 'Anfrage schicken'}</button>`);
+}
+function bookingInfoSheet(b) {
+  const m = M(b.who), cf = carConflicts(state, b);
+  const canCancel = isParent() || b.who === me || b.by === me;
+  openSheet(`<h2>${esc(m.name)} hat das Auto</h2>
+  <div class="note" style="font-size:15px">${esc(carName(b.car))} · ${fmtLong(b.date)}<br>${b.from}–${b.to}${b.note ? ' · ' + esc(b.note) : ''}<br>Status: <b>${b.status === 'pending' ? 'wartet auf Freigabe' : 'freigegeben'}</b></div>
+  ${cf.length ? `<div class="small warn">Überschneidung mit ${cf.map(x => esc(M(x.who).name) + ' (' + x.from + '–' + x.to + ')').join(', ')}</div>` : ''}
+  ${isParent() && b.status === 'pending' ? `<button class="btn-big" data-a="decideBooking" data-id="${b.id}" data-ok="1">Freigeben</button><button class="btn-big ghost" data-a="decideBooking" data-id="${b.id}" data-ok="">Ablehnen</button>` : ''}
+  ${canCancel ? `<button class="btn-big danger" data-a="cancelBooking" data-id="${b.id}">Reservierung löschen</button>` : ''}`);
+}
+
 // ---------- Aktionen ----------
 const A = {
   tab(d) { ui.tab = d.tab; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
@@ -720,6 +867,62 @@ const A = {
   delChore(d) { if (confirm('Dieses Ämtchen löschen?')) dispatch('deleteChore', { id: d.id }); },
   delReward(d) { if (confirm('Diese Belohnung löschen?')) dispatch('deleteReward', { id: d.id }); },
   newEvent() { eventSheet(null); },
+  newBooking() { bookingSheet(); },
+  openBooking(d) { const b = state.bookings.find(b => b.id === d.id); if (b) bookingInfoSheet(b); },
+  saveBooking() {
+    const carEl = document.getElementById('f-car1');
+    const car = carEl ? carEl.value : onVals('f-car')[0];
+    const who = onVals('f-who')[0], date = val('f-date'), from = val('f-from'), to = val('f-to'), note = val('f-note').trim();
+    if (!who) return toast('Bitte eine Person wählen.');
+    if (!date || !from || !to) return toast('Bitte Datum und Uhrzeiten wählen.');
+    if (from >= to) return toast('„Bis“ muss nach „Von“ liegen.');
+    const b = { id: uid(), car, who, date, from, to, note, auto: isParent(), by: me };
+    const cf = carConflicts(state, b);
+    if (cf.length && !confirm('Das Auto ist da schon bei ' + cf.map(x => M(x.who).name + ' (' + x.from + '–' + x.to + ')').join(', ') + '. Trotzdem eintragen?')) return;
+    dispatch('bookCar', b); closeSheet();
+    toast(isParent() ? 'Reserviert.' : 'Anfrage an Marco & Steph geschickt.');
+  },
+  decideBooking(d) { dispatch('decideBooking', { id: d.id, ok: !!d.ok }); closeSheet(); toast(d.ok ? 'Auto freigegeben.' : 'Abgelehnt.'); },
+  cancelBooking(d) { if (!confirm('Reservierung löschen?')) return; dispatch('cancelBooking', { id: d.id }); closeSheet(); },
+  newCar() { openSheet(`<h2>Auto hinzufügen</h2><label class="fld">Name<input id="f-title" maxlength="30" placeholder="z.B. VW Golf"></label><button class="btn-big" data-a="saveCar">Speichern</button>`); },
+  saveCar() { const n = val('f-title').trim(); if (!n) return toast('Bitte einen Namen eingeben.'); dispatch('addCar', { id: uid(), name: n }); closeSheet(); },
+  delCar(d) { if (confirm('Dieses Auto und seine Reservierungen löschen?')) dispatch('deleteCar', { id: d.id }); },
+  newCountdown() {
+    openSheet(`<h2>Neuer Countdown</h2><label class="fld">Worauf freut ihr euch?<input id="f-title" maxlength="40" placeholder="z.B. Dubai!"></label><label class="fld">Datum<input id="f-date" type="date" value="${addDays(today(), 30)}"></label><div class="note">Alle sehen den Countdown auf der Startseite. Mit Mitteilungen kommt eine Erinnerung 100, 30, 7 und 1 Tag vorher.</div><button class="btn-big" data-a="saveCountdown">Speichern</button>`);
+  },
+  saveCountdown() {
+    const title = val('f-title').trim(), date = val('f-date');
+    if (!title) return toast('Bitte einen Titel eingeben.');
+    if (!date || date < today()) return toast('Bitte ein Datum in der Zukunft wählen.');
+    dispatch('addCountdown', { id: uid(), title, date, by: me }); closeSheet();
+  },
+  openCountdown(d) {
+    const c = state.countdowns.find(c => c.id === d.id); if (!c) return;
+    const n = diffDays(today(), c.date);
+    openSheet(`<h2>${esc(c.title)}</h2><div class="note" style="font-size:15px">${fmtLong(c.date)} ${pd(c.date).getFullYear()} · ${n === 0 ? 'heute!' : 'noch ' + n + (n === 1 ? ' Tag' : ' Tage')}${c.by ? '<br>Eingetragen von ' + esc(M(c.by).name) : ''}</div><button class="btn-big danger" data-a="delCountdown" data-id="${c.id}">Countdown löschen</button>`);
+  },
+  delCountdown(d) { if (!confirm('Countdown löschen?')) return; dispatch('deleteCountdown', { id: d.id }); closeSheet(); },
+  async enablePush() {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast('Mitteilungen wurden nicht erlaubt.'); renderMain(); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const r = await api('/api/vapid');
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64(r.key) });
+      await api('/api/subscribe', { who: me, sub: sub.toJSON(), test: true });
+      LS.set('fa_push', sub.endpoint); ui.pushOn = true;
+      toast('Mitteilungen sind an.'); renderMain();
+    } catch (e) { toast('Hat nicht geklappt: ' + (e.message || e)); }
+  },
+  async disablePush() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) { await api('/api/unsubscribe', { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+    } catch (e) {}
+    LS.del('fa_push'); ui.pushOn = false; toast('Mitteilungen sind aus.'); renderMain();
+  },
   editEvent(d) { const e = state.events.find(e => e.id === d.id); if (e) eventSheet(e, d.date); },
   tgl(d, el) { el.classList.toggle('on'); },
   tglOne(d, el) { el.parentElement.querySelectorAll('.tg').forEach(b => b.classList.remove('on')); el.classList.add('on'); },
@@ -783,14 +986,14 @@ const A = {
       openSheet(`<h2>Eltern-Code</h2><div class="muted small" style="font-size:14px">Damit nur Marco &amp; Steph Ämtchen und Belohnungen verwalten.</div><label class="fld">Eltern-Code<input id="f-pcode" type="password" autocapitalize="off"></label><button class="btn-big" data-a="parentCode" data-w="${m.id}">Bestätigen</button>`);
       return;
     }
-    me = m.id; LS.set('fa_me', me); ui.choreWho = null; ui.tab = 'heute'; renderMain();
+    me = m.id; LS.set('fa_me', me); ui.choreWho = null; ui.tab = 'heute'; renderMain(); syncPush();
   },
   async parentCode(d) {
     const c = val('f-pcode').trim(); if (!c) return;
     try {
       const r = await api('/api/check', null, c);
       if (!r.parent) return toast('Eltern-Code stimmt nicht.');
-      parentCode = c; LS.set('fa_pcode', c); me = d.w; LS.set('fa_me', me); closeSheet(); ui.tab = 'heute'; renderMain();
+      parentCode = c; LS.set('fa_pcode', c); me = d.w; LS.set('fa_me', me); closeSheet(); ui.tab = 'heute'; renderMain(); syncPush();
     } catch (e) { toast('Keine Verbindung zum Server.'); }
   },
   switchUser() { me = null; LS.del('fa_me'); renderMain(); },
