@@ -184,7 +184,7 @@ const MEMBERS = [
   { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
 ];
 const MEMBER_IDS = MEMBERS.map(m => m.id);
-const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet'];
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints'];
 
 function freshState() {
   return {
@@ -233,6 +233,7 @@ function norm(s) {
   if (!s.allow) s.allow = {};
   if (!Array.isArray(s.pointSpend)) s.pointSpend = [];
   if (!Array.isArray(s.packs)) s.packs = [];
+  if (!Array.isArray(s.adj)) s.adj = [];
   if (!s.settings) s.settings = {};
   if (!s.settings.rate) s.settings.rate = 50;
   if (!s.settings.dinner) s.settings.dinner = '19:30';
@@ -298,6 +299,7 @@ function cleanEvent(p) {
 function earned(s, who) {
   let sum = (s.bank && s.bank[who]) || 0;
   for (const k in s.done) { const d = s.done[k]; if (d.who === who) sum += d.p; }
+  for (const a of (s.adj || [])) if (a.who === who) sum += a.points;
   return sum;
 }
 function balance(s, who) {
@@ -480,6 +482,24 @@ function applyOp(s, op, opts) {
       s.countdowns = s.countdowns.filter(c => c.id !== p.id);
       s.packs = s.packs.filter(x => x.list !== p.id);
       break;
+    case 'pointsAdj': {
+      const pts = clampInt(p.points, -5000, 5000);
+      if (p.id && validWho(p.who) && pts && !s.adj.some(a => a.id === p.id))
+        s.adj.push({ id: str(p.id, 40), who: p.who, points: pts, reason: str(p.reason, 60), date: isDate(p.date) ? p.date : '', by: validWho(p.by) ? p.by : '' });
+      break;
+    }
+    case 'pointsAdjDel':
+      s.adj = s.adj.filter(a => a.id !== p.id);
+      break;
+    case 'resetPoints':
+      if (validWho(p.who)) {
+        for (const k in s.done) if (s.done[k].who === p.who) delete s.done[k];
+        s.requests = s.requests.filter(q => q.who !== p.who);
+        s.pointSpend = s.pointSpend.filter(x => x.who !== p.who);
+        s.adj = s.adj.filter(a => a.who !== p.who);
+        delete s.bank[p.who];
+      }
+      break;
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -503,6 +523,10 @@ function prune(s) {
       const d = s.done[k];
       if (d.date < cutoff) { s.bank[d.who] = (s.bank[d.who] || 0) + d.p; delete s.done[k]; }
     }
+  }
+  if (s.adj && s.adj.length > 400) {
+    for (const a of s.adj.slice(0, s.adj.length - 300)) s.bank[a.who] = (s.bank[a.who] || 0) + a.points;
+    s.adj = s.adj.slice(-300);
   }
   if (s.tx && s.tx.length > 1500) {
     const old = s.tx.slice(0, s.tx.length - 1000);
@@ -540,6 +564,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const clone = o => JSON.parse(JSON.stringify(o));
 const M = id => MEMBERS.find(m => m.id === id);
 const KIDS = MEMBERS.filter(m => m.role === 'child');
+const gen = n => /[sxzß]$/i.test(n) ? n + '’' : n + 's';
 const unb64 = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const b = atob(str), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
 
 const pad = n => String(n).padStart(2, '0');
@@ -733,6 +758,7 @@ const isDone = (c, d) => !!state.done[c.id + '|' + d];
 function weekPoints(who, ws) {
   const we = addDays(ws, 6); let s = 0;
   for (const k in state.done) { const d = state.done[k]; if (d.who === who && d.date >= ws && d.date <= we) s += d.p; }
+  for (const a of state.adj) if (a.who === who && a.date >= ws && a.date <= we) s += a.points;
   return s;
 }
 function openRides(from, days) {
@@ -919,9 +945,11 @@ function viewAemtchen() {
   const max = Math.max(1, ...board.map(b => b.p));
   const rank = board.findIndex(b => b.k.id === who) + 1;
   const ahead = rank > 1 ? board[rank - 2] : null;
-  html += `<div class="pts"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lab">${who === me ? 'Deine' : esc(wm.name) + 's'} Punkte diese Woche</div><div class="big" style="margin-top:4px">${wp}</div></div><div style="text-align:right"><div style="font-family:var(--head);font-size:22px;font-weight:600">Platz ${rank}</div><div class="lab">${ahead ? 'Noch ' + (ahead.p - wp + 1) + ' P bis ' + esc(ahead.k.name) : wp > 0 ? 'An der Spitze!' : 'Los geht\'s!'}</div></div></div>`;
+  html += `<div class="pts"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lab">${who === me ? 'Deine' : esc(gen(wm.name))} Punkte diese Woche</div><div class="big" style="margin-top:4px">${wp}</div></div><div style="text-align:right"><div style="font-family:var(--head);font-size:22px;font-weight:600">Platz ${rank}</div><div class="lab">${ahead ? 'Noch ' + (ahead.p - wp + 1) + ' P bis ' + esc(ahead.k.name) : wp > 0 ? 'An der Spitze!' : 'Los geht\'s!'}</div></div></div>`;
   html += board.map(b => `<div class="rank"><span class="nm">${esc(b.k.name)}</span><div class="tr"><div style="width:${Math.round(b.p / max * 100)}%;background:${b.k.dot}"></div></div><span class="v">${b.p}</span></div>`).join('');
-  html += `<div class="lab">Punktekonto zum Einlösen: <b style="color:#fff">${bal} P</b></div></div>`;
+  html += `<div class="lab">Punktekonto zum Einlösen: <b style="color:#fff">${bal} P</b></div>${isParent() ? `<div style="display:flex;gap:8px"><button class="btn" style="flex:1;background:#fff;color:#9B2A10" data-a="adjOpen" data-w="${who}" data-sign="-">− Punkte abziehen</button><button class="btn" style="flex:1;background:#1FA37A" data-a="adjOpen" data-w="${who}" data-sign="+">+ Bonus</button></div>` : ''}</div>`;
+  const adjs = state.adj.filter(a => a.who === who).slice(-6).reverse();
+  if (adjs.length) html += `<section class="card"><div class="card-h"><h2>Bonus &amp; Abzüge</h2></div>${adjs.map(a => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(a.reason || (a.points < 0 ? 'Abzug' : 'Bonus'))}</div><div class="small muted">${a.date ? fmtShort(a.date) : ''}${a.by ? ' · ' + esc(M(a.by).name) : ''}</div></div><div style="font-weight:600;color:${a.points < 0 ? '#9B2A10' : '#0F6B4E'}">${a.points > 0 ? '+' : ''}${a.points} P</div>${isParent() ? `<button class="x" data-a="adjDel" data-id="${a.id}" aria-label="Rückgängig">${svg('x', 16)}</button>` : ''}</div>`).join('')}</section>`;
 
   const cs = choresFor(who, t);
   html += `<section class="card"><div class="card-h"><h2>Aufgaben heute</h2><span class="small muted">${cs.filter(c => isDone(c, t)).length}/${cs.length}</span></div>${cs.length ? cs.map(c => choreBtn(c, t, canTick)).join('') : '<div class="empty">Heute keine Aufgaben – frei!</div>'}</section>`;
@@ -937,7 +965,7 @@ function viewAemtchen() {
     const pend = state.requests.filter(q => q.status === 'pending');
     if (pend.length) html += `<section class="card"><div class="card-h"><h2>Anfragen</h2><span class="small warn">${pend.length} offen</span></div>${pend.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:#fff" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
     const all = state.chores.filter(c => c.who === who);
-    html += `<section class="card"><div class="card-h"><h2>Aufgaben von ${esc(wm.name)}</h2><span class="small muted">Eltern</span></div>${all.map(c => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(c.title)}</div><div class="small muted">${c.days.length === 7 ? 'Täglich' : c.days.slice().sort().map(d => WD[d]).join(', ')} · ${c.points} P</div></div><button class="x" data-a="delChore" data-id="${c.id}" aria-label="${esc(c.title)} löschen">${svg('x', 16)}</button></div>`).join('') || '<div class="empty">Noch keine Aufgaben.</div>'}<button class="btn dark" data-a="newChore">+ Neue Aufgabe</button></section>`;
+    html += `<section class="card"><div class="card-h"><h2>Aufgaben von ${esc(wm.name)}</h2><span class="small muted">Eltern</span></div>${all.map(c => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(c.title)}</div><div class="small muted">${c.days.length === 7 ? 'Täglich' : c.days.slice().sort().map(d => WD[d]).join(', ')} · ${c.points} P</div></div><button class="x" data-a="delChore" data-id="${c.id}" aria-label="${esc(c.title)} löschen">${svg('x', 16)}</button></div>`).join('') || '<div class="empty">Noch keine Aufgaben.</div>'}<button class="btn dark" data-a="newChore">+ Neue Aufgabe</button><button class="link" style="align-self:flex-start;color:#9B2A10" data-a="resetPts" data-w="${who}">Alle Punkte von ${esc(wm.name)} auf 0 setzen</button></section>`;
     html += `<section class="card"><div class="card-h"><h2>Belohnungen verwalten</h2></div>${state.rewards.map(r => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte</div></div><button class="x" data-a="delReward" data-id="${r.id}" aria-label="${esc(r.title)} löschen">${svg('x', 16)}</button></div>`).join('')}<button class="btn ghost" data-a="newReward">+ Neue Belohnung</button></section>`;
   }
   return html;
@@ -1126,7 +1154,7 @@ function viewPack() {
       return `<div class="si"><button class="chore${x.done ? ' done' : ''}" data-a="packToggle" data-id="${x.id}"><span class="box">${x.done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(x.text)}</span></button>${tk ? `<button class="tag" data-a="packTake" data-id="${x.id}" data-by="${x.taken === me ? '' : me}" style="background:${tk.bg};color:${tk.fg};border:none">${esc(tk.name)}</button>` : `<button class="btn" data-a="packTake" data-id="${x.id}" data-by="${me}" style="height:34px;font-size:12px">Ich nehme es</button>`}<button class="x" data-a="packDel" data-id="${x.id}" aria-label="Löschen">${svg('x', 16)}</button></div>`; }).join('') || '<div class="empty">Noch nichts eingetragen.</div>'}`;
   } else {
     const wm = M(w);
-    html += `<section class="card"><div class="card-h"><h2>${w === me ? 'Meine Liste' : esc(wm.name) + 's Liste'}</h2><span class="small muted">${mineList.filter(x => x.done).length} von ${mineList.length}</span></div>${mineList.map(x => `<div class="si"><button class="chore${x.done ? ' done' : ''}" data-a="packToggle" data-id="${x.id}" ${canEdit ? '' : 'disabled'}><span class="box">${x.done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(x.text)}</span></button>${canEdit ? `<button class="x" data-a="packDel" data-id="${x.id}" aria-label="Löschen">${svg('x', 16)}</button>` : ''}</div>`).join('') || '<div class="empty">Noch leer.</div>'}`;
+    html += `<section class="card"><div class="card-h"><h2>${w === me ? 'Meine Liste' : esc(gen(wm.name)) + ' Liste'}</h2><span class="small muted">${mineList.filter(x => x.done).length} von ${mineList.length}</span></div>${mineList.map(x => `<div class="si"><button class="chore${x.done ? ' done' : ''}" data-a="packToggle" data-id="${x.id}" ${canEdit ? '' : 'disabled'}><span class="box">${x.done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(x.text)}</span></button>${canEdit ? `<button class="x" data-a="packDel" data-id="${x.id}" aria-label="Löschen">${svg('x', 16)}</button>` : ''}</div>`).join('') || '<div class="empty">Noch leer.</div>'}`;
   }
   if (canEdit) html += `<div style="display:flex;gap:8px"><button class="btn dark" style="flex:1" data-a="packNew">+ Hinzufügen</button>${mineList.length ? '' : `<button class="btn ghost" style="flex:1" data-a="packTemplate">Vorlage laden</button>`}</div>`;
   html += `</section>`;
@@ -1268,6 +1296,30 @@ const A = {
   delChore(d) { if (confirm('Diese Aufgabe löschen?')) dispatch('deleteChore', { id: d.id }); },
   delReward(d) { if (confirm('Diese Belohnung löschen?')) dispatch('deleteReward', { id: d.id }); },
   newEvent() { eventSheet(null); },
+  adjOpen(d) {
+    const k = M(d.w), minus = d.sign === '-';
+    const reasons = minus ? ['Streit', 'Aufgabe nicht gemacht', 'Nicht gehört', 'Frech gewesen', 'Zu lange am Handy'] : ['Super geholfen', 'Ohne Aufforderung', 'Gute Note', 'Lieb zu den Geschwistern'];
+    openSheet(`<h2>${minus ? 'Punkte abziehen' : 'Bonuspunkte'} · ${esc(k.name)}</h2>
+    <div class="fld">Wie viele?<div class="tgs" id="f-amt">${[5, 10, 20, 50].map((n, i) => `<button class="tg${i === 1 ? ' on' : ''}" data-a="tglOne" data-v="${n}">${minus ? '−' : '+'}${n}</button>`).join('')}</div></div>
+    <label class="fld">Oder andere Zahl<input id="f-pts" type="number" inputmode="numeric" min="1" placeholder="z.B. 15"></label>
+    <div class="fld">Warum?<div class="tgs" id="f-why">${reasons.map(r => `<button class="tg" data-a="tglOne" data-v="${r}">${r}</button>`).join('')}</div></div>
+    <label class="fld">Oder eigener Grund<input id="f-title" maxlength="60" placeholder="${minus ? 'z.B. Zimmer nicht aufgeräumt' : 'z.B. Auto gewaschen'}"></label>
+    <div class="note">${esc(k.name)} bekommt eine Mitteilung mit dem Grund.</div>
+    <button class="btn-big${minus ? ' danger' : ''}" data-a="adjSave" data-w="${d.w}" data-sign="${d.sign}">${minus ? 'Punkte abziehen' : 'Bonus geben'}</button>`);
+  },
+  adjSave(d) {
+    const n = Math.abs(parseInt(val('f-pts'), 10) || parseInt(onVals('f-amt')[0], 10) || 0);
+    if (!n) return toast('Bitte eine Zahl wählen.');
+    const reason = val('f-title').trim() || onVals('f-why')[0] || '';
+    dispatch('pointsAdj', { id: uid(), who: d.w, points: d.sign === '-' ? -n : n, reason, date: today(), by: me });
+    closeSheet(); toast(d.sign === '-' ? n + ' Punkte abgezogen.' : n + ' Bonuspunkte vergeben.');
+  },
+  adjDel(d) { if (confirm('Diesen Bonus/Abzug rückgängig machen?')) dispatch('pointsAdjDel', { id: d.id }); },
+  resetPts(d) {
+    const k = M(d.w);
+    if (!confirm('Alle Punkte von ' + k.name + ' löschen? Erledigte Aufgaben, Einlösungen, Bonus und Abzüge werden auf 0 gesetzt. Das Taschengeld bleibt.')) return;
+    dispatch('resetPoints', { who: d.w }); toast('Punkte von ' + k.name + ' auf 0 gesetzt.');
+  },
   go(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   sub(d) { ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   dinner(d) {
