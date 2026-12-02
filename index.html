@@ -181,7 +181,7 @@ function freshState() {
     rewards: [
       { id: 'r1', title: '30 Min. extra Bildschirmzeit', cost: 50 },
       { id: 'r2', title: 'Abendessen aussuchen', cost: 80 },
-      { id: 'r3', title: 'Ein Tag ämtchenfrei', cost: 150 }
+      { id: 'r3', title: 'Ein Tag aufgabenfrei', cost: 150 }
     ],
     requests: [],
     cars: [{ id: 'car1', name: 'Familienauto' }],
@@ -280,7 +280,7 @@ function applyOp(s, op, opts) {
     }
     case 'addChore':
       if (p.id && validWho(p.who)) s.chores.push({
-        id: str(p.id, 40), title: str(p.title, 40) || 'Ämtchen', who: p.who,
+        id: str(p.id, 40), title: str(p.title, 40) || 'Aufgabe', who: p.who,
         points: clampInt(p.points, 1, 500),
         days: (Array.isArray(p.days) ? p.days : []).map(Number).filter(d => d >= 0 && d <= 6)
       });
@@ -662,7 +662,7 @@ function choreBtn(c, d, can) {
 
 function nav() {
   const it = (id, ic, l) => `<button class="${ui.tab === id ? 'on' : ''}" data-a="tab" data-tab="${id}">${svg(ic)}${l}</button>`;
-  return `<nav class="nav"><div class="nav-in">${it('heute', 'home', 'Heute')}${it('kalender', 'cal', 'Kalender')}${it('aemtchen', 'star', 'Ämtchen')}${it('profil', 'user', 'Profil')}</div></nav>`;
+  return `<nav class="nav"><div class="nav-in">${it('heute', 'home', 'Heute')}${it('kalender', 'cal', 'Kalender')}${it('aemtchen', 'star', 'Aufgaben')}${it('profil', 'user', 'Profil')}</div></nav>`;
 }
 
 // ---------- Ansichten ----------
@@ -694,12 +694,12 @@ function viewHeute() {
 
   if (meM.role === 'child') {
     const mine = choresFor(me, t);
-    if (mine.length) html += `<section class="card"><div class="card-h"><h2>Meine Ämtchen</h2><span class="small muted">${mine.filter(c => isDone(c, t)).length}/${mine.length}</span></div>${mine.map(c => choreBtn(c, t, true)).join('')}</section>`;
+    if (mine.length) html += `<section class="card"><div class="card-h"><h2>Meine Aufgaben</h2><span class="small muted">${mine.filter(c => isDone(c, t)).length}/${mine.length}</span></div>${mine.map(c => choreBtn(c, t, true)).join('')}</section>`;
   } else {
     const rows = KIDS.map(k => { const cs = choresFor(k.id, t); if (!cs.length) return ''; const dn = cs.filter(c => isDone(c, t)).length;
       return `<div class="rank" style="color:#172033"><span class="nm">${esc(k.name)}</span><div class="tr" style="background:#E7EAF2"><div style="width:${Math.round(dn / cs.length * 100)}%;background:${k.dot}"></div></div><span class="v muted">${dn}/${cs.length}</span></div>`; }).join('');
     const pend = state.requests.filter(q => q.status === 'pending').length;
-    if (rows || pend) html += `<section class="card"><div class="card-h"><h2>Ämtchen heute</h2><button class="link" data-a="tab" data-tab="aemtchen">${pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') : 'Details'}</button></div>${rows}</section>`;
+    if (rows || pend) html += `<section class="card"><div class="card-h"><h2>Aufgaben heute</h2><button class="link" data-a="tab" data-tab="aemtchen">${pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') : 'Details'}</button></div>${rows}</section>`;
   }
 
   const ws = mondayOf(t);
@@ -748,7 +748,7 @@ function viewAemtchen() {
   if (!ui.choreWho) ui.choreWho = M(me).role === 'child' ? me : KIDS[0].id;
   const who = ui.choreWho, wm = M(who);
   const canTick = who === me || isParent();
-  let html = `<div class="top"><div><div class="sub">Punkte &amp; Belohnungen</div><h1>Ämtchen</h1></div></div>`;
+  let html = `<div class="top"><div><div class="sub">Punkte &amp; Belohnungen</div><h1>Aufgaben</h1></div></div>`;
   html += `<div class="chips">${KIDS.map(k => `<button class="chip${who === k.id ? ' on' : ''}" data-a="choreWho" data-w="${k.id}"><span class="dot" style="background:${k.dot}"></span>${esc(k.name)}${k.id === me ? ' (ich)' : ''}</button>`).join('')}</div>`;
   const wp = weekPoints(who, ws), bal = balance(state, who);
   const board = KIDS.map(k => ({ k, p: weekPoints(k.id, ws) })).sort((a, b) => b.p - a.p);
@@ -760,7 +760,7 @@ function viewAemtchen() {
   html += `<div class="lab">Punktekonto zum Einlösen: <b style="color:#fff">${bal} P</b></div></div>`;
 
   const cs = choresFor(who, t);
-  html += `<section class="card"><div class="card-h"><h2>Ämtchen heute</h2><span class="small muted">${cs.filter(c => isDone(c, t)).length}/${cs.length}</span></div>${cs.length ? cs.map(c => choreBtn(c, t, canTick)).join('') : '<div class="empty">Heute keine Ämtchen – frei!</div>'}</section>`;
+  html += `<section class="card"><div class="card-h"><h2>Aufgaben heute</h2><span class="small muted">${cs.filter(c => isDone(c, t)).length}/${cs.length}</span></div>${cs.length ? cs.map(c => choreBtn(c, t, canTick)).join('') : '<div class="empty">Heute keine Aufgaben – frei!</div>'}</section>`;
 
   const myReq = state.requests.filter(q => q.who === who && q.status === 'pending');
   html += `<section class="card"><h2>Belohnungen</h2>${myReq.map(q => `<div class="rw" style="background:#FFF4CC"><div class="rw-top"><b style="font-size:14px">${esc(q.title)}</b><span class="small" style="color:#6B4E00;font-weight:600">wartet auf Freigabe</span></div></div>`).join('')}${state.rewards.map(r => {
@@ -773,7 +773,7 @@ function viewAemtchen() {
     const pend = state.requests.filter(q => q.status === 'pending');
     if (pend.length) html += `<section class="card"><div class="card-h"><h2>Anfragen</h2><span class="small warn">${pend.length} offen</span></div>${pend.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:#fff" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
     const all = state.chores.filter(c => c.who === who);
-    html += `<section class="card"><div class="card-h"><h2>Ämtchen von ${esc(wm.name)}</h2><span class="small muted">Eltern</span></div>${all.map(c => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(c.title)}</div><div class="small muted">${c.days.length === 7 ? 'Täglich' : c.days.slice().sort().map(d => WD[d]).join(', ')} · ${c.points} P</div></div><button class="x" data-a="delChore" data-id="${c.id}" aria-label="${esc(c.title)} löschen">${svg('x', 16)}</button></div>`).join('') || '<div class="empty">Noch keine Ämtchen.</div>'}<button class="btn dark" data-a="newChore">+ Neues Ämtchen</button></section>`;
+    html += `<section class="card"><div class="card-h"><h2>Aufgaben von ${esc(wm.name)}</h2><span class="small muted">Eltern</span></div>${all.map(c => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(c.title)}</div><div class="small muted">${c.days.length === 7 ? 'Täglich' : c.days.slice().sort().map(d => WD[d]).join(', ')} · ${c.points} P</div></div><button class="x" data-a="delChore" data-id="${c.id}" aria-label="${esc(c.title)} löschen">${svg('x', 16)}</button></div>`).join('') || '<div class="empty">Noch keine Aufgaben.</div>'}<button class="btn dark" data-a="newChore">+ Neue Aufgabe</button></section>`;
     html += `<section class="card"><div class="card-h"><h2>Belohnungen verwalten</h2></div>${state.rewards.map(r => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte</div></div><button class="x" data-a="delReward" data-id="${r.id}" aria-label="${esc(r.title)} löschen">${svg('x', 16)}</button></div>`).join('')}<button class="btn ghost" data-a="newReward">+ Neue Belohnung</button></section>`;
   }
   return html;
@@ -803,7 +803,7 @@ function pushCard(standalone) {
   if (DEMO) inner = '<div class="note">Mitteilungen gibt es nur mit Verbindung zum Server.</div>';
   else if (!supported) inner = `<div class="note">${standalone ? 'Dieses Gerät unterstützt keine Mitteilungen (iOS 16.4 oder neuer nötig).' : 'Füge die App zuerst zum Home-Bildschirm hinzu und öffne sie von dort, dann kannst du Mitteilungen hier einschalten.'}</div>`;
   else if (Notification.permission === 'denied') inner = '<div class="note">Mitteilungen sind blockiert. In den iPhone-Einstellungen unter <b>Mitteilungen → Familie</b> erlauben.</div>';
-  else inner = `<div class="note">${isParent() ? 'Du bekommst: Fahrer gesucht, wer fährt, Auto- und Belohnungs-Anfragen, neue Termine für dich und Countdown-Erinnerungen.' : 'Du bekommst: Fahrer gesucht, neue Termine für dich, Antworten auf deine Anfragen, abends offene Ämtchen und Countdown-Erinnerungen.'}</div>
+  else inner = `<div class="note">${isParent() ? 'Du bekommst: Fahrer gesucht, wer fährt, Auto- und Belohnungs-Anfragen, neue Termine für dich und Countdown-Erinnerungen.' : 'Du bekommst: Fahrer gesucht, neue Termine für dich, Antworten auf deine Anfragen, abends offene Aufgaben und Countdown-Erinnerungen.'}</div>
     <button class="btn ${ui.pushOn ? 'ghost' : ''}" data-a="${ui.pushOn ? 'disablePush' : 'enablePush'}">${ui.pushOn ? 'Mitteilungen ausschalten' : 'Mitteilungen einschalten'}</button>`;
   return `<section class="card"><div class="card-h"><h2>Mitteilungen</h2>${ui.pushOn ? '<span class="small" style="color:#0F6B4E;font-weight:600">an</span>' : ''}</div>${inner}</section>`;
 }
@@ -913,7 +913,7 @@ const A = {
     toast('Anfrage an Marco & Steph geschickt.');
   },
   decide(d) { dispatch('decideRequest', { id: d.id, ok: !!d.ok }); toast(d.ok ? 'Freigegeben.' : 'Abgelehnt.'); },
-  delChore(d) { if (confirm('Dieses Ämtchen löschen?')) dispatch('deleteChore', { id: d.id }); },
+  delChore(d) { if (confirm('Diese Aufgabe löschen?')) dispatch('deleteChore', { id: d.id }); },
   delReward(d) { if (confirm('Diese Belohnung löschen?')) dispatch('deleteReward', { id: d.id }); },
   newEvent() { eventSheet(null); },
   newBooking() { bookingSheet(); },
@@ -1010,7 +1010,7 @@ const A = {
   },
   newChore() {
     const who = ui.choreWho;
-    openSheet(`<h2>Neues Ämtchen</h2><label class="fld">Was?<input id="f-title" maxlength="40" placeholder="z.B. Hund füttern"></label>
+    openSheet(`<h2>Neue Aufgabe</h2><label class="fld">Was?<input id="f-title" maxlength="40" placeholder="z.B. Hund füttern"></label>
     <div class="fld">Für wen?<div class="tgs" id="f-who">${MEMBERS.map(m => `<button class="tg${m.id === who ? ' on' : ''}" data-a="tglOne" data-v="${m.id}"><span class="dot" style="background:${m.dot}"></span>${esc(m.name)}</button>`).join('')}</div></div>
     <div class="fld">An welchen Tagen?<div class="tgs" id="f-days">${WD.map((w, i) => `<button class="tg on" data-a="tgl" data-v="${i}">${w}</button>`).join('')}</div></div>
     <label class="fld">Punkte<input id="f-pts" type="number" inputmode="numeric" value="10" min="1" max="500"></label>
@@ -1041,7 +1041,7 @@ const A = {
   pick(d) {
     const m = M(d.w);
     if (m.role === 'parent' && !DEMO && !parentCode) {
-      openSheet(`<h2>Eltern-Code</h2><div class="muted small" style="font-size:14px">Damit nur Marco &amp; Steph Ämtchen und Belohnungen verwalten.</div><label class="fld">Eltern-Code<input id="f-pcode" type="password" autocapitalize="off"></label><button class="btn-big" data-a="parentCode" data-w="${m.id}">Bestätigen</button>`);
+      openSheet(`<h2>Eltern-Code</h2><div class="muted small" style="font-size:14px">Damit nur Marco &amp; Steph Aufgaben und Belohnungen verwalten.</div><label class="fld">Eltern-Code<input id="f-pcode" type="password" autocapitalize="off"></label><button class="btn-big" data-a="parentCode" data-w="${m.id}">Bestätigen</button>`);
       return;
     }
     me = m.id; LS.set('fa_me', me); ui.choreWho = null; ui.tab = 'heute'; renderMain(); syncPush();
