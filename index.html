@@ -197,11 +197,42 @@ h2{font-size:19px}
 .pk{flex-shrink:0;width:66px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;background:var(--card);border:2px solid transparent}
 .pk.on{border-color:var(--ink)}.pk .n{font-size:11px;font-weight:800}.pk .c{font-size:11px;font-weight:800}
 @media (prefers-reduced-motion: reduce){.pop{animation:none;opacity:0}}
+#story .st{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;background:#0A0C18}
+#story .sw{position:relative;width:100%;max-width:520px;height:100%;overflow:hidden;font-family:Nunito,system-ui,sans-serif;transition:background .4s,color .4s}
+#story .bars{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:4px;z-index:3}
+#story .bars span{flex:1;height:4px;border-radius:2px}
+#story .hd{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 26px);display:flex;align-items:center;gap:8px;z-index:4;font-size:12px;font-weight:800}
+#story .hd .x{margin-left:auto;width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);color:inherit}
+#story .tap{position:absolute;top:0;height:100%;background:transparent;border:none;z-index:2;-webkit-tap-highlight-color:transparent}
+#story .bd{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top) + 80px);bottom:calc(env(safe-area-inset-bottom) + 36px);display:flex;flex-direction:column;justify-content:center;gap:14px;z-index:1;pointer-events:none}
+#story .bd button{pointer-events:auto}
+#story .k{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#story .huge{font-family:var(--head);font-weight:700;line-height:.95;animation:rbrise .6s both}
+#story .h2{font-family:var(--head);font-size:24px;font-weight:700;line-height:1.15}
+#story .bx{background:#FFFFFF;color:#1B1B2F;border:2px solid #1B1B2F;border-radius:18px;padding:13px 14px;animation:rbrise .6s both}
+#story .bx .n{font-family:var(--head);font-size:28px;font-weight:700;line-height:1.05}
+#story .bx .l{font-size:13px;font-weight:800;color:#5E586B}
+#story .rbbar{display:flex;align-items:center;gap:10px}
+#story .rbbar .nm{width:56px;font-size:14px;font-weight:800}
+#story .rbbar .rbtr{flex:1;height:22px;border-radius:11px;background:rgba(27,27,47,.14);overflow:hidden}
+#story .rbbar .rbtr div{height:100%;border-radius:11px;background:#1B1B2F;transform-origin:left;animation:rbgrow .8s ease-out both}
+#story .rbbar .v{width:44px;text-align:right;font-family:var(--head);font-size:18px;font-weight:700}
+#story .aw{display:flex;align-items:center;gap:12px;background:#FFFFFF;color:#1B1B2F;border:2px solid #1B1B2F;box-shadow:3px 3px 0 #1B1B2F;border-radius:16px;padding:9px 12px;animation:rbrise .5s both}
+#story .aw .t{font-family:var(--head);font-size:18px;font-weight:700}
+#story .aw .w{font-size:13px;font-weight:700;color:#5E586B}
+#story .sbtn{flex:1;height:50px;border-radius:14px;font-size:15px;font-weight:800;border:2px solid currentColor;background:transparent;color:inherit}
+#story .sbtn.pri{background:#FFC83D;border-color:#FFC83D;color:#1B1B2F}
+@keyframes rbrise{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+@keyframes rbgrow{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion: reduce){#story .huge,#story .bx,#story .aw,#story .rbbar .rbtr div{animation:none}}
+.rbban{display:flex;align-items:center;gap:12px;background:#1B1B2F;color:#FFFFFF;border:var(--bd);box-shadow:var(--sh);border-radius:20px;padding:14px 16px;text-align:left;width:100%}
+.rbban b{display:block;font-family:var(--head);font-size:18px;color:#FFC83D}.rbban span{font-size:13px;font-weight:700;opacity:.85}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet"></div>
+<div id="story"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="photo-input" accept="image/*" style="display:none">
 <script>
@@ -278,7 +309,51 @@ function norm(s) {
   if (!s.settings.rate) s.settings.rate = 50;
   if (!s.settings.dinner) s.settings.dinner = '19:30';
   if (!s.settings.quiet) s.settings.quiet = { on: true, from: '21:00', to: '07:00', all: false };
+  if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
+}
+
+// ===== Jahresrückblick: Zähler pro Jahr (bleiben, auch wenn alte Daten aufgeräumt werden) =====
+function _nowD() { return new Date().toISOString().slice(0, 10); }
+function _y(d) { return isDate(d) ? d.slice(0, 4) : _nowD().slice(0, 4); }
+function yrOf(s, y) {
+  if (!s.yr) s.yr = {};
+  const o = s.yr[y] || (s.yr[y] = {});
+  for (const k of ['ch', 'cp', 'rd', 'pu', 'pq', 'ml', 'mb', 'sh', 'sb']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  if (!Array.isArray(o.cd)) o.cd = [];
+  if (!Array.isArray(o.din)) o.din = [0, 0];
+  o.ev = o.ev || 0; o.pk = o.pk || 0;
+  return o;
+}
+function _inc(m, k, n) { if (!k) return; m[k] = (m[k] || 0) + n; if (m[k] <= 0) delete m[k]; }
+function _incT(m, title, n) {
+  const t = String(title || '').trim(); if (!t) return;
+  const k = t.toLowerCase();
+  const e = m[k] || (m[k] = [t, 0]); e[1] += n;
+  if (e[1] <= 0) delete m[k];
+}
+function _capT(m, max) {
+  const ks = Object.keys(m); if (ks.length <= max) return;
+  ks.sort((a, b) => m[a][1] - m[b][1]);
+  for (const k of ks.slice(0, ks.length - max)) delete m[k];
+}
+function _dinFold(s, d) {
+  const day = s.dinner[d] || {};
+  let n = 0; for (const w in day) if (day[w] && day[w].s !== 'no') n++;
+  const o = yrOf(s, _y(d));
+  if (n >= 3) o.din[0]++;
+  if (n >= MEMBERS.length) o.din[1]++;
+}
+function backfillYear(s) {
+  s.yr = {};
+  for (const k in s.done || {}) { const d = s.done[k], o = yrOf(s, _y(d.date)); _inc(o.ch, d.who, 1); _inc(o.cp, d.who, d.p); }
+  for (const k in s.rides || {}) { const d = k.split('|')[1], o = yrOf(s, _y(d)); _inc(o.rd, s.rides[k], 1); }
+  for (const d in s.meals || {}) { const o = yrOf(s, _y(d)); _incT(o.ml, s.meals[d].title, 1); _inc(o.mb, s.meals[d].by, 1); }
+  for (const x of s.pickups || []) { const o = yrOf(s, _y(String(x.at).slice(0, 10))); _inc(o.pq, x.who, 1); if (x.status === 'done') _inc(o.pu, x.driver, 1); }
+  for (const e of s.events || []) yrOf(s, _y(e.date)).ev++;
+  for (const c of s.countdowns || []) yrOf(s, _y(c.date)).cd.push([c.title, c.date]);
+  for (const i of s.shop || []) { const o = yrOf(s, _y(i.at)); _incT(o.sh, i.name, 1); _inc(o.sb, i.who, 1); }
+  for (const x of s.packs || []) if (x.done) yrOf(s, _nowD().slice(0, 4)).pk++;
 }
 
 // Einkaufsliste: Kategorie automatisch erkennen
@@ -362,7 +437,7 @@ function applyOp(s, op, opts) {
       if (validWho(p.who)) s.status[p.who] = str(p.text, 30);
       break;
     case 'addEvent':
-      if (p.id && !s.events.some(e => e.id === p.id)) s.events.push(cleanEvent(p));
+      if (p.id && !s.events.some(e => e.id === p.id)) { const e = cleanEvent(p); s.events.push(e); yrOf(s, _y(e.date)).ev++; }
       break;
     case 'updateEvent': {
       const i = s.events.findIndex(e => e.id === p.id);
@@ -379,8 +454,9 @@ function applyOp(s, op, opts) {
       break;
     }
     case 'ride': {
-      const k = p.id + '|' + p.date;
+      const k = p.id + '|' + p.date, old = s.rides[k];
       if (p.driver && validWho(p.driver)) s.rides[k] = p.driver; else delete s.rides[k];
+      if (old !== s.rides[k]) { const o = yrOf(s, _y(p.date)); _inc(o.rd, old, -1); _inc(o.rd, s.rides[k], 1); }
       break;
     }
     case 'addChore':
@@ -395,9 +471,10 @@ function applyOp(s, op, opts) {
       break;
     case 'toggleChore': {
       const c = s.chores.find(c => c.id === p.id);
-      const k = p.id + '|' + p.date;
-      if (p.done && c && isDate(p.date)) s.done[k] = { who: c.who, p: c.points, date: p.date };
-      else delete s.done[k];
+      const k = p.id + '|' + p.date, old = s.done[k];
+      if (p.done && c && isDate(p.date)) {
+        if (!old) { s.done[k] = { who: c.who, p: c.points, date: p.date }; const o = yrOf(s, _y(p.date)); _inc(o.ch, c.who, 1); _inc(o.cp, c.who, c.points); }
+      } else if (old) { delete s.done[k]; const o = yrOf(s, _y(old.date)); _inc(o.ch, old.who, -1); _inc(o.cp, old.who, -old.p); }
       break;
     }
     case 'addReward':
@@ -435,11 +512,17 @@ function applyOp(s, op, opts) {
       s.bookings = s.bookings.filter(b => b.id !== p.id);
       break;
     case 'addCountdown':
-      if (p.id && isDate(p.date) && s.countdowns.length < 30) s.countdowns.push({ id: str(p.id, 40), title: str(p.title, 40) || 'Countdown', date: p.date, by: validWho(p.by) ? p.by : '' });
+      if (p.id && isDate(p.date) && s.countdowns.length < 30 && !s.countdowns.some(c => c.id === p.id)) {
+        const c = { id: str(p.id, 40), title: str(p.title, 40) || 'Countdown', date: p.date, by: validWho(p.by) ? p.by : '' };
+        s.countdowns.push(c);
+        const o = yrOf(s, _y(c.date)); if (o.cd.length < 40) o.cd.push([c.title, c.date]);
+      }
       break;
     case 'shopAdd':
-      if (p.id && str(p.name, 50) && !s.shop.some(i => i.id === p.id) && s.shop.length < 300)
+      if (p.id && str(p.name, 50) && !s.shop.some(i => i.id === p.id) && s.shop.length < 300) {
         s.shop.push({ id: str(p.id, 40), name: str(p.name, 50), qty: str(p.qty, 20), cat: catOf(p.name), who: validWho(p.who) ? p.who : '', done: false, at: isDate(p.at) ? p.at : '' });
+        const o = yrOf(s, _y(p.at)); _incT(o.sh, str(p.name, 50), 1); _inc(o.sb, validWho(p.who) ? p.who : '', 1); _capT(o.sh, 200);
+      }
       break;
     case 'shopToggle': {
       const i = s.shop.find(i => i.id === p.id);
@@ -453,7 +536,13 @@ function applyOp(s, op, opts) {
       s.shop = s.shop.filter(i => !i.done);
       break;
     case 'mealSet':
-      if (isDate(p.date)) { if (str(p.title, 60)) s.meals[p.date] = { title: str(p.title, 60), by: validWho(p.by) ? p.by : '' }; else delete s.meals[p.date]; }
+      if (isDate(p.date)) {
+        const old = s.meals[p.date], o = yrOf(s, _y(p.date));
+        if (str(p.title, 60)) s.meals[p.date] = { title: str(p.title, 60), by: validWho(p.by) ? p.by : '' }; else delete s.meals[p.date];
+        const nw = s.meals[p.date];
+        if ((old && old.title) !== (nw && nw.title)) { if (old) _incT(o.ml, old.title, -1); if (nw) { _incT(o.ml, nw.title, 1); if (!old) _inc(o.mb, nw.by, 1); } _capT(o.ml, 150); }
+        if (old && !nw) _inc(o.mb, old.by, -1);
+      }
       break;
     case 'ideaAdd':
       if (p.id && str(p.title, 60) && s.ideas.length < 60) s.ideas.push({ id: str(p.id, 40), title: str(p.title, 60), by: validWho(p.by) ? p.by : '', votes: validWho(p.by) ? [p.by] : [] });
@@ -486,6 +575,7 @@ function applyOp(s, op, opts) {
       if (p.id && validWho(p.who) && !s.pickups.some(x => x.id === p.id)) {
         for (const x of s.pickups) if (x.who === p.who && (x.status === 'open' || x.status === 'coming')) x.status = 'cancel';
         const lat = Number(p.lat), lng = Number(p.lng);
+        _inc(yrOf(s, _y(String(p.at).slice(0, 10))).pq, p.who, 1);
         s.pickups.push({ id: str(p.id, 40), who: p.who, place: str(p.place, 50) || 'Unbekannt', lat: isFinite(lat) && p.lat !== '' && p.lat != null ? Math.round(lat * 1e5) / 1e5 : null, lng: isFinite(lng) && p.lng !== '' && p.lng != null ? Math.round(lng * 1e5) / 1e5 : null, when: ['jetzt', '15', '30'].includes(p.when) ? p.when : 'jetzt', at: str(p.at, 30), status: 'open', driver: '', eta: 0, etaAt: '' });
         if (s.pickups.length > 60) s.pickups = s.pickups.slice(-60);
       }
@@ -497,7 +587,7 @@ function applyOp(s, op, opts) {
     }
     case 'pickupDone': {
       const x = s.pickups.find(x => x.id === p.id);
-      if (x && (x.status === 'coming' || x.status === 'open')) x.status = 'done';
+      if (x && (x.status === 'coming' || x.status === 'open')) { x.status = 'done'; _inc(yrOf(s, _y(String(x.at).slice(0, 10))).pu, x.driver, 1); }
       break;
     }
     case 'pickupCancel': {
@@ -536,7 +626,7 @@ function applyOp(s, op, opts) {
       break;
     case 'packToggle': {
       const x = s.packs.find(x => x.id === p.id);
-      if (x) x.done = !!p.done;
+      if (x && x.done !== !!p.done) { x.done = !!p.done; yrOf(s, _nowD().slice(0, 4)).pk += x.done ? 1 : -1; }
       break;
     }
     case 'packTake': {
@@ -547,10 +637,13 @@ function applyOp(s, op, opts) {
     case 'packDel':
       s.packs = s.packs.filter(x => x.id !== p.id);
       break;
-    case 'deleteCountdown':
+    case 'deleteCountdown': {
+      const c = s.countdowns.find(c => c.id === p.id);
+      if (c && c.date > _nowD() && s.yr && s.yr[_y(c.date)]) { const o = s.yr[_y(c.date)]; const i = (o.cd || []).findIndex(x => x[0] === c.title && x[1] === c.date); if (i >= 0) o.cd.splice(i, 1); }
       s.countdowns = s.countdowns.filter(c => c.id !== p.id);
       s.packs = s.packs.filter(x => x.list !== p.id);
       break;
+    }
     case 'pointsAdj': {
       const pts = clampInt(p.points, -5000, 5000);
       if (p.id && validWho(p.who) && pts && !s.adj.some(a => a.id === p.id))
@@ -604,9 +697,10 @@ function prune(s) {
   }
   if (s.dinner) {
     const cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
-    for (const d in s.dinner) if (d < cut) delete s.dinner[d];
+    for (const d in s.dinner) if (d < cut) { _dinFold(s, d); delete s.dinner[d]; }
     for (const d in s.meals) if (d < cut) delete s.meals[d];
   }
+  if (s.yr) { const ys = Object.keys(s.yr).sort(); for (const y of ys.slice(0, Math.max(0, ys.length - 4))) delete s.yr[y]; }
   if (s.shop && s.shop.length > 250) s.shop = s.shop.filter(i => !i.done);
   if (s.bookings && s.bookings.length > 300) {
     const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
@@ -1010,6 +1104,107 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 
+// ---------- Jahresrückblick ----------
+const rbYear = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
+const rbFinal = y => { const t = today(); return t >= y + '-12-31'; };
+const sumO = o => Object.values(o || {}).reduce((a, b) => a + (Array.isArray(b) ? b[1] : b), 0);
+const topK = (o, n) => Object.entries(o || {}).filter(e => validWho(e[0]) && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n || 9);
+const topT = o => Object.values(o || {}).sort((a, b) => b[1] - a[1])[0] || null;
+const nf = n => Number(n).toLocaleString('de-DE');
+function yearStats(y) {
+  const o = clone((state.yr || {})[y] || {});
+  for (const k of ['ch', 'cp', 'rd', 'pu', 'pq', 'ml', 'mb', 'sh', 'sb']) o[k] = o[k] || {};
+  o.cd = o.cd || []; o.din = o.din || [0, 0]; o.ev = o.ev || 0; o.pk = o.pk || 0;
+  const din = o.din.slice();
+  for (const d in state.dinner) if (d.slice(0, 4) === String(y)) {
+    let n = 0; for (const w in state.dinner[d]) if (state.dinner[d][w].s !== 'no') n++;
+    if (n >= 3) din[0]++; if (n >= MEMBERS.length) din[1]++;
+  }
+  const drive = {}; for (const m of MEMBERS) { const n = (o.rd[m.id] || 0) + (o.pu[m.id] || 0); if (n) drive[m.id] = n; }
+  const save = {}; for (const t of state.tx) if (String(t.date).slice(0, 4) === String(y)) save[t.who] = (save[t.who] || 0) + t.cents;
+  const idea = state.ideas.slice().sort((a, b) => b.votes.length - a.votes.length)[0];
+  return { y, o, din, drive, save, chores: sumO(o.ch), points: sumO(o.cp), rides: sumO(o.rd), picks: sumO(o.pu), pickReq: sumO(o.pq),
+    meal: topT(o.ml), shopTop: topT(o.sh), shopN: sumO(o.sh), idea: idea && idea.votes.length ? idea : null,
+    bdays: Object.keys(state.birthdays).length, cds: o.cd.slice().sort((a, b) => a[1].localeCompare(b[1])) };
+}
+function awardsFor(st) {
+  const used = new Set(), out = [];
+  const give = (list, title, why) => { const e = list.find(([w]) => !used.has(w)); if (e) { used.add(e[0]); out.push({ who: e[0], title: typeof title === 'function' ? title(e[0]) : title, why: why(e[1]) }); } };
+  give(topK(st.drive), w => w === 'marco' ? 'Taxi-Papa' : w === 'steph' ? 'Taxi-Mama' : 'Fahrer des Jahres', n => n + (n === 1 ? ' Fahrt' : ' Fahrten'));
+  give(topK(st.o.ch), 'Aufgaben-Champion', n => nf(n) + ' Aufgaben erledigt');
+  give(topK(st.o.cp), 'Punkte-Jäger', n => nf(n) + ' Punkte');
+  give(topK(st.o.mb), w => M(w).role === 'parent' ? (w === 'steph' ? 'Chefköchin' : 'Chefkoch') : 'Menü-Planer', n => n + ' Gerichte geplant');
+  give(topK(Object.fromEntries(Object.entries(st.save).filter(e => e[1] > 0))), 'Spar-Fuchs', n => eur(n) + ' gespart');
+  give(topK(st.o.sb), 'Einkaufs-Profi', n => n + ' Sachen auf die Liste');
+  give(topK(st.o.pq), 'Taxi-Stammgast', n => n + '× „Hol mich ab“');
+  for (const m of MEMBERS) if (!used.has(m.id)) out.push({ who: m.id, title: 'Herz der Familie', why: 'Einfach weil du dabei bist 💛' });
+  return MEMBERS.map(m => out.find(a => a.who === m.id));
+}
+let story = null;
+function rbSlides(st) {
+  const fin = rbFinal(st.y), sl = [];
+  sl.push({ bg: '#1B1B2F', ink: '#FFFFFF', html: `<div class="k" style="opacity:.8">${fin ? 'Euer Jahr in der Familien-App' : 'Euer Jahr bis jetzt'}</div><div class="huge" style="font-size:120px;color:#FFC83D;animation-delay:.1s">${st.y}</div><div class="h2" style="font-size:28px;animation:rbrise .6s .25s both">${MEMBERS.map(m => esc(m.name)).slice(0, -1).join(', ')} und ${esc(MEMBERS[MEMBERS.length - 1].name)}</div><div style="font-size:14px;font-weight:700;opacity:.75;margin-top:18px">Tippe rechts zum Weiterblättern</div>` });
+  if (st.chores) {
+    const rows = topK(st.o.ch, 5), mx = rows[0][1];
+    sl.push({ bg: '#FFC83D', ink: '#1B1B2F', html: `<div class="k">Aufgaben</div><div class="huge" style="font-size:96px">${nf(st.chores)}</div><div class="h2">Aufgaben habt ihr zusammen erledigt – das sind ${nf(st.points)} Punkte.</div><div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${rows.map(([w, n]) => `<div class="rbbar"><span class="nm">${esc(M(w).name)}</span><div class="rbtr"><div style="width:${Math.max(4, Math.round(n / mx * 100))}%"></div></div><span class="v">${nf(n)}</span></div>`).join('')}</div>` });
+  }
+  if (st.rides || st.picks) {
+    const top = topK(st.drive, 3);
+    sl.push({ bg: '#3DD6A3', ink: '#1B1B2F', html: `<div class="k">Fahrdienst</div><div class="huge" style="font-size:96px">${nf(st.rides + st.picks)}</div><div class="h2">Fahrten habt ihr euch gegenseitig abgenommen.</div><div style="display:flex;gap:10px;margin-top:6px">${top.map(([w, n], i) => `<div class="bx" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;animation-delay:${.1 + i * .12}s">${avatar(M(w), 44)}<span class="n">${n}</span><span class="l" style="color:#1B1B2F">${esc(M(w).name)}</span></div>`).join('')}</div>${st.pickReq ? `<div style="font-size:15px;font-weight:800">Dazu ${st.pickReq}× „Hol mich ab!“${st.picks ? ' – ' + st.picks + '× wurde wirklich jemand abgeholt.' : ''}</div>` : ''}` });
+  }
+  if (st.meal || st.din[0] || st.shopTop) {
+    const box = [];
+    if (st.din[0]) box.push(`<div class="bx"><div class="n">${st.din[0]}×</div><div class="l">habt ihr zu mindestens dritt zu Abend gegessen${st.din[1] ? ', ' + st.din[1] + '× alle fünf' : ''}</div></div>`);
+    if (st.idea) box.push(`<div class="bx"><div class="l">Meistgewünscht</div><div class="n" style="font-size:24px">${esc(st.idea.title)} · ${st.idea.votes.length} ${st.idea.votes.length === 1 ? 'Stimme' : 'Stimmen'}</div></div>`);
+    if (st.shopTop) box.push(`<div class="bx"><div class="l">Am häufigsten auf der Einkaufsliste</div><div class="n" style="font-size:24px">${esc(st.shopTop[0])} · ${st.shopTop[1]}×</div></div>`);
+    sl.push({ bg: '#FF6B57', ink: '#1B1B2F', html: `<div class="k">Essen &amp; Einkauf</div>${st.meal ? `<div class="huge" style="font-size:${st.meal[0].length > 12 ? 48 : 68}px">${esc(st.meal[0])}</div><div class="h2">${st.meal[1]}× auf dem Essensplan</div>` : `<div class="huge" style="font-size:56px">${nf(st.shopN)}</div><div class="h2">Sachen auf der Einkaufsliste</div>`}<div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${box.map((b, i) => b.replace('class="bx"', `class="bx" style="animation-delay:${.15 + i * .12}s"`)).join('')}</div>` });
+  }
+  {
+    const cds = st.cds.slice(0, 3), saved = Object.values(st.save).reduce((a, b) => a + Math.max(0, b), 0);
+    const tiles = [];
+    if (st.ev) tiles.push(`<div class="bx" style="background:#D6E3FC"><div class="n">${nf(st.ev)}</div><div class="l" style="color:#1D4BB0">Termine eingetragen</div></div>`);
+    if (st.bdays) tiles.push(`<div class="bx" style="background:#FADBE6"><div class="n">${st.bdays}</div><div class="l" style="color:#7A1036">${st.bdays === 1 ? 'Geburtstag' : 'Geburtstage'} gefeiert</div></div>`);
+    if (saved) tiles.push(`<div class="bx" style="background:#CDEFE2"><div class="n">${eur(saved)}</div><div class="l" style="color:#0F6B4E">aufs Taschengeld-Konto</div></div>`);
+    if (st.o.pk) tiles.push(`<div class="bx" style="background:#FFF0C2"><div class="n">${st.o.pk}</div><div class="l" style="color:#6B4E00">Sachen eingepackt</div></div>`);
+    if (cds.length || tiles.length) sl.push({ bg: '#9A7BFF', ink: '#FFFFFF', html: `<div class="k">Eure Momente</div><div class="huge" style="font-size:44px">Ein Jahr voller Vorfreude</div>${cds.length ? `<div class="bx"><div class="l">Eure Countdowns</div>${cds.map(c => `<div class="n" style="font-size:22px">${esc(c[0])} <span class="l">${fmtShort(c[1])}</span></div>`).join('')}</div>` : ''}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${tiles.map((t, i) => t.replace('class="bx" style="', `class="bx" style="animation-delay:${.15 + i * .1}s;`)).join('')}</div>` });
+  }
+  const aw = awardsFor(st);
+  sl.push({ bg: '#FFF6E5', ink: '#1B1B2F', html: `<div class="k">Auszeichnungen ${st.y}</div><div class="huge" style="font-size:38px">Und die Preise gehen an …</div><div style="display:flex;flex-direction:column;gap:8px">${aw.map((a, i) => `<div class="aw" style="animation-delay:${.15 + i * .15}s">${avatar(M(a.who), 42)}<div style="flex:1;min-width:0"><div class="t">${esc(a.title)}</div><div class="w">${esc(M(a.who).name)} · ${esc(a.why)}</div></div><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFC83D" stroke="#1B1B2F" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">${ICON.star}</svg></div>`).join('')}</div>` });
+  sl.push({ bg: '#1B1B2F', ink: '#FFFFFF', end: true, html: `<div class="huge" style="font-size:52px">${fin ? 'Danke für ' + st.y + '!' : 'Bis hierhin super!'}</div><div class="h2" style="color:#FFC83D">${fin ? 'Auf ein tolles ' + (st.y + 1) + ' 🎉' : 'Der komplette Rückblick kommt an Silvester 🎉'}</div><div style="font-size:15px;font-weight:700;opacity:.8">Der Rückblick bleibt in der App unter „Familie“ gespeichert.</div><div style="display:flex;gap:10px;margin-top:14px"><button class="sbtn pri" data-a="rbRestart">Nochmal ansehen</button><button class="sbtn" data-a="rbShare">Teilen</button></div>` });
+  return sl;
+}
+function renderStory() {
+  const box = document.getElementById('story');
+  if (!story) { box.innerHTML = ''; document.body.style.overflow = ''; return; }
+  const sl = story.slides, i = story.i, c = sl[i];
+  const lightInk = c.ink === '#FFFFFF';
+  const bars = sl.map((_, k) => `<span style="background:${k <= i ? c.ink : lightInk ? 'rgba(255,255,255,.3)' : 'rgba(27,27,47,.22)'}"></span>`).join('');
+  box.innerHTML = `<div class="st" role="dialog" aria-modal="true" aria-label="Jahresrückblick ${story.y}"><div class="sw" style="background:${c.bg};color:${c.ink}">
+  <div class="bars">${bars}</div>
+  <div class="hd"><span>Familie Steinmetz · Rückblick ${story.y}</span><button class="x" data-a="rbClose" aria-label="Schließen" style="${lightInk ? '' : 'background:rgba(27,27,47,.12)'}">${svg('x', 20)}</button></div>
+  <button class="tap" data-a="rbPrev" aria-label="Zurück" style="left:0;width:35%"></button><button class="tap" data-a="rbNext" aria-label="Weiter" style="right:0;width:65%"></button>
+  <div class="bd">${c.html}</div></div></div>`;
+  document.body.style.overflow = 'hidden';
+  if (c.end) setTimeout(confetti, 300);
+}
+function openStory(y) {
+  y = y || rbYear();
+  story = { y, i: 0, slides: rbSlides(yearStats(y)) };
+  renderStory();
+}
+function rbBanner(t) {
+  const y = rbYear();
+  if (!(t >= y + '-12-31' && t <= (y + 1) + '-01-10')) return '';
+  return `<button class="rbban" data-a="rbOpen">${svg('star', 30, 2, '#FFC83D')}<div style="flex:1"><b>Euer Jahresrückblick ${y}</b><span>Wer war Taxi des Jahres? Jetzt ansehen</span></div>${svg('right', 18)}</button>`;
+}
+function maybeAutoStory() {
+  if (!me || story || document.getElementById('sheet').innerHTML) return;
+  const y = rbYear(), t = today(), h = new Date().getHours();
+  if (!((t === y + '-12-31' && h >= 18) || (t > y + '-12-31' && t <= (y + 1) + '-01-10'))) return;
+  if (LS.get('fa_rb_' + y, false)) return;
+  LS.set('fa_rb_' + y, true); openStory(y);
+}
+
 // ---------- Hol mich ab ----------
 const DRIVERS = ['marco', 'steph', 'ethan'];
 function activePickups() {
@@ -1077,6 +1272,7 @@ function viewHeute() {
   let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet},<br>${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
   html += bdayBanner(t);
+  html += rbBanner(t);
   html += pickupCards();
   html += heroCard();
   html += `<div class="avatars">${MEMBERS.map(m => {
@@ -1400,6 +1596,7 @@ function viewFamilie() {
   ${tile('essen', 'dish', ['#FDE3C8', '#8A4A0B'], 'Wer isst mit?', MEMBERS.filter(x => { const d = dinnerOf(t, x.id); return d && d.s !== 'no'; }).length + ' heute · ' + state.settings.dinner)}
   ${tile('geld', 'coin', ['#CDEFE2', '#0F6B4E'], 'Taschengeld', esc(geldTxt))}
   ${tile('pack', 'bag', ['#D6E3FC', '#1D4BB0'], 'Packlisten', cd ? esc(cd.title) + ' · ' + packItems.filter(x => x.done).length + '/' + packItems.length : 'Zu Countdowns')}
+  ${tile('rb', 'star', ['#E6DFFB', '#5634C2'], 'Jahresrückblick', rbFinal(rbYear()) ? 'Euer Jahr ' + rbYear() : rbYear() + ' bis jetzt')}
   ${isParent() ? tile('eltern', 'shield', ['#FADBE6', '#A3194A'], 'Elternbereich', pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') + ' offen' : 'Alles erledigt') : ''}
   </div>`;
   return html;
@@ -1588,7 +1785,18 @@ const A = {
   },
   noop() {},
   go(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
-  sub(d) { ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  sub(d) { if (d.s === 'rb') { openStory(); return; } ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
+  rbClose() { story = null; renderStory(); },
+  rbNext() { if (!story) return; if (story.i < story.slides.length - 1) { story.i++; renderStory(); } },
+  rbPrev() { if (!story) return; if (story.i > 0) { story.i--; renderStory(); } },
+  rbRestart() { if (story) { story.i = 0; renderStory(); } },
+  async rbShare() {
+    if (!story) return;
+    const st = yearStats(story.y), aw = awardsFor(st);
+    const txt = 'Familie Steinmetz – Jahresrückblick ' + story.y + '\n' + [st.chores ? '✅ ' + nf(st.chores) + ' Aufgaben erledigt' : '', st.rides + st.picks ? '🚗 ' + (st.rides + st.picks) + ' Fahrten' : '', st.meal ? '🍝 Lieblingsessen: ' + st.meal[0] : '', st.din[0] ? '🍽️ ' + st.din[0] + '× zusammen gegessen' : ''].filter(Boolean).join('\n') + '\n\n🏆 ' + aw.map(a => M(a.who).name + ': ' + a.title).join(' · ');
+    try { if (navigator.share) await navigator.share({ title: 'Jahresrückblick ' + story.y, text: txt }); else { await navigator.clipboard.writeText(txt); toast('Text kopiert.'); } } catch (e) {}
+  },
   dinner(d) {
     const mine = dinnerOf(d.date, me);
     if (d.s === 'later') {
@@ -1838,12 +2046,15 @@ document.getElementById('photo-input').addEventListener('change', async ev => {
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'f-code') A.loginCode();
   if (ev.key === 'Enter' && ev.target.id === 'f-shop') { ev.preventDefault(); A.shopAdd(); }
-  if (ev.key === 'Escape') closeSheet();
+  if (ev.key === 'Escape') { if (story) A.rbClose(); else closeSheet(); }
+  if (story && ev.key === 'ArrowRight') A.rbNext();
+  if (story && ev.key === 'ArrowLeft') A.rbPrev();
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 renderMain();
-pull();
+pull().finally(() => setTimeout(maybeAutoStory, 800));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(maybeAutoStory, 1500); });
 loadWeather();
 setInterval(() => { loadWeather(); if (ui.tab === 'heute' && !document.getElementById('sheet').innerHTML) renderMain(); }, 60000);
 </script>
