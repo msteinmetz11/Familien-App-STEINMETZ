@@ -273,6 +273,19 @@ h2{font-size:19px}
 .cl-tag{font-size:12px;font-weight:800;border-radius:10px;padding:4px 9px;white-space:nowrap}
 .cl-mini{height:36px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:800;border:2px solid var(--boxbd);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#1B1B2F}
 .msgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.msgs .tg{height:56px;justify-content:flex-start}
+
+.zettel{border:2px solid #1B1B2F;box-shadow:3px 3px 0 #1B1B2F;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;color:#1B1B2F}
+.zettel .tx{font-family:var(--head);font-size:20px;font-weight:600;line-height:1.25;word-break:break-word;white-space:pre-wrap}
+.zettel .hd{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}.zettel .hd .ag{font-size:12px;font-weight:700;color:#5E586B}
+.zettel .ex{margin-left:auto;font-size:11px;font-weight:800;background:rgba(255,255,255,.7);border-radius:8px;padding:3px 7px;white-space:nowrap}
+.zettel .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.zettel .rc{height:34px;padding:0 10px;border-radius:17px;font-size:14px;font-weight:800;background:rgba(255,255,255,.75);border:2px solid transparent;color:#1B1B2F}
+.zettel .rc.on{background:#1B1B2F;border-color:#1B1B2F;color:#fff}
+.zettel .ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.75);color:#1B1B2F;display:flex;align-items:center;justify-content:center}
+.zettel .sn{margin-left:auto;font-size:11px;font-weight:800;color:#5E586B}
+.zettel.mini{padding:10px 12px;gap:4px;box-shadow:2px 2px 0 #1B1B2F}.zettel.mini .tx{font-size:16px}
+.ncol{display:flex;gap:6px;align-items:center}.ncol button{width:30px;height:30px;border-radius:9px;border:2px solid var(--line)}.ncol button.on{border:3px solid var(--ink)}
+.pinon{background:var(--acc)!important;color:var(--accink)!important}
 </style>
 </head>
 <body>
@@ -363,6 +376,7 @@ function norm(s) {
   if (!s.info.sizes || typeof s.info.sizes !== 'object') s.info.sizes = {};
   if (!s.phones || typeof s.phones !== 'object') s.phones = {};
   if (!Array.isArray(s.calls)) s.calls = [];
+  if (!Array.isArray(s.notes)) s.notes = [];
   if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
 }
@@ -416,6 +430,7 @@ const CALL_ANS = { home: ['ok', 'later', 'pick'], food: ['coming', 'later', 'noe
 const ANS_T = { ok: 'Bin unterwegs 👍', later: 'Noch 10 Min?', pick: 'Hol mich ab', coming: 'Komme sofort 🏃', noeat: 'Esse nicht mit', calling: 'Ruft dich an 📞', call5: 'Ruft in 5 Min an', busy: 'Geht gerade nicht', fine: 'Alles okay 👍', callme: 'Ruf mich bitte an 📞', home: 'Bin zuhause 🏠' };
 function callWhenTxt(w) { return w === 'now' ? 'Sofort, bitte!' : /^\d+$/.test(w) ? 'In ' + w + ' Minuten' : 'Bis ' + w + ' Uhr'; }
 
+const NOTE_R = ['👍', '❤️', '😂'];
 const SIZE_KEYS = ['shirt', 'hose', 'schuhe', 'jacke', 'groesse', 'extra'];
 
 // Einkaufsliste: Kategorie automatisch erkennen
@@ -785,6 +800,32 @@ function applyOp(s, op, opts) {
       if (c) c.closed = true;
       break;
     }
+    case 'noteAdd':
+      if (p.id && validWho(p.who) && str(p.text, 200) && !s.notes.some(n => n.id === p.id)) {
+        s.notes.push({ id: str(p.id, 40), who: p.who, text: str(p.text, 200), color: clampInt(p.color, 0, 4), pin: !!p.pin, at: str(p.at, 30), r: { '👍': [], '❤️': [], '😂': [] }, seen: [] });
+        if (s.notes.length > 60) s.notes = s.notes.slice(-60);
+      }
+      break;
+    case 'noteReact': {
+      const n = s.notes.find(n => n.id === p.id);
+      if (n && validWho(p.who) && NOTE_R.includes(p.e)) { n.r[p.e] = (n.r[p.e] || []).filter(w => w !== p.who); if (p.on) n.r[p.e].push(p.who); }
+      break;
+    }
+    case 'noteSeen': {
+      const n = s.notes.find(n => n.id === p.id);
+      if (n && validWho(p.who) && p.who !== n.who && !n.seen.includes(p.who)) n.seen.push(p.who);
+      break;
+    }
+    case 'notePin': {
+      const n = s.notes.find(n => n.id === p.id);
+      if (n) { n.pin = !!p.pin; if (!n.pin) n.at = str(p.at, 30) || n.at; }
+      break;
+    }
+    case 'noteDel': {
+      const n = s.notes.find(n => n.id === p.id);
+      if (n && (opts.parent !== false || n.who === p.by)) s.notes = s.notes.filter(x => x.id !== p.id);
+      break;
+    }
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -824,6 +865,7 @@ function prune(s) {
     for (const d in s.meals) if (d < cut) delete s.meals[d];
   }
   if (s.yr) { const ys = Object.keys(s.yr).sort(); for (const y of ys.slice(0, Math.max(0, ys.length - 4))) delete s.yr[y]; }
+  if (s.notes && s.notes.length) { const cut = Date.now() - 48 * 36e5; s.notes = s.notes.filter(n => n.pin || !(Date.parse(n.at) < cut)); }
   if (s.shop && s.shop.length > 250) s.shop = s.shop.filter(i => !i.done);
   if (s.bookings && s.bookings.length > 300) {
     const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
@@ -1231,6 +1273,50 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 
+// ---------- Pinnwand ----------
+const NOTE_COL = ['#FFF0A8', '#FFD3C7', '#CFF5E4', '#DDD3FF', '#D3E7FF'];
+const NOTE_ROT = ['-1deg', '.8deg', '-.6deg', '1deg', '-.4deg'];
+const noteAge = n => Date.now() - (Date.parse(n.at) || 0);
+const visibleNotes = () => state.notes.filter(n => n.pin || noteAge(n) < 24 * 36e5).sort((a, b) => (b.pin - a.pin) || ((Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)));
+function agoTxt(n) { const m = Math.round(noteAge(n) / 6e4); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min' : m < 24 * 60 ? 'vor ' + Math.round(m / 60) + ' Std' : 'vor ' + Math.round(m / 1440) + ' Tag' + (Math.round(m / 1440) > 1 ? 'en' : ''); }
+function expTxt(n) { if (n.pin) return '📌 angepinnt'; const h = 24 - noteAge(n) / 36e5; return h < 1 ? 'noch < 1 Std' : 'noch ' + Math.floor(h) + ' Std'; }
+const seenNotes = new Set();
+function markSeen(list) {
+  const todo = list.filter(n => n.who !== me && !n.seen.includes(me) && !seenNotes.has(n.id));
+  if (!todo.length) return;
+  todo.forEach(n => seenNotes.add(n.id));
+  setTimeout(() => todo.forEach(n => dispatch('noteSeen', { id: n.id, who: me })), 400);
+}
+function noteCard(n, i, mini) {
+  const w = M(n.who), can = n.who === me || isParent();
+  const others = MEMBERS.length - 1;
+  return `<article class="zettel${mini ? ' mini' : ''}" style="background:${NOTE_COL[n.color] || NOTE_COL[0]};transform:rotate(${NOTE_ROT[i % 5]})">
+  <div class="hd">${avatar(w, mini ? 24 : 30)}<span>${esc(w.name)}</span><span class="ag">· ${agoTxt(n)}</span><span class="ex">${expTxt(n)}</span></div>
+  <div class="tx">${esc(n.text)}</div>
+  ${mini ? '' : `<div class="ft">${NOTE_R.map(e => { const on = (n.r[e] || []).includes(me), c = (n.r[e] || []).length; return `<button class="rc${on ? ' on' : ''}" data-a="noteReact" data-id="${n.id}" data-e="${e}" data-on="${on ? '' : '1'}" aria-label="${e} reagieren">${e}${c ? ' ' + c : ''}</button>`; }).join('')}
+  <button class="ic${n.pin ? ' pinon' : ''}" data-a="notePin" data-id="${n.id}" aria-label="${n.pin ? 'Abnehmen' : 'Anpinnen'}">📌</button>${can ? `<button class="ic" data-a="noteDel" data-id="${n.id}" aria-label="Löschen">${svg('trash', 16)}</button>` : ''}
+  <span class="sn">${n.seen.length ? 'gesehen ' + n.seen.length + ' von ' + others : 'noch ungelesen'}</span></div>`}
+  </article>`;
+}
+function pinnHeute() {
+  const list = visibleNotes();
+  if (!list.length) return `<button class="card" data-a="sub2" data-tab="familie" data-s="pinn" style="flex-direction:row;align-items:center;gap:10px;padding:12px 16px;text-align:left"><span style="font-size:22px">📌</span><div style="flex:1;font-weight:800">Pinnwand</div><span class="small muted">Zettel schreiben</span>${svg('right', 18)}</button>`;
+  const show = list.slice(0, 2); markSeen(show);
+  return `<section class="card"><div class="card-h"><h2>📌 Pinnwand</h2><button class="link" data-a="sub2" data-tab="familie" data-s="pinn">${list.length > 2 ? 'Alle ' + list.length : 'Öffnen'}</button></div>${show.map((n, i) => noteCard(n, i, true)).join('')}</section>`;
+}
+function viewPinn() {
+  const list = visibleNotes(); markSeen(list);
+  const col = ui.noteCol || 0;
+  let html = subTop('Pinnwand', 'Für alle sichtbar');
+  html += `<section class="card" style="gap:10px"><div style="display:flex;gap:8px;align-items:center">${avatar(M(me), 36)}<label style="flex:1;min-width:0"><span class="sr">Neuer Zettel</span><input id="f-note" maxlength="200" placeholder="Was sollen alle wissen?" enterkeyhint="send" autocomplete="off" style="width:100%;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--soft);padding:0 12px;box-sizing:border-box"></label></div>
+  <div style="display:flex;gap:8px;align-items:center"><div class="ncol">${NOTE_COL.map((c, i) => `<button class="${i === col ? 'on' : ''}" style="background:${c}" data-a="noteCol" data-i="${i}" aria-label="Farbe ${i + 1}"></button>`).join('')}</div>
+  <button class="btn ghost${ui.notePin ? ' pinon' : ''}" style="margin-left:auto;height:36px;padding:0 10px;font-size:13px" data-a="notePinNew">📌</button><button class="btn dark" style="height:36px;font-size:13px" data-a="noteAdd">Posten</button></div>
+  <div class="small muted">${ui.notePin ? 'Angepinnt: bleibt oben, bis jemand den Zettel abnimmt.' : 'Alle bekommen eine kurze Mitteilung. Verschwindet nach 24 Std.'}</div></section>`;
+  html += list.length ? list.map((n, i) => noteCard(n, i, false)).join('') : '<div class="empty">Noch keine Zettel. Schreib den ersten! ✏️</div>';
+  html += `<div class="small muted" style="text-align:center;padding:0 20px">Zettel verschwinden nach 24 Std. – angepinnte bleiben, bis man sie abnimmt.</div>`;
+  return html;
+}
+
 // ---------- Kinder rufen ----------
 const CALL_ST = {
   none: ['Zugestellt · noch nicht gelesen', 'Wartet', '#FFF0C2', '#6B4E00'],
@@ -1626,6 +1712,7 @@ function viewHeute() {
       : `<div class="av-item"><span class="ring" style="background:${rc}">${avatar(m, 42)}</span><span class="n">${esc(m.name)}</span><span class="st">${st}</span></div>`;
   }).join('')}</div>`;
   html += countdownStrip(t);
+  html += pinnHeute();
   html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="newEvent">+ Termin</button></div>${evs.length ? evs.join('') : '<div class="empty">Heute steht nichts an.</div>'}</section>`;
   html += dinnerCard(t);
   if (isParent()) {
@@ -1928,6 +2015,7 @@ function viewFamilie() {
   if (s === 'eltern' && isParent()) return viewEltern();
   if (s === 'profil') return viewProfil();
   if (s === 'info') return viewInfo();
+  if (s === 'pinn') return viewPinn();
   const t = today(), m = M(me);
   const cd = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
   const packItems = cd ? state.packs.filter(x => x.list === cd.id) : [];
@@ -1940,6 +2028,7 @@ function viewFamilie() {
   ${tile('essen', 'dish', ['#FDE3C8', '#8A4A0B'], 'Wer isst mit?', MEMBERS.filter(x => { const d = dinnerOf(t, x.id); return d && d.s !== 'no'; }).length + ' heute · ' + state.settings.dinner)}
   ${tile('geld', 'coin', ['#CDEFE2', '#0F6B4E'], 'Taschengeld', esc(geldTxt))}
   ${tile('pack', 'bag', ['#D6E3FC', '#1D4BB0'], 'Packlisten', cd ? esc(cd.title) + ' · ' + packItems.filter(x => x.done).length + '/' + packItems.length : 'Zu Countdowns')}
+  ${tile('pinn', 'pin', ['#FFF0A8', '#6B4E00'], 'Pinnwand', visibleNotes().length ? visibleNotes().length + ' Zettel' : 'Noch leer')}
   ${tile('info', 'info', ['#FFE1DA', '#8F2A12'], 'Wichtige Infos', 'Notfall, WLAN, Kontakte, Größen')}
   ${tile('rb', 'star', ['#E6DFFB', '#5634C2'], 'Jahresrückblick', rbFinal(rbYear()) ? 'Euer Jahr ' + rbYear() : rbYear() + ' bis jetzt')}
   ${isParent() ? tile('eltern', 'shield', ['#FADBE6', '#A3194A'], 'Elternbereich', pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') + ' offen' : 'Alles erledigt') : ''}
@@ -2211,6 +2300,17 @@ const A = {
   callReply(d) { dispatch('callReply', { id: d.id, who: d.w, ok: !!d.ok }); },
   callRing(d) { dispatch('callRing', { id: d.id }); toast('Nochmal geklingelt.'); },
   callClose(d) { dispatch('callClose', { id: d.id }); },
+  sub2(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  noteCol(d) { ui.noteCol = +d.i; const v = val('f-note'); renderMain(); const el = document.getElementById('f-note'); if (el) el.value = v; },
+  notePinNew() { ui.notePin = !ui.notePin; const v = val('f-note'); renderMain(); const el = document.getElementById('f-note'); if (el) el.value = v; },
+  noteAdd() {
+    const t = val('f-note').trim(); if (!t) return toast('Erst etwas schreiben.');
+    dispatch('noteAdd', { id: uid(), who: me, text: t, color: ui.noteCol || 0, pin: !!ui.notePin, at: new Date().toISOString() });
+    ui.notePin = false; renderMain(); toast('Zettel hängt an der Pinnwand.');
+  },
+  noteReact(d) { dispatch('noteReact', { id: d.id, who: me, e: d.e, on: !!d.on }); },
+  notePin(d) { const n = state.notes.find(n => n.id === d.id); if (n) dispatch('notePin', { id: d.id, pin: !n.pin, at: new Date().toISOString() }); },
+  noteDel(d) { if (!confirm('Zettel abnehmen?')) return; dispatch('noteDel', { id: d.id, by: me }); },
   rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
   rbClose() { story = null; renderStory(); },
   rbNext() { if (!story) return; if (story.i < story.slides.length - 1) { story.i++; renderStory(); } },
@@ -2471,6 +2571,7 @@ document.getElementById('photo-input').addEventListener('change', async ev => {
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'f-code') A.loginCode();
   if (ev.key === 'Enter' && ev.target.id === 'f-sc') A.secUnlock();
+  if (ev.key === 'Enter' && ev.target.id === 'f-note') { ev.preventDefault(); A.noteAdd(); }
   if (ev.key === 'Enter' && ev.target.id === 'f-shop') { ev.preventDefault(); A.shopAdd(); }
   if (ev.key === 'Escape') { if (story) A.rbClose(); else closeSheet(); }
   if (story && ev.key === 'ArrowRight') A.rbNext();
