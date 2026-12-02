@@ -227,6 +227,26 @@ h2{font-size:19px}
 @media (prefers-reduced-motion: reduce){#story .huge,#story .bx,#story .aw,#story .rbbar .rbtr div{animation:none}}
 .rbban{display:flex;align-items:center;gap:12px;background:#1B1B2F;color:#FFFFFF;border:var(--bd);box-shadow:var(--sh);border-radius:20px;padding:14px 16px;text-align:left;width:100%}
 .rbban b{display:block;font-family:var(--head);font-size:18px;color:#FFC83D}.rbban span{font-size:13px;font-weight:700;opacity:.85}
+
+.nf{background:#FF6B57;color:#1B1B2F}.nf h2{color:#1B1B2F}
+.nfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nfb{height:66px;border-radius:14px;background:#FFFFFF;border:2px solid #1B1B2F;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1B1B2F;text-decoration:none}
+.nfb b{font-family:var(--head);font-size:26px;line-height:1}.nfb span{font-size:12px;font-weight:800;color:#5E586B}
+.nfa{background:rgba(255,255,255,.92);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4;color:#1B1B2F}.nfa b{display:block;font-size:16px}
+.wl{display:flex;gap:14px;align-items:center}.wl svg{border-radius:10px;border:2px solid var(--line);flex-shrink:0}
+.wl .k{font-size:12px;font-weight:800;color:var(--mut)}.wl .v{font-size:16px;font-weight:800;word-break:break-all}.mono{font-family:ui-monospace,Menlo,monospace}
+.ct{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid var(--line)}
+.ct .ctm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink)}
+.ct .cti{width:40px;height:40px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ct b{display:block;font-size:15px}.ct span.s{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.ctc{width:44px;height:44px;border-radius:13px;background:var(--okfill);border:2px solid var(--boxbd);display:flex;align-items:center;justify-content:center;color:#1B1B2F;flex-shrink:0}
+.szg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.szg div{background:var(--soft);border-radius:14px;padding:10px 6px;text-align:center}.szg b{display:block;font-family:var(--head);font-size:20px;font-weight:700}.szg span{font-size:12px;font-weight:800;color:var(--mut)}
+.seg5{display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--soft)}.seg5 button{flex:1;min-width:0;height:36px;border-radius:11px;font-size:13px;font-weight:800;border:2px solid transparent;color:var(--ink)}.seg5 button.on{background:var(--card);border-color:var(--ink)}
+.elt{background:#1B1B2F;color:#FFFFFF}.elt h2{color:#FFFFFF}.elt .note{color:#CFC9E4}
+.sec{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #3A3555}.sec .l{font-size:13px;font-weight:700;color:#CFC9E4}.sec .v{font-size:15px;font-weight:800;word-break:break-word}
+.sec button{width:34px;height:34px;border-radius:10px;color:#CFC9E4;flex-shrink:0}
+.emo .tg{font-size:20px;padding:0 10px}
 </style>
 </head>
 <body>
@@ -253,7 +273,7 @@ const MEMBERS = [
   { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
 ];
 const MEMBER_IDS = MEMBERS.map(m => m.id);
-const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints'];
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints', 'infoSet'];
 
 function freshState() {
   return {
@@ -309,6 +329,11 @@ function norm(s) {
   if (!s.settings.rate) s.settings.rate = 50;
   if (!s.settings.dinner) s.settings.dinner = '19:30';
   if (!s.settings.quiet) s.settings.quiet = { on: true, from: '21:00', to: '07:00', all: false };
+  if (!s.info || typeof s.info !== 'object') s.info = {};
+  if (!s.info.wlan) s.info.wlan = { ssid: '', pw: '' };
+  if (typeof s.info.addr !== 'string') s.info.addr = '';
+  if (!Array.isArray(s.info.contacts)) s.info.contacts = [];
+  if (!s.info.sizes || typeof s.info.sizes !== 'object') s.info.sizes = {};
   if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
 }
@@ -355,6 +380,8 @@ function backfillYear(s) {
   for (const i of s.shop || []) { const o = yrOf(s, _y(i.at)); _incT(o.sh, i.name, 1); _inc(o.sb, i.who, 1); }
   for (const x of s.packs || []) if (x.done) yrOf(s, _nowD().slice(0, 4)).pk++;
 }
+
+const SIZE_KEYS = ['shirt', 'hose', 'schuhe', 'jacke', 'groesse', 'extra'];
 
 // Einkaufsliste: Kategorie automatisch erkennen
 const SHOP_CATS = [
@@ -662,6 +689,26 @@ function applyOp(s, op, opts) {
         delete s.bank[p.who];
       }
       break;
+    case 'infoSet':
+      if (p.key === 'wlan' && p.value && typeof p.value === 'object') s.info.wlan = { ssid: str(p.value.ssid, 40), pw: str(p.value.pw, 63), sec: ['WPA', 'WEP', 'nopass'].includes(p.value.sec) ? p.value.sec : 'WPA' };
+      if (p.key === 'addr') s.info.addr = str(p.value, 120);
+      break;
+    case 'contactSet': {
+      if (!p.id || !str(p.name, 40)) break;
+      const c = { id: str(p.id, 40), ic: str(p.ic, 4) || '📞', name: str(p.name, 40), sub: str(p.sub, 60), tel: str(p.tel, 25).replace(/[^\d+ ()\/-]/g, '') };
+      const i = s.info.contacts.findIndex(x => x.id === c.id);
+      if (i >= 0) s.info.contacts[i] = c; else if (s.info.contacts.length < 40) s.info.contacts.push(c);
+      break;
+    }
+    case 'contactDel':
+      s.info.contacts = s.info.contacts.filter(x => x.id !== p.id);
+      break;
+    case 'sizeSet':
+      if (validWho(p.who) && p.v && typeof p.v === 'object') {
+        const v = {}; for (const k of SIZE_KEYS) v[k] = str(p.v[k], 14);
+        s.info.sizes[p.who] = { v, upd: isDate(p.date) ? p.date : '' };
+      }
+      break;
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -903,7 +950,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { pu
 window.addEventListener('online', flush);
 
 function logout(bad) {
-  famCode = ''; parentCode = ''; me = null;
+  famCode = ''; parentCode = ''; me = null; secrets = null;
   LS.del('fa_code'); LS.del('fa_pcode'); LS.del('fa_me');
   if (bad) toast('Familien-Code ungültig.');
   renderMain();
@@ -964,6 +1011,10 @@ const ICON = {
   dish: '<path d="M3 15h18M5 15a7 7 0 0 1 14 0M12 6v2M4 19h16"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c2 1.5 4 1.5 7 0s5-1.5 7 0M12 12V8M12 5.5c-.8-.8-.8-1.8 0-2.5.8.7.8 1.7 0 2.5z"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -1102,6 +1153,146 @@ function confetti() {
     box.appendChild(d);
   }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
+}
+
+// ---------- Wichtige Infos ----------
+// QR-Code (Byte-Modus, Fehlerkorrektur M, Version 1–10)
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * NB[v];
+  let ver = 1;
+  for (; ver <= 10; ver++) if (4 + (ver < 10 ? 8 : 16) + data.length * 8 <= dataCw(ver) * 8) break;
+  if (ver > 10) return null;
+  const bb = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bb.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); for (const b of data) put(b, 8);
+  const cap = dataCw(ver) * 8;
+  put(0, Math.min(4, cap - bb.length)); put(0, (8 - bb.length % 8) % 8);
+  for (let p = 0xEC; bb.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+  const dc = []; for (let i = 0; i < bb.length; i += 8) { let x = 0; for (let j = 0; j < 8; j++) x = x << 1 | bb[i + j]; dc.push(x); }
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const deg = ECC[ver], gen = new Array(deg).fill(0); gen[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++) { for (let j = 0; j < deg; j++) { gen[j] = mul(gen[j], root); if (j + 1 < deg) gen[j] ^= gen[j + 1]; } root = mul(root, 2); }
+  const rem = d => { const r = new Array(deg).fill(0); for (const b of d) { const f = b ^ r.shift(); r.push(0); gen.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; };
+  const nb = NB[ver], raw = Math.floor(rawMods(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+  const blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const len = shortLen - deg + (i < nShort ? 0 : 1); const d = dc.slice(k, k + len); k += len; const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+  const cw = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - deg || j >= nShort) cw.push(b[i]); });
+  const size = ver * 4 + 17, m = [], fn = [];
+  for (let i = 0; i < size; i++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+  const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  if (ver > 1) {
+    const n = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, al = [6];
+    for (let pos = size - 7; al.length < n; pos -= step) al.splice(1, 0, pos);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+  }
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  const fmt = mask => {
+    const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(b, i));
+    set(8, 7, bit(b, 6)); set(8, 8, bit(b, 7)); set(7, 8, bit(b, 8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(b, i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(b, i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(b, i));
+    set(8, size - 8, true);
+  };
+  fmt(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = ver << 12 | r;
+    for (let i = 0; i < 18; i++) { const c = bit(b, i), a = size - 11 + i % 3, z = Math.floor(i / 3); set(a, z, c); set(z, a, c); }
+  }
+  let k = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+      if (!fn[y][x] && k < cw.length * 8) { m[y][x] = bit(cw[k >>> 3], 7 - (k & 7)); k++; }
+    }
+  }
+  const MASK = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const applyMask = mk => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASK[mk](x, y)) m[y][x] = !m[y][x]; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    for (let a = 0; a < 2; a++) for (let i = 0; i < size; i++) {
+      let run = 1;
+      for (let j = 1; j <= size; j++) {
+        const cur = j < size ? (a ? m[j][i] : m[i][j]) : null, prev = a ? m[j - 1][i] : m[i][j - 1];
+        if (cur === prev) run++; else { if (run >= 5) p += run - 2; run = 1; }
+      }
+    }
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+    for (const row of m) for (const c of row) if (c) dark++;
+    return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  };
+  let best = 0, bestP = Infinity;
+  for (let mk = 0; mk < 8; mk++) { applyMask(mk); fmt(mk); const pp = penalty(); if (pp < bestP) { bestP = pp; best = mk; } applyMask(mk); }
+  applyMask(best); fmt(best);
+  return m;
+}
+function qrSvg(text, px) {
+  const m = qrMatrix(text); if (!m) return '';
+  const n = m.length, q = 2; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += 'M' + (x + q) + ' ' + (y + q) + 'h1v1h-1z';
+  return `<svg width="${px}" height="${px}" viewBox="0 0 ${n + q * 2} ${n + q * 2}" shape-rendering="crispEdges" role="img" aria-label="WLAN-QR-Code"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1B1B2F"/></svg>`;
+}
+
+const INFO_CH = [['alle', 'Alle'], ['not', 'Notfall'], ['wlan', 'WLAN'], ['kon', 'Ärzte & Kontakte'], ['gr', 'Größen'], ['el', 'Nur Eltern']];
+const SIZE_L = { shirt: 'T-Shirt', hose: 'Hose', schuhe: 'Schuhe', jacke: 'Jacke', groesse: 'Körpergröße', extra: 'Sonstiges' };
+const CT_IC = ['🩺', '🦷', '🏫', '🏀', '👵', '🚕', '🔧', '🐶', '💊', '📞'];
+let secrets = null; // Nur-Eltern-Infos: nur im Arbeitsspeicher, nie auf dem Handy gespeichert
+const wifiStr = w => { const e = x => String(x).replace(/([\;,":])/g, '\\$1'); return 'WIFI:T:' + (w.sec || 'WPA') + ';S:' + e(w.ssid) + ';' + (w.sec === 'nopass' ? '' : 'P:' + e(w.pw) + ';') + ';'; };
+const telHref = t => 'tel:' + String(t).replace(/[^\d+]/g, '');
+function viewInfo() {
+  const par = isParent(), f = ui.infoF || 'alle', show = k => f === 'alle' || f === k, I = state.info;
+  let html = subTop('Wichtige Infos', 'Für die ganze Familie');
+  html += `<div class="chips">${INFO_CH.filter(c => c[0] !== 'el' || par).map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-a="infoF" data-f="${k}">${l}</button>`).join('')}</div>`;
+  if (show('not')) html += `<section class="card nf"><div class="card-h"><h2>Notfall</h2>${par ? `<button class="link" style="color:#1B1B2F" data-a="addrEdit">Adresse</button>` : ''}</div><div class="nfg"><a class="nfb" href="tel:112"><b>112</b><span>Notruf &amp; Feuerwehr</span></a><a class="nfb" href="tel:113"><b>113</b><span>Polizei</span></a></div><div class="nfa">Unsere Adresse zum Vorlesen:<b>${I.addr ? esc(I.addr) : 'Noch nicht eingetragen'}</b></div></section>`;
+  if (show('wlan')) {
+    const w = I.wlan;
+    html += `<section class="card"><div class="card-h"><h2>WLAN</h2>${par ? `<button class="link" data-a="wlanEdit">${w.ssid ? 'Ändern' : 'Eintragen'}</button>` : `<span class="tag" style="background:var(--okbg);color:var(--ok)">für Gäste</span>`}</div>`;
+    if (w.ssid) {
+      const pw = w.sec === 'nopass' ? 'Kein Passwort' : ui.pwShow ? esc(w.pw) : '••••••••••';
+      html += `<div class="wl">${qrSvg(wifiStr(w), 112)}<div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div><div class="k">Netzwerk</div><div class="v">${esc(w.ssid)}</div></div><div><div class="k">Passwort</div><div class="v mono">${pw}</div></div></div></div>`;
+      if (w.sec !== 'nopass') html += `<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" data-a="pwToggle">${ui.pwShow ? 'Verbergen' : 'Anzeigen'}</button><button class="btn" style="flex:1" data-a="pwCopy">Kopieren</button></div>`;
+      html += `<div class="small muted">Gäste scannen den QR-Code einfach mit der Handy-Kamera.</div>`;
+    } else html += `<div class="empty">${par ? 'Trag euer Gäste-WLAN ein – dann gibt es einen QR-Code zum Scannen.' : 'Noch nicht eingetragen.'}</div>`;
+    html += `</section>`;
+  }
+  if (show('kon')) {
+    html += `<section class="card" style="gap:4px"><div class="card-h" style="margin-bottom:6px"><h2>Ärzte &amp; Kontakte</h2><button class="link" data-a="contactEdit">+ Kontakt</button></div>`;
+    html += I.contacts.length ? I.contacts.map(c => `<div class="ct"><button class="ctm" data-a="contactEdit" data-id="${c.id}"><span class="cti">${esc(c.ic)}</span><div style="min-width:0"><b>${esc(c.name)}</b>${c.sub ? `<span class="s">${esc(c.sub)}</span>` : ''}</div></button>${c.tel ? `<a class="ctc" href="${telHref(c.tel)}" aria-label="${esc(c.name)} anrufen">${svg('phone', 20, 2.2)}</a>` : ''}</div>`).join('') : '<div class="empty">Noch keine Kontakte. Z. B. Kinderarzt, Zahnarzt, Schule, Trainer, Oma &amp; Opa.</div>';
+    html += `</section>`;
+  }
+  if (show('gr')) {
+    const who = ui.sizeWho || (M(me).role === 'child' ? me : 'ethan'), z = I.sizes[who];
+    html += `<section class="card"><div class="card-h"><h2>Größen</h2><button class="link" data-a="sizeEdit" data-w="${who}">Bearbeiten</button></div>
+    <div class="seg5">${MEMBERS.map(m => `<button class="${m.id === who ? 'on' : ''}" data-a="sizeWho" data-w="${m.id}">${esc(m.name)}</button>`).join('')}</div>
+    <div class="szg">${SIZE_KEYS.map(k => `<div><b>${z && z.v[k] ? esc(z.v[k]) : '–'}</b><span>${SIZE_L[k]}</span></div>`).join('')}</div>
+    <div class="small muted">${z && z.upd ? 'Zuletzt geändert am ' + fmtShort(z.upd).split(' ')[1] + ' · ' : ''}Praktisch beim Einkaufen und für Geschenke.</div></section>`;
+  }
+  if (par && show('el')) {
+    html += `<section class="card elt"><div class="card-h"><h2 style="display:flex;align-items:center;gap:8px">${svg('lock', 20, 2.2, '#FFC83D')}Nur für Eltern</h2>${secrets ? `<button class="link" style="color:#FFC83D" data-a="secAdd">+ Eintrag</button>` : ''}</div>`;
+    if (!secrets) html += `<div class="note">Codes, Versicherungen, Haushaltshilfe … Wird getrennt gespeichert – die Kinder können es nicht sehen.</div><button class="btn-big" data-a="secOpen">Mit Eltern-Code öffnen</button>`;
+    else {
+      html += secrets.length ? secrets.map(x => `<div class="sec"><div style="flex:1;min-width:0"><div class="l">${esc(x.l)}</div><div class="v">${esc(x.v)}</div></div><button data-a="secDel" data-id="${x.id}" aria-label="${esc(x.l)} löschen">${svg('trash', 18)}</button></div>`).join('') : '<div class="note">Noch leer. Tippe auf „+ Eintrag“.</div>';
+      html += `<button class="btn" style="background:transparent;color:#FFFFFF;border:2px solid #3A3555" data-a="secLock">Wieder sperren</button>`;
+    }
+    html += `</section>`;
+  }
+  return html;
+}
+async function saveSecrets(list) {
+  try { const r = await api('/api/secrets', { list }, secrets.code); secrets = Object.assign(r.list, { code: secrets.code }); renderMain(); }
+  catch (e) { toast('Hat nicht geklappt – bitte nochmal.'); }
 }
 
 // ---------- Jahresrückblick ----------
@@ -1584,6 +1775,7 @@ function viewFamilie() {
   if (s === 'pack') return viewPack();
   if (s === 'eltern' && isParent()) return viewEltern();
   if (s === 'profil') return viewProfil();
+  if (s === 'info') return viewInfo();
   const t = today(), m = M(me);
   const cd = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
   const packItems = cd ? state.packs.filter(x => x.list === cd.id) : [];
@@ -1596,6 +1788,7 @@ function viewFamilie() {
   ${tile('essen', 'dish', ['#FDE3C8', '#8A4A0B'], 'Wer isst mit?', MEMBERS.filter(x => { const d = dinnerOf(t, x.id); return d && d.s !== 'no'; }).length + ' heute · ' + state.settings.dinner)}
   ${tile('geld', 'coin', ['#CDEFE2', '#0F6B4E'], 'Taschengeld', esc(geldTxt))}
   ${tile('pack', 'bag', ['#D6E3FC', '#1D4BB0'], 'Packlisten', cd ? esc(cd.title) + ' · ' + packItems.filter(x => x.done).length + '/' + packItems.length : 'Zu Countdowns')}
+  ${tile('info', 'info', ['#FFE1DA', '#8F2A12'], 'Wichtige Infos', 'Notfall, WLAN, Kontakte, Größen')}
   ${tile('rb', 'star', ['#E6DFFB', '#5634C2'], 'Jahresrückblick', rbFinal(rbYear()) ? 'Euer Jahr ' + rbYear() : rbYear() + ' bis jetzt')}
   ${isParent() ? tile('eltern', 'shield', ['#FADBE6', '#A3194A'], 'Elternbereich', pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') + ' offen' : 'Alles erledigt') : ''}
   </div>`;
@@ -1786,6 +1979,54 @@ const A = {
   noop() {},
   go(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   sub(d) { if (d.s === 'rb') { openStory(); return; } ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  infoF(d) { ui.infoF = d.f; renderMain(); },
+  sizeWho(d) { ui.sizeWho = d.w; renderMain(); },
+  pwToggle() { ui.pwShow = !ui.pwShow; renderMain(); },
+  async pwCopy() { try { await navigator.clipboard.writeText(state.info.wlan.pw); toast('Passwort kopiert.'); } catch (e) { toast('Kopieren ging nicht.'); } },
+  addrEdit() {
+    openSheet(`<h2>Unsere Adresse</h2><label class="fld">Straße, PLZ, Ort<input id="f-addr" value="${esc(state.info.addr)}" autocomplete="street-address"></label><div class="note">Steht groß beim Notfall, damit auch Amy sie am Telefon vorlesen kann.</div><button class="btn-big" data-a="addrSave">Speichern</button>`);
+  },
+  addrSave() { dispatch('infoSet', { key: 'addr', value: val('f-addr') }); closeSheet(); },
+  wlanEdit() {
+    const w = state.info.wlan;
+    openSheet(`<h2>Gäste-WLAN</h2><label class="fld">Netzwerk-Name<input id="f-ssid" value="${esc(w.ssid)}" autocapitalize="off" autocomplete="off"></label><label class="fld">Passwort<input id="f-pw" value="${esc(w.pw)}" autocapitalize="off" autocomplete="off" spellcheck="false"></label><label class="fld">Verschlüsselung<select id="f-sec"><option value="WPA"${w.sec !== 'WEP' && w.sec !== 'nopass' ? ' selected' : ''}>WPA/WPA2/WPA3 (normal)</option><option value="WEP"${w.sec === 'WEP' ? ' selected' : ''}>WEP (alt)</option><option value="nopass"${w.sec === 'nopass' ? ' selected' : ''}>Ohne Passwort</option></select></label><div class="note">Alle in der Familie können das Passwort sehen. Am besten ein eigenes Gäste-WLAN eintragen.</div><button class="btn-big" data-a="wlanSave">Speichern</button>${w.ssid ? `<button class="btn-big danger" data-a="wlanDel">Entfernen</button>` : ''}`);
+  },
+  wlanSave() { if (!val('f-ssid').trim()) return toast('Bitte den Netzwerk-Namen eintragen.'); dispatch('infoSet', { key: 'wlan', value: { ssid: val('f-ssid'), pw: val('f-pw'), sec: val('f-sec') } }); ui.pwShow = false; closeSheet(); },
+  wlanDel() { dispatch('infoSet', { key: 'wlan', value: { ssid: '', pw: '' } }); closeSheet(); },
+  contactEdit(d) {
+    const c = state.info.contacts.find(x => x.id === d.id) || { ic: '🩺', name: '', sub: '', tel: '' };
+    const ics = CT_IC.includes(c.ic) ? CT_IC : [c.ic].concat(CT_IC);
+    openSheet(`<h2>${d.id ? 'Kontakt' : 'Neuer Kontakt'}</h2><div class="fld">Symbol<div class="tgs emo" id="f-ic">${ics.map(i => `<button class="tg${i === c.ic ? ' on' : ''}" data-a="tglOne" data-v="${i}">${i}</button>`).join('')}</div></div><label class="fld">Name<input id="f-name" value="${esc(c.name)}" placeholder="z. B. Kinderarzt Dr. …"></label><label class="fld">Notiz<input id="f-sub" value="${esc(c.sub)}" placeholder="z. B. Mo–Fr 8–12 Uhr"></label><label class="fld">Telefon<input id="f-tel" type="tel" value="${esc(c.tel)}" placeholder="+352 …"></label><button class="btn-big" data-a="contactSave" data-id="${d.id || ''}">Speichern</button>${d.id ? `<button class="btn-big danger" data-a="contactDel" data-id="${d.id}">Löschen</button>` : ''}`);
+  },
+  contactSave(d) {
+    if (!val('f-name').trim()) return toast('Bitte einen Namen eintragen.');
+    dispatch('contactSet', { id: d.id || uid(), ic: onVals('f-ic')[0] || '📞', name: val('f-name'), sub: val('f-sub'), tel: val('f-tel') }); closeSheet();
+  },
+  contactDel(d) { if (!confirm('Kontakt löschen?')) return; dispatch('contactDel', { id: d.id }); closeSheet(); },
+  sizeEdit(d) {
+    const z = (state.info.sizes[d.w] || {}).v || {};
+    openSheet(`<h2>Größen von ${esc(M(d.w).name)}</h2><div class="row2"><label class="fld">T-Shirt<input id="f-shirt" value="${esc(z.shirt || '')}" placeholder="z. B. 140"></label><label class="fld">Hose<input id="f-hose" value="${esc(z.hose || '')}"></label></div><div class="row2"><label class="fld">Schuhe<input id="f-schuhe" value="${esc(z.schuhe || '')}" inputmode="decimal"></label><label class="fld">Jacke<input id="f-jacke" value="${esc(z.jacke || '')}"></label></div><div class="row2"><label class="fld">Körpergröße<input id="f-groesse" value="${esc(z.groesse || '')}" placeholder="z. B. 136 cm"></label><label class="fld">Sonstiges<input id="f-extra" value="${esc(z.extra || '')}" placeholder="z. B. Trikot M"></label></div><button class="btn-big" data-a="sizeSave" data-w="${d.w}">Speichern</button>`);
+  },
+  sizeSave(d) { const v = {}; for (const k of SIZE_KEYS) v[k] = val('f-' + k); dispatch('sizeSet', { who: d.w, v, date: today() }); closeSheet(); toast('Größen gespeichert.'); },
+  secOpen() {
+    openSheet(`<h2>Nur für Eltern</h2><label class="fld">Eltern-Code<input id="f-sc" type="password" autocomplete="off" autocapitalize="off"></label><button class="btn-big" data-a="secUnlock">Öffnen</button>`);
+    setTimeout(() => { const el = document.getElementById('f-sc'); if (el) el.focus(); }, 50);
+  },
+  async secUnlock() {
+    const code = val('f-sc'); if (!code) return;
+    try { const r = await api('/api/secrets', null, code); secrets = Object.assign(r.list, { code }); closeSheet(); renderMain(); }
+    catch (e) { toast(e.status === 403 ? 'Falscher Code.' : 'Keine Verbindung.'); }
+  },
+  secLock() { secrets = null; renderMain(); },
+  secAdd() {
+    openSheet(`<h2>Neuer Eintrag</h2><label class="fld">Was?<input id="f-sl" placeholder="z. B. Garagentor-Code"></label><label class="fld">Info<input id="f-sv" autocomplete="off" placeholder="z. B. 4815"></label><div class="note">Nur Marco &amp; Steph sehen das – und nur nach Eingabe des Eltern-Codes.</div><button class="btn-big" data-a="secSave">Speichern</button>`);
+  },
+  secSave() {
+    if (!secrets || !val('f-sl').trim()) return toast('Bitte ausfüllen.');
+    const list = secrets.map(x => ({ id: x.id, l: x.l, v: x.v })).concat([{ id: uid(), l: val('f-sl'), v: val('f-sv') }]);
+    closeSheet(); saveSecrets(list);
+  },
+  secDel(d) { if (!secrets || !confirm('Eintrag löschen?')) return; saveSecrets(secrets.filter(x => x.id !== d.id).map(x => ({ id: x.id, l: x.l, v: x.v }))); },
   rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
   rbClose() { story = null; renderStory(); },
   rbNext() { if (!story) return; if (story.i < story.slides.length - 1) { story.i++; renderStory(); } },
@@ -2024,7 +2265,7 @@ const A = {
       parentCode = c; LS.set('fa_pcode', c); me = d.w; LS.set('fa_me', me); closeSheet(); ui.tab = 'heute'; renderMain(); syncPush();
     } catch (e) { toast('Keine Verbindung zum Server.'); }
   },
-  switchUser() { me = null; LS.del('fa_me'); renderMain(); },
+  switchUser() { secrets = null; me = null; LS.del('fa_me'); renderMain(); },
   sync() { pull(); toast('Aktualisiere …'); },
   logout() { if (confirm('Auf diesem Handy abmelden?')) logout(false); },
   resetDemo() { if (!confirm('Alle Demo-Daten löschen?')) return; state = freshState(); persist(); renderMain(); }
@@ -2045,6 +2286,7 @@ document.getElementById('photo-input').addEventListener('change', async ev => {
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'f-code') A.loginCode();
+  if (ev.key === 'Enter' && ev.target.id === 'f-sc') A.secUnlock();
   if (ev.key === 'Enter' && ev.target.id === 'f-shop') { ev.preventDefault(); A.shopAdd(); }
   if (ev.key === 'Escape') { if (story) A.rbClose(); else closeSheet(); }
   if (story && ev.key === 'ArrowRight') A.rbNext();
@@ -2054,7 +2296,7 @@ document.addEventListener('keydown', ev => {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 renderMain();
 pull().finally(() => setTimeout(maybeAutoStory, 800));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(maybeAutoStory, 1500); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(maybeAutoStory, 1500); else if (secrets) { secrets = null; renderMain(); } });
 loadWeather();
 setInterval(() => { loadWeather(); if (ui.tab === 'heute' && !document.getElementById('sheet').innerHTML) renderMain(); }, 60000);
 </script>
