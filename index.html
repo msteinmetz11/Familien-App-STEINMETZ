@@ -286,6 +286,15 @@ h2{font-size:19px}
 .zettel.mini{padding:10px 12px;gap:4px;box-shadow:2px 2px 0 #1B1B2F}.zettel.mini .tx{font-size:16px}
 .ncol{display:flex;gap:6px;align-items:center}.ncol button{width:30px;height:30px;border-radius:9px;border:2px solid var(--line)}.ncol button.on{border:3px solid var(--ink)}
 .pinon{background:var(--acc)!important;color:var(--accink)!important}
+
+.wish{background:var(--card);border:var(--bd);box-shadow:var(--sh);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.wish .wi{width:54px;height:54px;border-radius:14px;font-size:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wish .wt{font-family:var(--head);font-size:18px;font-weight:700;line-height:1.2;word-break:break-word}
+.wish .hr{font-size:13px;letter-spacing:1px;color:#E0457B}
+.wish .lk{display:flex;align-items:center;gap:6px;height:36px;border-radius:11px;background:var(--soft);font-size:12px;font-weight:800;color:#2F6FED;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-decoration:none}
+.wish .rb{height:42px;border-radius:12px;font-size:14px;font-weight:800;border:2px solid var(--boxbd)}
+.wish.taken{opacity:.6}
+.wban{border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;line-height:1.35}
 </style>
 </head>
 <body>
@@ -377,6 +386,7 @@ function norm(s) {
   if (!s.phones || typeof s.phones !== 'object') s.phones = {};
   if (!Array.isArray(s.calls)) s.calls = [];
   if (!Array.isArray(s.notes)) s.notes = [];
+  if (!Array.isArray(s.wishes)) s.wishes = [];
   if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
 }
@@ -826,6 +836,28 @@ function applyOp(s, op, opts) {
       if (n && (opts.parent !== false || n.who === p.by)) s.notes = s.notes.filter(x => x.id !== p.id);
       break;
     }
+    case 'wishSet': {
+      if (!p.id || !validWho(p.who) || !str(p.title, 60)) break;
+      const old = s.wishes.find(w => w.id === p.id);
+      if (old && old.who !== p.who) break;
+      let link = str(p.link, 300);
+      if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+      const w = { id: str(p.id, 40), who: p.who, ic: str(p.ic, 4) || '🎁', title: str(p.title, 60), price: str(p.price, 30), link, prio: clampInt(p.prio, 1, 3), res: old ? old.res : '', at: old ? old.at : str(p.at, 30) };
+      if (old) Object.assign(old, w); else if (s.wishes.filter(x => x.who === p.who).length < 40) s.wishes.push(w);
+      break;
+    }
+    case 'wishDel': {
+      const w = s.wishes.find(w => w.id === p.id);
+      if (w && (opts.parent !== false || w.who === p.by)) s.wishes = s.wishes.filter(x => x.id !== p.id);
+      break;
+    }
+    case 'wishRes': {
+      const w = s.wishes.find(w => w.id === p.id);
+      if (!w || !validWho(p.by) || p.by === w.who) break;
+      if (p.on && !w.res) w.res = p.by;
+      else if (!p.on && w.res === p.by) w.res = '';
+      break;
+    }
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -1271,6 +1303,40 @@ function confetti() {
     box.appendChild(d);
   }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
+}
+
+// ---------- Wunschlisten ----------
+const WISH_IC = ['🎁', '🎮', '📚', '🧸', '🎨', '⚽', '🏀', '🎧', '📱', '👟', '👕', '💄', '🧩', '🚲', '⛸️', '🎟️'];
+const WISH_BG = ['#FFF0A8', '#FADBE6', '#D3E7FF', '#CFF5E4', '#DDD3FF', '#FDE3C8'];
+const wishesOf = who => state.wishes.filter(w => w.who === who).sort((a, b) => b.prio - a.prio || String(a.at).localeCompare(String(b.at)));
+function wishHeader() {
+  const t = today(), y = +t.slice(0, 4);
+  let xmas = y + '-12-24'; if (xmas < t) xmas = (y + 1) + '-12-24';
+  const n = diffDays(t, xmas);
+  return '🎄 Weihnachten · ' + (n === 0 ? 'heute!' : n === 1 ? 'morgen!' : 'noch ' + n + ' Tage');
+}
+function viewWish() {
+  const who = ui.wishWho || me, own = who === me, list = wishesOf(who), o = M(who);
+  let html = subTop('Wunschlisten', wishHeader());
+  html += `<div class="pk-people">${MEMBERS.map(m => `<button class="pk${m.id === who ? ' on' : ''}" data-a="wishWho" data-w="${m.id}">${avatar(m, 38)}<span class="n">${m.id === me ? 'Ich' : esc(m.name)}</span><span class="c muted">${wishesOf(m.id).length} 🎁</span></button>`).join('')}</div>`;
+  if (own) {
+    html += `<div class="wban" style="background:#1B1B2F;color:#fff"><span style="font-size:24px">🤫</span><div>Deine eigene Liste. Was die anderen schon besorgen, siehst du nicht – die Überraschung bleibt!</div></div>`;
+    html += `<button class="btn-big" data-a="wishEdit">+ Wunsch hinzufügen</button>`;
+  } else {
+    const open = list.filter(w => !w.res).length;
+    html += `<div class="wban" style="background:#CFF5E4;color:#1B1B2F;border:var(--bd)"><span style="font-size:24px">🎁</span><div>${esc(gen(o.name))} Liste · ${open} von ${list.length} noch frei. ${esc(o.name)} sieht nicht, wer was besorgt.</div></div>`;
+  }
+  html += list.length ? list.map((w, i) => {
+    const mine = w.res === me, taken = !!w.res && !own;
+    let btn = '';
+    if (!own) btn = mine ? `<button class="rb" style="background:var(--okfill);color:#1B1B2F" data-a="wishRes" data-id="${w.id}" data-on="">✓ Du besorgst das · aufheben</button>`
+      : w.res ? `<div class="rb" style="background:var(--soft);color:var(--mut);display:flex;align-items:center;justify-content:center;border-color:var(--line)">Besorgt schon: ${esc(M(w.res).name)}</div>`
+      : `<button class="rb" style="background:var(--acc);color:var(--accink)" data-a="wishRes" data-id="${w.id}" data-on="1">🎁 Ich besorge das</button>`;
+    return `<article class="wish${taken && !mine ? ' taken' : ''}"><div style="display:flex;gap:12px;align-items:center"><span class="wi" style="background:${WISH_BG[i % WISH_BG.length]}">${esc(w.ic)}</span><div style="flex:1;min-width:0"><div class="wt">${esc(w.title)}</div>${w.price ? `<div class="small muted" style="font-weight:700">${esc(w.price)}</div>` : ''}<div class="hr" aria-label="Wichtigkeit ${w.prio} von 3">${'♥'.repeat(w.prio)}${'♡'.repeat(3 - w.prio)}</div></div>${own ? `<button class="icon-btn" style="width:38px;height:38px;box-shadow:none" data-a="wishEdit" data-id="${w.id}" aria-label="Bearbeiten">${svg('right', 18)}</button>` : ''}</div>
+    ${w.link ? `<a class="lk" href="${esc(w.link)}" target="_blank" rel="noopener">🔗 ${esc(w.link.replace(/^https?:\/\/(www\.)?/i, ''))}</a>` : ''}${btn}</article>`;
+  }).join('') : `<div class="empty">${own ? 'Noch keine Wünsche. Was wünschst du dir? ✨' : esc(o.name) + ' hat noch nichts eingetragen.'}</div>`;
+  html += `<div class="small muted" style="text-align:center;padding:0 16px">${own ? 'Tipp: Mit Link und Preis wissen alle sofort, was gemeint ist.' : 'Reservierungen sehen alle – außer ' + esc(o.name) + '.'}</div>`;
+  return html;
 }
 
 // ---------- Pinnwand ----------
@@ -2016,6 +2082,7 @@ function viewFamilie() {
   if (s === 'profil') return viewProfil();
   if (s === 'info') return viewInfo();
   if (s === 'pinn') return viewPinn();
+  if (s === 'wish') return viewWish();
   const t = today(), m = M(me);
   const cd = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
   const packItems = cd ? state.packs.filter(x => x.list === cd.id) : [];
@@ -2028,6 +2095,7 @@ function viewFamilie() {
   ${tile('essen', 'dish', ['#FDE3C8', '#8A4A0B'], 'Wer isst mit?', MEMBERS.filter(x => { const d = dinnerOf(t, x.id); return d && d.s !== 'no'; }).length + ' heute · ' + state.settings.dinner)}
   ${tile('geld', 'coin', ['#CDEFE2', '#0F6B4E'], 'Taschengeld', esc(geldTxt))}
   ${tile('pack', 'bag', ['#D6E3FC', '#1D4BB0'], 'Packlisten', cd ? esc(cd.title) + ' · ' + packItems.filter(x => x.done).length + '/' + packItems.length : 'Zu Countdowns')}
+  ${tile('wish', 'heart', ['#FADBE6', '#A3194A'], 'Wunschlisten', wishesOf(me).length ? wishesOf(me).length + ' Wünsche von dir' : 'Was wünschst du dir?')}
   ${tile('pinn', 'pin', ['#FFF0A8', '#6B4E00'], 'Pinnwand', visibleNotes().length ? visibleNotes().length + ' Zettel' : 'Noch leer')}
   ${tile('info', 'info', ['#FFE1DA', '#8F2A12'], 'Wichtige Infos', 'Notfall, WLAN, Kontakte, Größen')}
   ${tile('rb', 'star', ['#E6DFFB', '#5634C2'], 'Jahresrückblick', rbFinal(rbYear()) ? 'Euer Jahr ' + rbYear() : rbYear() + ' bis jetzt')}
@@ -2311,6 +2379,24 @@ const A = {
   noteReact(d) { dispatch('noteReact', { id: d.id, who: me, e: d.e, on: !!d.on }); },
   notePin(d) { const n = state.notes.find(n => n.id === d.id); if (n) dispatch('notePin', { id: d.id, pin: !n.pin, at: new Date().toISOString() }); },
   noteDel(d) { if (!confirm('Zettel abnehmen?')) return; dispatch('noteDel', { id: d.id, by: me }); },
+  wishWho(d) { ui.wishWho = d.w; renderMain(); },
+  wishEdit(d) {
+    const w = state.wishes.find(x => x.id === d.id) || { ic: '🎁', title: '', price: '', link: '', prio: 2 };
+    openSheet(`<h2>${d.id ? 'Wunsch bearbeiten' : 'Neuer Wunsch'}</h2>
+    <div class="fld">Symbol<div class="tgs emo" id="f-wic">${WISH_IC.map(i => `<button class="tg${i === w.ic ? ' on' : ''}" data-a="tglOne" data-v="${i}">${i}</button>`).join('')}</div></div>
+    <label class="fld">Was wünschst du dir?<input id="f-wt" maxlength="60" value="${esc(w.title)}" placeholder="z. B. Squishmallow Einhorn (groß)"></label>
+    <label class="fld">Preis (ungefähr) oder Details<input id="f-wp" maxlength="30" value="${esc(w.price)}" placeholder="z. B. ca. 30 € · in Rosa"></label>
+    <label class="fld">Link (optional)<input id="f-wl" type="url" value="${esc(w.link)}" placeholder="z. B. Link aus dem Online-Shop" autocapitalize="off"></label>
+    <div class="fld">Wie sehr?<div class="tgs" id="f-wpr">${[[3, '♥♥♥ Am meisten'], [2, '♥♥ Sehr'], [1, '♥ Wäre schön']].map(([v, l]) => `<button class="tg${v === w.prio ? ' on' : ''}" data-a="tglOne" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <button class="btn-big" data-a="wishSave" data-id="${d.id || ''}">Speichern</button>${d.id ? `<button class="btn-big danger" data-a="wishDel" data-id="${d.id}">Löschen</button>` : ''}`);
+  },
+  wishSave(d) {
+    if (!val('f-wt').trim()) return toast('Bitte eintragen, was du dir wünschst.');
+    dispatch('wishSet', { id: d.id || uid(), who: me, ic: onVals('f-wic')[0] || '🎁', title: val('f-wt'), price: val('f-wp'), link: val('f-wl'), prio: +(onVals('f-wpr')[0] || 2), at: new Date().toISOString() });
+    closeSheet(); toast(d.id ? 'Gespeichert.' : 'Wunsch hinzugefügt ✨');
+  },
+  wishDel(d) { if (!confirm('Wunsch löschen?')) return; dispatch('wishDel', { id: d.id, by: me }); closeSheet(); },
+  wishRes(d) { dispatch('wishRes', { id: d.id, by: me, on: !!d.on }); if (d.on) toast('Reserviert – ' + M((state.wishes.find(w => w.id === d.id) || {}).who || me).name + ' sieht nichts 🤫'); },
   rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
   rbClose() { story = null; renderStory(); },
   rbNext() { if (!story) return; if (story.i < story.slides.length - 1) { story.i++; renderStory(); } },
