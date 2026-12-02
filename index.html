@@ -56,6 +56,21 @@ h2{font-size:19px}
 .hchip{font-size:12px;font-weight:800;border-radius:11px;padding:3px 9px;background:var(--card);color:var(--ink);border:var(--bd)}
 .hchip.ok{background:var(--okfill);color:#1B1B2F}.hchip.bad{background:var(--phbg);color:var(--phfg)}
 .confetti-dot{position:absolute;width:9px;height:9px;border-radius:2px}
+.pk-btn{width:100%;height:84px;border-radius:24px;background:#FF6B57;color:#fff;border:3px solid #1B1B2F;box-shadow:var(--shl);display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--head);font-size:28px;font-weight:700}
+.pk-alert{background:#FF6B57;color:#1B1B2F;border:3px solid #1B1B2F;box-shadow:var(--shl);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pk-alert .h,.pk-wait .h,.pk-come .h{font-family:var(--head);font-size:20px;font-weight:700;line-height:1.15}
+.pk-alert .av{border:2px solid #1B1B2F}
+.maplink{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;height:42px}
+.pk-wait{background:var(--hc);color:var(--hcink);border:var(--bd);box-shadow:var(--shl);border-radius:24px;padding:16px;display:flex;align-items:center;gap:16px}
+.pulse{position:relative;width:76px;height:76px;flex-shrink:0}.pulse span{position:absolute;inset:0;border-radius:50%;background:#FF6B57;animation:pls 1.6s ease-out infinite}
+.pulse .core{animation:none;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid #1B1B2F}
+@keyframes pls{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+.pk-come{background:var(--okfill);color:#1B1B2F;border:3px solid #1B1B2F;box-shadow:var(--shl);border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pk-come .big{font-family:var(--head);font-size:42px;font-weight:700;line-height:1}
+.bday{display:flex;gap:12px;align-items:center;background:#E0457B;color:#fff;border:var(--bd);box-shadow:var(--sh);border-radius:18px;padding:14px}
+.bday b{display:block;font-family:var(--head);font-size:19px}.bday span{font-size:13px;font-weight:700}
+.cd.bd{background:#FADBE6;color:#7A1036}.cd.bd .n{color:#B0245A}.cd.bd .l{color:#8A2148}
+:root[data-theme=dark] .cd.bd{background:#3A1A2A;color:#FFC3D7}:root[data-theme=dark] .cd.bd .n{color:#FF8FB5}:root[data-theme=dark] .cd.bd .l{color:#E7A3BC}
 .ev{display:flex;gap:10px;align-items:center;min-height:44px}
 .ev-t{width:46px;font-size:13px;font-weight:800;color:var(--mut);flex-shrink:0}
 .ev-t.all{font-size:11px;line-height:1.2}
@@ -257,9 +272,12 @@ function norm(s) {
   if (!Array.isArray(s.pointSpend)) s.pointSpend = [];
   if (!Array.isArray(s.packs)) s.packs = [];
   if (!Array.isArray(s.adj)) s.adj = [];
+  if (!Array.isArray(s.pickups)) s.pickups = [];
+  if (!s.birthdays || typeof s.birthdays !== 'object') s.birthdays = {};
   if (!s.settings) s.settings = {};
   if (!s.settings.rate) s.settings.rate = 50;
   if (!s.settings.dinner) s.settings.dinner = '19:30';
+  if (!s.settings.quiet) s.settings.quiet = { on: true, from: '21:00', to: '07:00', all: false };
   return s;
 }
 
@@ -458,7 +476,35 @@ function applyOp(s, op, opts) {
     case 'settingSet':
       if (p.key === 'rate') s.settings.rate = clampInt(p.value, 1, 1000);
       if (p.key === 'dinner' && isTime(p.value)) s.settings.dinner = p.value;
+      if (p.key === 'quiet' && p.value && typeof p.value === 'object')
+        s.settings.quiet = { on: !!p.value.on, from: isTime(p.value.from) ? p.value.from : '21:00', to: isTime(p.value.to) ? p.value.to : '07:00', all: !!p.value.all };
       break;
+    case 'birthdaySet':
+      if (validWho(p.who)) { if (isDate(p.date)) s.birthdays[p.who] = p.date; else delete s.birthdays[p.who]; }
+      break;
+    case 'pickupReq':
+      if (p.id && validWho(p.who) && !s.pickups.some(x => x.id === p.id)) {
+        for (const x of s.pickups) if (x.who === p.who && (x.status === 'open' || x.status === 'coming')) x.status = 'cancel';
+        const lat = Number(p.lat), lng = Number(p.lng);
+        s.pickups.push({ id: str(p.id, 40), who: p.who, place: str(p.place, 50) || 'Unbekannt', lat: isFinite(lat) && p.lat !== '' && p.lat != null ? Math.round(lat * 1e5) / 1e5 : null, lng: isFinite(lng) && p.lng !== '' && p.lng != null ? Math.round(lng * 1e5) / 1e5 : null, when: ['jetzt', '15', '30'].includes(p.when) ? p.when : 'jetzt', at: str(p.at, 30), status: 'open', driver: '', eta: 0, etaAt: '' });
+        if (s.pickups.length > 60) s.pickups = s.pickups.slice(-60);
+      }
+      break;
+    case 'pickupAccept': {
+      const x = s.pickups.find(x => x.id === p.id);
+      if (x && x.status === 'open' && validWho(p.driver) && p.driver !== x.who) { x.status = 'coming'; x.driver = p.driver; x.eta = clampInt(p.eta, 1, 120); x.etaAt = str(p.at, 30); }
+      break;
+    }
+    case 'pickupDone': {
+      const x = s.pickups.find(x => x.id === p.id);
+      if (x && (x.status === 'coming' || x.status === 'open')) x.status = 'done';
+      break;
+    }
+    case 'pickupCancel': {
+      const x = s.pickups.find(x => x.id === p.id);
+      if (x && (x.status === 'open' || x.status === 'coming')) x.status = 'cancel';
+      break;
+    }
     case 'txAdd':
     case 'spend': {
       let cents = clampInt(p.cents, -1000000, 1000000);
@@ -822,6 +868,10 @@ const ICON = {
   bag: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M4 12h16"/>',
   shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   dish: '<path d="M3 15h18M5 15a7 7 0 0 1 14 0M12 6v2M4 19h16"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c2 1.5 4 1.5 7 0s5-1.5 7 0M12 12V8M12 5.5c-.8-.8-.8-1.8 0-2.5.8.7.8 1.7 0 2.5z"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>'
 };
@@ -862,8 +912,10 @@ function bookingCard(b, withDate) {
   return `<button class="ride btnrow" data-a="openBooking" data-id="${b.id}">${avatar(m, 30)}<div class="t"><div style="font-size:14px;font-weight:600">${esc(m.name)}${state.cars.length > 1 ? ' · ' + esc(carName(b.car)) : ''}${b.note ? ' · ' + esc(b.note) : ''}</div><div class="small muted">${withDate ? fmtShort(b.date) + ' · ' : ''}${b.from}–${b.to}${st}</div></div></button>`;
 }
 function countdownStrip(t) {
-  const list = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+  const bd = MEMBERS.map(m => nextBday(m.id, t)).filter(x => x && x.days > 0 && x.days <= 60).map(x => ({ id: 'bd-' + x.who, title: M(x.who).name + (x.age ? ' wird ' + x.age : ' hat Geburtstag'), date: x.date, bday: true }));
+  const list = state.countdowns.filter(c => c.date >= t).concat(bd).sort((a, b) => a.date.localeCompare(b.date));
   return `<div class="cds">${list.map((c, i) => { const n = diffDays(t, c.date), l = daysLabel(n);
+    if (c.bday) return `<button class="cd bd" data-a="${isParent() ? 'bdayEdit' : 'noop'}" data-w="${c.id.slice(3)}"><span class="l">noch</span><span class="n">${l[0]}</span><span class="l">${l[1]}</span><span class="t">🎂 ${esc(c.title)}</span></button>`;
     return `<button class="cd${i === 0 ? ' first' : ''}" data-a="openCountdown" data-id="${c.id}"><span class="l">${n === 0 ? '' : 'noch'}</span><span class="n">${l[0]}</span><span class="l">${l[1]}</span><span class="t">${esc(c.title)}</span></button>`; }).join('')}<button class="cd add" data-a="newCountdown">+ Countdown</button></div>`;
 }
 
@@ -958,6 +1010,62 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 
+// ---------- Hol mich ab ----------
+const DRIVERS = ['marco', 'steph', 'ethan'];
+function activePickups() {
+  const cut = Date.now() - 6 * 3600000;
+  return state.pickups.filter(x => (x.status === 'open' || x.status === 'coming') && (!x.at || Date.parse(x.at) > cut));
+}
+function mapUrl(x) {
+  return x.lat != null && x.lng != null ? 'https://maps.apple.com/?ll=' + x.lat + ',' + x.lng + '&q=' + encodeURIComponent(M(x.who).name + ' – ' + x.place) : 'https://maps.apple.com/?q=' + encodeURIComponent(x.place);
+}
+function etaLeft(x) {
+  if (!x.etaAt) return x.eta;
+  return Math.max(0, Math.round((Date.parse(x.etaAt) + x.eta * 60000 - Date.now()) / 60000));
+}
+const whenTxt = w => w === 'jetzt' ? 'jetzt' : 'in ' + w + ' Min';
+function pickupCards() {
+  let html = '';
+  for (const x of activePickups()) {
+    const k = M(x.who);
+    if (x.who === me) {
+      if (x.status === 'open') html += `<section class="pk-wait"><div class="pulse"><span></span><span class="core">${svg('bell', 34, 2)}</span></div><div style="flex:1"><div class="h">Gesendet!</div><div class="small" style="font-weight:800">${esc(x.place)} · ${whenTxt(x.when)}</div><div class="small muted">Gleich steht hier, wer dich abholt.</div></div></section><button class="btn ghost" data-a="pickupCancel" data-id="${x.id}" style="align-self:center">Abholung abbrechen</button>`;
+      else { const d = M(x.driver), left = etaLeft(x);
+        html += `<section class="pk-come">${avatar(d, 64)}<div class="h">${esc(d.name)} ist unterwegs</div><div class="big">${left > 0 ? left + ' Min' : 'gleich da'}</div><div style="font-weight:800">Bleib bei: ${esc(x.place)}</div><button class="btn" data-a="pickupDone" data-id="${x.id}" style="margin-top:6px;background:#fff;color:#1B1B2F">Bin abgeholt – danke!</button></section>`; }
+    } else if (DRIVERS.includes(me)) {
+      if (x.status === 'open') html += `<section class="pk-alert"><div style="display:flex;gap:12px;align-items:center">${avatar(k, 46)}<div style="flex:1"><div class="h">${esc(k.name)} möchte abgeholt werden</div><div style="font-weight:800">${esc(x.place)} · ${whenTxt(x.when)}</div></div></div>
+        <a class="btn ghost maplink" href="${mapUrl(x)}" target="_blank" rel="noopener">${svg('pin', 18)} ${x.lat != null ? 'Standort in Karten öffnen' : 'In Karten suchen'}</a>
+        <div class="small" style="font-weight:800">Ich komme in …</div><div class="seg3">${[5, 10, 20].map(n => `<button class="on th" data-a="pickupAccept" data-id="${x.id}" data-eta="${n}">${n} Min</button>`).join('')}</div></section>`;
+      else if (x.driver === me) html += `<section class="card"><div class="card-h"><h2>Du holst ${esc(k.name)} ab</h2><span class="small muted">${etaLeft(x)} Min</span></div><div style="font-weight:800">${esc(x.place)}</div><div style="display:flex;gap:8px"><a class="btn ghost maplink" style="flex:1" href="${mapUrl(x)}" target="_blank" rel="noopener">${svg('pin', 18)} Karte</a><button class="btn okb" style="flex:1" data-a="pickupDone" data-id="${x.id}">Bin da!</button></div></section>`;
+      else html += `<div class="banner" style="background:var(--okbg);color:var(--ok)">${svg('car', 20)}<span>${esc(M(x.driver).name)} holt ${esc(k.name)} ab · ${esc(x.place)} · ${etaLeft(x)} Min</span></div>`;
+    }
+  }
+  if (M(me).role === 'child' && !activePickups().some(x => x.who === me)) html += `<button class="pk-btn" data-a="pickupOpen">${svg('car', 30, 2.2)}<span>Hol mich ab!</span></button>`;
+  return html;
+}
+
+// ---------- Geburtstage ----------
+function nextBday(who, from) {
+  const b = state.birthdays[who]; if (!b) return null;
+  from = from || today();
+  const [by, bm, bd] = b.split('-').map(Number), y = +from.slice(0, 4);
+  const leap = yy => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+  const md = yy => pad(bm) + '-' + (bm === 2 && bd === 29 && !leap(yy) ? '28' : pad(bd));
+  let date = y + '-' + md(y);
+  if (date < from) date = (y + 1) + '-' + md(y + 1);
+  return { who, date, days: diffDays(from, date), age: by > 1900 ? +date.slice(0, 4) - by : 0 };
+}
+function bdayBanner(t) {
+  const today_ = MEMBERS.map(m => nextBday(m.id, t)).filter(x => x && x.days === 0);
+  if (!today_.length) return '';
+  const key = 'fa_bd_' + t;
+  if (!LS.get(key, false)) { LS.set(key, true); setTimeout(confetti, 400); }
+  return today_.map(x => `<div class="bday">${svg('cake', 26, 2)}<div><b>Heute hat ${esc(M(x.who).name)} Geburtstag!</b><span>${x.age ? esc(M(x.who).name) + ' wird ' + x.age + '. ' : ''}Alles Gute! 🎉</span></div></div>`).join('');
+}
+function bdayTags(d) {
+  return MEMBERS.map(m => nextBday(m.id, d)).filter(x => x && x.days === 0).map(x => `<span class="tag ph">🎂 ${esc(M(x.who).name)}${x.age ? ' (' + x.age + ')' : ''}</span>`).join('');
+}
+
 // ---------- Ansichten ----------
 function viewHeute() {
   const t = today(), meM = M(me);
@@ -968,6 +1076,8 @@ function viewHeute() {
   const evs = agenda(t);
   let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet},<br>${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
+  html += bdayBanner(t);
+  html += pickupCards();
   html += heroCard();
   html += `<div class="avatars">${MEMBERS.map(m => {
     const st = esc(state.status[m.id] || '–');
@@ -1029,7 +1139,7 @@ function viewKalender() {
   }
   html += `<div class="week"><button class="wk-nav" data-a="week" data-n="-7" aria-label="Vorherige Woche">${svg('left', 20)}</button><div class="days">${days}</div><button class="wk-nav" data-a="week" data-n="7" aria-label="Nächste Woche">${svg('right', 20)}</button></div>`;
   const inf = dayInfo(sel);
-  const tags = [inf.ph && `<span class="tag ph">${esc(inf.ph)}</span>`, inf.sh && `<span class="tag">${esc(inf.sh)}</span>`, inf.extra && `<span class="tag">${esc(inf.extra)}</span>`].filter(Boolean).join('');
+  const tags = [inf.ph && `<span class="tag ph">${esc(inf.ph)}</span>`, inf.sh && `<span class="tag">${esc(inf.sh)}</span>`, inf.extra && `<span class="tag">${esc(inf.extra)}</span>`, bdayTags(sel)].filter(Boolean).join('');
   const evs = agenda(sel, f);
   html += `<section class="card"><div class="card-h"><h2>${sel === t ? 'Heute, ' + pd(sel).getDate() + '. ' + MON[pd(sel).getMonth()] : fmtLong(sel)}</h2>${sel !== t ? '<button class="link" data-a="goToday">Heute</button>' : ''}</div>${tags ? `<div class="tags">${tags}</div>` : ''}${evs.length ? evs.join('') : `<div class="empty">Keine Termine.</div>`}<button class="btn ghost" data-a="newEvent" style="align-self:flex-start">+ Termin am ${fmtShort(sel)}</button></section>`;
   const rides = openRides(t, 14);
@@ -1089,6 +1199,7 @@ function viewProfil() {
   <section class="card"><div style="display:flex;align-items:center;gap:14px"><button data-a="pickPhoto" data-w="${m.id}" aria-label="Foto ändern" style="position:relative">${avatar(m, 64)}<span style="position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff">${svg('cam', 14)}</span></button><div style="flex:1"><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(m.name)}</div><div class="small muted">${m.role === 'parent' ? 'Elternteil' : 'Kind'}${isParent() && !DEMO ? ' · Eltern-Rechte aktiv' : ''}</div></div></div>
   <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="pickPhoto" data-w="${m.id}">${photos[m.id] ? 'Foto ändern' : 'Foto hinzufügen'}</button>${photos[m.id] ? `<button class="btn ghost" data-a="removePhoto" data-w="${m.id}">Entfernen</button>` : ''}</div>
   <button class="btn ghost" data-a="switchUser">Profil wechseln</button></section>
+  <section class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h2>Geburtstag</h2><div class="small muted" style="margin-top:4px">${state.birthdays[me] ? fmtLong(state.birthdays[me]) + ' ' + state.birthdays[me].slice(0, 4) : 'Noch nicht eingetragen'}</div></div><button class="btn ghost" data-a="bdayEdit" data-w="${me}">${state.birthdays[me] ? 'Ändern' : 'Eintragen'}</button></section>
   <section class="card"><h2>Darstellung</h2><div class="seg3">${[['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']].map(([k, l]) => `<button class="${themePref === k ? 'on th' : ''}" data-a="setTheme" data-v="${k}">${l}</button>`).join('')}</div><div class="note">„Automatisch“ folgt dem iPhone: tagsüber bunt, im Dunkelmodus dunkel. Gilt nur für dieses Handy.</div></section>
   ${isParent() ? `<section class="card"><h2>Fotos der Familie</h2><div class="note">Tippe auf eine Person, um ihr Foto zu setzen.</div><div class="avatars">${MEMBERS.map(x => `<button class="av-item" data-a="pickPhoto" data-w="${x.id}" aria-label="Foto für ${esc(x.name)}">${avatar(x, 46)}<span class="n">${esc(x.name)}</span><span class="st">${photos[x.id] ? 'ändern' : '+ Foto'}</span></button>`).join('')}</div></section>` : ''}
   <section class="card"><h2>Synchronisierung</h2><div class="sync">${svg(DEMO ? 'x' : ui.syncErr ? 'x' : 'check', 16)}<span>${esc(sync)}</span></div>${DEMO ? '' : '<button class="btn ghost" data-a="sync">Jetzt aktualisieren</button>'}</section>
@@ -1308,7 +1419,11 @@ function viewEltern() {
   html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="tab" data-tab="aemtchen">Aufgaben</button></div>${rows}<div class="small muted" style="font-size:14px">Abendessen ${state.settings.dinner}: ${dinnerSummary(t)} · ${openRides(t, 7).length} offene Fahrten</div></section>`;
   html += `<section class="card"><div class="card-h"><h2>Taschengeld</h2></div>${KIDS.map(k => { const al = state.allow[k.id];
     return `<div class="mgr">${avatar(k, 32)}<div class="t"><div style="font-size:14px;font-weight:600">${esc(k.name)} · ${eur(moneyBalance(state, k.id))}</div><div class="small muted">${al ? eur(al.cents) + ' jeden ' + WDL[al.wd] : 'Keine Regel'}</div></div><button class="btn" style="height:34px;font-size:12px" data-a="txNew" data-w="${k.id}">Buchen</button><button class="btn ghost" style="height:34px;font-size:12px" data-a="allowEdit" data-w="${k.id}">Regel</button></div>`; }).join('')}</section>`;
+  html += `<section class="card"><div class="card-h"><h2>Geburtstage</h2></div>${MEMBERS.map(m => { const nb = nextBday(m.id);
+    return `<button class="mgr" data-a="bdayEdit" data-w="${m.id}" style="width:100%;text-align:left">${avatar(m, 32)}<div class="t"><div style="font-size:14px;font-weight:800">${esc(m.name)}</div><div class="small muted">${nb ? fmtShort(state.birthdays[m.id]).split(' ')[1] + (nb.days === 0 ? ' · heute!' : nb.days === 1 ? ' · morgen' : ' · in ' + nb.days + ' Tagen') + (nb.age ? (nb.days === 0 ? ' wird ' : ' wird ') + nb.age : '') : 'Noch nicht eingetragen'}</div></div>${svg('right', 18)}</button>`; }).join('')}</section>`;
+  const q = state.settings.quiet || {};
   html += `<section class="card"><h2>Einstellungen</h2>
+  <button class="mgr" data-a="quietEdit" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:800">Ruhezeiten</div><div class="small muted">${q.on ? q.from + '–' + q.to + (q.all ? ' · für alle' : ' · für die Kinder') : 'Aus'} · „Hol mich ab“ kommt immer</div></div>${svg('right', 18)}</button>
   <button class="mgr" data-a="setDinner" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:600">Abendessen-Uhrzeit</div><div class="small muted">${state.settings.dinner} · um 16 Uhr fragt die App, wer mitisst</div></div>${svg('right', 18)}</button>
   <button class="mgr" data-a="setRate" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:600">Punkte in Euro</div><div class="small muted">${state.settings.rate} Punkte = 1 €</div></div>${svg('right', 18)}</button>
   <button class="mgr" data-a="tab" data-tab="aemtchen" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:600">Aufgaben &amp; Belohnungen verwalten</div><div class="small muted">Im Tab „Aufgaben“, unten</div></div>${svg('right', 18)}</button></section>`;
@@ -1432,6 +1547,46 @@ const A = {
     if (!confirm('Alle Punkte von ' + k.name + ' löschen? Erledigte Aufgaben, Einlösungen, Bonus und Abzüge werden auf 0 gesetzt. Das Taschengeld bleibt.')) return;
     dispatch('resetPoints', { who: d.w }); toast('Punkte von ' + k.name + ' auf 0 gesetzt.');
   },
+  pickupOpen() {
+    const places = ['Schule', 'Lycée', 'Sporthalle', 'Training', 'Bei Freund/in', 'Bushaltestelle'];
+    openSheet(`<h2>Hol mich ab!</h2><div class="fld">Wo bist du?<div class="tgs" id="f-place">${places.map((p, i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${p}">${p}</button>`).join('')}</div></div>
+    <label class="fld">Oder genauer<input id="f-title" maxlength="50" placeholder="z.B. vor dem Kino"></label>
+    <label class="check"><input type="checkbox" id="f-gps" checked>Meinen Standort mitschicken</label>
+    <div class="fld">Wann?<div class="tgs" id="f-when"><button class="tg on" data-a="tglOne" data-v="jetzt">Jetzt</button><button class="tg" data-a="tglOne" data-v="15">In 15 Min</button><button class="tg" data-a="tglOne" data-v="30">In 30 Min</button></div></div>
+    <button class="btn-big" data-a="pickupSend" style="background:#FF6B57;color:#fff">${svg('car', 20, 2.2)} Abholung anfragen</button>`);
+  },
+  async pickupSend(el) {
+    const place = val('f-title').trim() || onVals('f-place')[0] || 'Unbekannt', when = onVals('f-when')[0] || 'jetzt';
+    const gps = document.getElementById('f-gps').checked;
+    let lat = null, lng = null;
+    if (gps && navigator.geolocation) {
+      toast('Standort wird ermittelt …');
+      try {
+        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }));
+        lat = pos.coords.latitude; lng = pos.coords.longitude;
+      } catch (e) { toast('Ohne Standort gesendet.'); }
+    }
+    dispatch('pickupReq', { id: uid(), who: me, place, lat, lng, when, at: new Date().toISOString() });
+    closeSheet(); toast('Gesendet! Marco & Steph wissen Bescheid.');
+  },
+  pickupAccept(d) { dispatch('pickupAccept', { id: d.id, driver: me, eta: +d.eta, at: new Date().toISOString() }); toast('Danke! ' + M(state.pickups.find(x => x.id === d.id).who).name + ' weiß Bescheid.'); },
+  pickupDone(d) { const x = state.pickups.find(x => x.id === d.id); dispatch('pickupDone', { id: d.id }); if (x && x.who === me) confetti(); },
+  pickupCancel(d) { if (confirm('Abholung abbrechen?')) dispatch('pickupCancel', { id: d.id }); },
+  bdayEdit(d) {
+    const m = M(d.w), cur = state.birthdays[d.w] || '';
+    openSheet(`<h2>Geburtstag von ${esc(m.name)}</h2><label class="fld">Geburtsdatum<input id="f-date" type="date" value="${cur}"></label><div class="note">Dann gibt es einen Countdown, eine Erinnerung 2 Wochen vorher an die Eltern und am Tag selbst Konfetti.</div><button class="btn-big" data-a="bdaySave" data-w="${d.w}">Speichern</button>${cur ? `<button class="btn-big danger" data-a="bdayDel" data-w="${d.w}">Entfernen</button>` : ''}`);
+  },
+  bdaySave(d) { const v = val('f-date'); if (!v) return toast('Bitte ein Datum wählen.'); dispatch('birthdaySet', { who: d.w, date: v }); closeSheet(); },
+  bdayDel(d) { dispatch('birthdaySet', { who: d.w, date: '' }); closeSheet(); },
+  quietEdit() {
+    const q = state.settings.quiet || { on: true, from: '21:00', to: '07:00', all: false };
+    openSheet(`<h2>Ruhezeiten</h2><label class="check"><input type="checkbox" id="f-qon"${q.on ? ' checked' : ''}>Ruhezeiten einschalten</label><div class="row2"><label class="fld">Von<input id="f-from" type="time" value="${q.from}"></label><label class="fld">Bis<input id="f-to" type="time" value="${q.to}"></label></div><label class="check"><input type="checkbox" id="f-qall"${q.all ? ' checked' : ''}>Auch für Marco &amp; Steph</label><div class="note">In dieser Zeit kommen keine Mitteilungen. <b>„Hol mich ab“ kommt immer durch</b>, auch nachts.</div><button class="btn-big" data-a="quietSave">Speichern</button>`);
+  },
+  quietSave() {
+    dispatch('settingSet', { key: 'quiet', value: { on: document.getElementById('f-qon').checked, from: val('f-from') || '21:00', to: val('f-to') || '07:00', all: document.getElementById('f-qall').checked } });
+    closeSheet(); toast('Ruhezeiten gespeichert.');
+  },
+  noop() {},
   go(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   sub(d) { ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   dinner(d) {
