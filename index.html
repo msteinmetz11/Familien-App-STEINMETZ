@@ -247,12 +247,39 @@ h2{font-size:19px}
 .sec{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #3A3555}.sec .l{font-size:13px;font-weight:700;color:#CFC9E4}.sec .v{font-size:15px;font-weight:800;word-break:break-word}
 .sec button{width:34px;height:34px;border-radius:10px;color:#CFC9E4;flex-shrink:0}
 .emo .tg{font-size:20px;padding:0 10px}
+
+.callbtn{width:100%;height:60px;border-radius:20px;background:var(--card);color:var(--ink);border:var(--bd);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--head);font-size:20px;font-weight:700}
+.callbtn .ic{width:38px;height:38px;border-radius:12px;background:#FF6B57;color:#fff;display:flex;align-items:center;justify-content:center}
+#callov .ov{position:fixed;inset:0;z-index:35;background:#1B1B2F;color:#fff;display:flex;justify-content:center}
+#callov .in{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px);box-sizing:border-box;text-align:center}
+#callov .ring{position:relative;width:128px;height:128px}
+#callov .ring span{position:absolute;inset:0;border-radius:50%;background:#FF6B57;animation:pls 1.6s ease-out infinite}
+#callov .ring b{position:absolute;inset:0;border-radius:50%;background:#FF6B57;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:58px}
+#callov .from{font-size:14px;font-weight:800;color:#CFC9E4}
+#callov .tt{font-family:var(--head);font-size:38px;font-weight:700;line-height:1.05}
+#callov .wh{font-size:17px;font-weight:800;color:#FFC83D}
+#callov .main{width:100%;min-height:64px;border-radius:16px;background:#3DD6A3;color:#1B1B2F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:800;text-decoration:none;padding:8px;box-sizing:border-box}
+#callov .main small{font-size:15px;opacity:.8}
+#callov .alts{display:flex;gap:10px;width:100%}
+#callov .alts button{flex:1;height:52px;border-radius:14px;font-size:15px;font-weight:800}
+#callov .alts button:first-child{background:#FFC83D;color:#1B1B2F}
+#callov .alts button:last-child{background:transparent;color:#fff;border:2px solid #fff}
+@media (prefers-reduced-motion: reduce){#callov .ring span{animation:none;opacity:0}}
+.cl-kid{background:var(--okfill);color:#1B1B2F;border:var(--bd);box-shadow:var(--sh);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cl-kid .h{font-family:var(--head);font-size:20px;font-weight:700;line-height:1.15}
+.cl-kid .btn{background:#fff;color:#1B1B2F}
+.cl-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid var(--line)}
+.cl-row:first-of-type{border-top:none}
+.cl-tag{font-size:12px;font-weight:800;border-radius:10px;padding:4px 9px;white-space:nowrap}
+.cl-mini{height:36px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:800;border:2px solid var(--boxbd);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#1B1B2F}
+.msgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.msgs .tg{height:56px;justify-content:flex-start}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="story"></div>
+<div id="callov"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="photo-input" accept="image/*" style="display:none">
 <script>
@@ -273,7 +300,7 @@ const MEMBERS = [
   { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
 ];
 const MEMBER_IDS = MEMBERS.map(m => m.id);
-const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints', 'infoSet'];
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints', 'infoSet', 'callSend', 'callRing', 'callClose', 'callReply'];
 
 function freshState() {
   return {
@@ -334,6 +361,8 @@ function norm(s) {
   if (typeof s.info.addr !== 'string') s.info.addr = '';
   if (!Array.isArray(s.info.contacts)) s.info.contacts = [];
   if (!s.info.sizes || typeof s.info.sizes !== 'object') s.info.sizes = {};
+  if (!s.phones || typeof s.phones !== 'object') s.phones = {};
+  if (!Array.isArray(s.calls)) s.calls = [];
   if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
 }
@@ -380,6 +409,12 @@ function backfillYear(s) {
   for (const i of s.shop || []) { const o = yrOf(s, _y(i.at)); _incT(o.sh, i.name, 1); _inc(o.sb, i.who, 1); }
   for (const x of s.packs || []) if (x.done) yrOf(s, _nowD().slice(0, 4)).pk++;
 }
+
+// ===== Kinder rufen =====
+const CALL_MSG = { home: ['🏠', 'Komm nach Hause'], food: ['🍝', 'Essen ist fertig'], call: ['📞', 'Ruf mich an'], ok: ['👋', 'Melde dich kurz'] };
+const CALL_ANS = { home: ['ok', 'later', 'pick'], food: ['coming', 'later', 'noeat'], call: ['calling', 'call5', 'busy'], ok: ['fine', 'callme', 'pick'] };
+const ANS_T = { ok: 'Bin unterwegs 👍', later: 'Noch 10 Min?', pick: 'Hol mich ab', coming: 'Komme sofort 🏃', noeat: 'Esse nicht mit', calling: 'Ruft dich an 📞', call5: 'Ruft in 5 Min an', busy: 'Geht gerade nicht', fine: 'Alles okay 👍', callme: 'Ruf mich bitte an 📞', home: 'Bin zuhause 🏠' };
+function callWhenTxt(w) { return w === 'now' ? 'Sofort, bitte!' : /^\d+$/.test(w) ? 'In ' + w + ' Minuten' : 'Bis ' + w + ' Uhr'; }
 
 const SIZE_KEYS = ['shirt', 'hose', 'schuhe', 'jacke', 'groesse', 'extra'];
 
@@ -709,6 +744,47 @@ function applyOp(s, op, opts) {
         s.info.sizes[p.who] = { v, upd: isDate(p.date) ? p.date : '' };
       }
       break;
+    case 'phoneSet':
+      if (validWho(p.who)) { const t = str(p.tel, 25).replace(/[^\d+ ()\/-]/g, ''); if (t) s.phones[p.who] = t; else delete s.phones[p.who]; }
+      break;
+    case 'callSend': {
+      const from = MEMBERS.find(m => m.id === p.from);
+      const to = (Array.isArray(p.to) ? p.to : []).filter(w => validWho(w) && w !== p.from);
+      if (!p.id || !from || from.role !== 'parent' || !to.length || !CALL_MSG[p.msg] || s.calls.some(c => c.id === p.id)) break;
+      const when = p.when === 'now' || ['15', '30'].includes(p.when) || isTime(p.when) ? p.when : 'now';
+      for (const c of s.calls) if (!c.closed && c.to.every(w => to.includes(w))) c.closed = true;
+      s.calls.push({ id: str(p.id, 40), from: p.from, to, msg: p.msg, when, at: str(p.at, 30), ans: {}, rings: 0, closed: false });
+      if (s.calls.length > 40) s.calls = s.calls.slice(-40);
+      break;
+    }
+    case 'callSeen': {
+      const c = s.calls.find(c => c.id === p.id);
+      if (c && c.to.includes(p.who) && !c.ans[p.who]) c.ans[p.who] = { s: 'seen', at: str(p.at, 30) };
+      break;
+    }
+    case 'callAns': {
+      const c = s.calls.find(c => c.id === p.id);
+      if (!c || !c.to.includes(p.who)) break;
+      if (!(CALL_ANS[c.msg].includes(p.s) || (p.s === 'home' && (c.msg === 'home' || c.msg === 'food')))) break;
+      c.ans[p.who] = { s: p.s, at: str(p.at, 30) };
+      if (p.s === 'noeat' && isDate(p.date)) { const day = s.dinner[p.date] || (s.dinner[p.date] = {}); day[p.who] = { s: 'no', t: '' }; }
+      break;
+    }
+    case 'callReply': {
+      const c = s.calls.find(c => c.id === p.id);
+      if (c && c.ans[p.who] && c.ans[p.who].s === 'later') c.ans[p.who].reply = p.ok ? 'ok' : 'no';
+      break;
+    }
+    case 'callRing': {
+      const c = s.calls.find(c => c.id === p.id);
+      if (c && !c.closed) c.rings = (c.rings || 0) + 1;
+      break;
+    }
+    case 'callClose': {
+      const c = s.calls.find(c => c.id === p.id);
+      if (c) c.closed = true;
+      break;
+    }
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -1155,6 +1231,79 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 
+// ---------- Kinder rufen ----------
+const CALL_ST = {
+  none: ['Zugestellt · noch nicht gelesen', 'Wartet', '#FFF0C2', '#6B4E00'],
+  seen: ['Gelesen – noch keine Antwort', 'Gelesen', '#D6E3FC', '#1D4BB0'],
+  ok: ['„Bin unterwegs“', 'Unterwegs', '#CDEFE2', '#0F6B4E'],
+  coming: ['„Komme sofort“', 'Kommt', '#CDEFE2', '#0F6B4E'],
+  later: ['Fragt: „Noch 10 Min?“', 'Fragt', '#FDE3C8', '#8A4A0B'],
+  noeat: ['Isst heute nicht mit', 'Isst nicht', '#FFE1DA', '#8F2A12'],
+  pick: ['Möchte abgeholt werden', 'Abholen', '#FFE1DA', '#8F2A12'],
+  calling: ['Ruft dich gerade an …', 'Ruft an', '#3DD6A3', '#1B1B2F'],
+  call5: ['Ruft in 5 Minuten an', 'In 5 Min', '#FDE3C8', '#8A4A0B'],
+  busy: ['Kann gerade nicht – meldet sich', 'Später', '#FFE1DA', '#8F2A12'],
+  fine: ['„Alles okay 👍“', 'Okay', '#CDEFE2', '#0F6B4E'],
+  callme: ['Bittet um deinen Anruf', 'Ruf an', '#FDE3C8', '#8A4A0B'],
+  home: ['Ist zuhause angekommen', 'Zuhause', '#3DD6A3', '#1B1B2F']
+};
+const KID_T = { ok: '👍 Bin unterwegs', later: 'Noch 10 Min?', pick: 'Hol mich ab', coming: '🏃 Komme sofort', noeat: 'Esse nicht mit', calling: '📞 Rufe sofort an', call5: 'In 5 Min', busy: 'Geht gerade nicht', fine: '👍 Alles okay', callme: 'Ruf mich an', home: '🏠 Bin zuhause' };
+const CALL_DONE = ['home', 'fine', 'coming', 'noeat', 'calling'];
+const callAge = c => Date.now() - (Date.parse(c.at) || 0);
+const hm = iso => { const d = new Date(iso); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const ansOf = (c, w) => (c.ans[w] && c.ans[w].s) || 'none';
+const seenCalls = new Set();
+function kidOpenCall() {
+  if (!me || M(me).role !== 'child') return null;
+  return state.calls.filter(c => !c.closed && c.to.includes(me) && ['none', 'seen'].includes(ansOf(c, me)) && callAge(c) < 12 * 36e5).pop() || null;
+}
+function renderCallOv() {
+  const box = document.getElementById('callov'); if (!box) return;
+  const c = kidOpenCall();
+  if (!c) { box.innerHTML = ''; return; }
+  if (!c.ans[me] && !seenCalls.has(c.id)) { seenCalls.add(c.id); setTimeout(() => dispatch('callSeen', { id: c.id, who: me, at: new Date().toISOString() }), 50); }
+  const f = M(c.from), tel = state.phones[c.from], [ic, title] = CALL_MSG[c.msg], ans = CALL_ANS[c.msg];
+  const mins = Math.round(callAge(c) / 6e4);
+  let main;
+  if (c.msg === 'call' && tel) main = `<a class="main" href="${telHref(tel)}" data-a="callAns" data-id="${c.id}" data-s="calling">📞 ${esc(f.name)} anrufen<small>${esc(tel)}</small></a>`;
+  else main = `<button class="main" data-a="callAns" data-id="${c.id}" data-s="${ans[0]}">${esc(KID_T[ans[0]])}</button>`;
+  box.innerHTML = `<div class="ov" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="in">
+  <div class="ring"><span></span><b>${ic}</b></div>
+  <div class="from">${esc(f.name)} · ${mins < 1 ? 'gerade eben' : 'vor ' + mins + ' Min'}</div>
+  <div class="tt">${esc(title)}!</div><div class="wh">${esc(callWhenTxt(c.when))}</div>
+  <div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px">${main}<div class="alts">${ans.slice(1).map(a => `<button data-a="callAns" data-id="${c.id}" data-s="${a}">${esc(KID_T[a])}</button>`).join('')}</div></div>
+  ${c.msg === 'call' && !tel ? `<div class="small" style="color:#CFC9E4;font-weight:700">${esc(f.name)} hat noch keine Handynummer im Profil.</div>` : ''}
+  </div></div>`;
+}
+function kidCallCard() {
+  if (M(me).role !== 'child') return '';
+  const c = state.calls.filter(c => !c.closed && c.to.includes(me) && !['none', 'seen'].includes(ansOf(c, me)) && callAge(c) < 6 * 36e5).pop();
+  if (!c) return '';
+  const a = c.ans[me], f = M(c.from), tel = state.phones[c.from];
+  if (a.s === 'home') return '';
+  let sub = 'Deine Antwort: ' + KID_T[a.s];
+  if (a.reply) sub = f.name + ': ' + (a.reply === 'ok' ? 'Ja, 10 Min sind okay 👍' : 'Nein – bitte jetzt kommen!');
+  let btns = '';
+  if ((c.msg === 'home' || c.msg === 'food') && ['ok', 'later', 'coming'].includes(a.s)) btns += `<button class="btn" data-a="callAns" data-id="${c.id}" data-s="home">🏠 Bin zuhause</button>`;
+  if (tel && (c.msg === 'call' || a.s === 'callme' || a.s === 'busy' || a.s === 'call5')) btns += `<a class="btn" href="${telHref(tel)}" data-a="callAns" data-id="${c.id}" data-s="calling" style="text-decoration:none;display:flex;align-items:center;justify-content:center">📞 ${esc(f.name)} anrufen</a>`;
+  return `<section class="cl-kid"><div class="small" style="font-weight:800">${CALL_MSG[c.msg][0]} ${esc(CALL_MSG[c.msg][1])} · von ${esc(f.name)}</div><div class="h">${esc(sub)}</div>${btns ? `<div style="display:flex;flex-direction:column;gap:8px">${btns}</div>` : ''}</section>`;
+}
+function parentCallCards() {
+  if (!isParent()) return '';
+  return state.calls.filter(c => !c.closed && callAge(c) < 12 * 36e5).map(c => {
+    const open = c.to.filter(w => !CALL_DONE.includes(ansOf(c, w)));
+    const rows = c.to.map(w => { const k = M(w), a = c.ans[w] || {}, st = CALL_ST[ansOf(c, w)], tel = state.phones[w];
+      let act = '';
+      if (a.s === 'later' && !a.reply) act = `<div style="display:flex;gap:6px;margin-top:6px"><button class="cl-mini" style="background:var(--okfill)" data-a="callReply" data-id="${c.id}" data-w="${w}" data-ok="1">Ja, okay</button><button class="cl-mini" style="background:var(--phbg);color:var(--phfg)" data-a="callReply" data-id="${c.id}" data-w="${w}" data-ok="">Nein, jetzt</button></div>`;
+      else if (a.s === 'pick') act = `<div style="margin-top:6px"><button class="cl-mini" style="background:#FF6B57" data-a="tab" data-tab="heute">Abholung ansehen</button></div>`;
+      else if (tel && ['callme', 'busy', 'none', 'seen'].includes(ansOf(c, w))) act = `<div style="margin-top:6px"><a class="cl-mini" style="background:var(--okfill)" href="${telHref(tel)}">${svg('phone', 16, 2.2)} ${esc(k.name)} anrufen</a></div>`;
+      const sub = a.reply ? st[0] + ' · ' + (a.reply === 'ok' ? 'du: Ja' : 'du: Nein') : st[0];
+      return `<div class="cl-row">${avatar(k, 40)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">${esc(k.name)}</div><div class="small muted">${esc(sub)}${a.at && a.s !== 'seen' ? ' · ' + hm(a.at) : ''}</div>${act}</div><span class="cl-tag" style="background:${st[2]};color:${st[3]}">${st[1]}</span></div>`; }).join('');
+    return `<section class="card" style="gap:6px"><div class="card-h"><h2>${CALL_MSG[c.msg][0]} ${esc(CALL_MSG[c.msg][1])}</h2><span class="small muted">${esc(M(c.from).name)} · ${hm(c.at)}</span></div>${rows}
+    <div style="display:flex;gap:8px;margin-top:6px">${open.length ? `<button class="btn ghost" style="flex:1" data-a="callRing" data-id="${c.id}">🔔 Nochmal</button>` : ''}<button class="btn${open.length ? ' ghost' : ''}" style="flex:1" data-a="callClose" data-id="${c.id}">${open.length ? 'Beenden' : 'Erledigt ✓'}</button></div></section>`;
+  }).join('');
+}
+
 // ---------- Wichtige Infos ----------
 // QR-Code (Byte-Modus, Fehlerkorrektur M, Version 1–10)
 function qrMatrix(text) {
@@ -1465,6 +1614,8 @@ function viewHeute() {
   html += bdayBanner(t);
   html += rbBanner(t);
   html += pickupCards();
+  html += kidCallCard();
+  if (isParent()) html += parentCallCards() + `<button class="callbtn" data-a="callOpen"><span class="ic">${svg('home', 22, 2.2)}</span>Kinder rufen</button>`;
   html += heroCard();
   html += `<div class="avatars">${MEMBERS.map(m => {
     const st = esc(state.status[m.id] || '–');
@@ -1586,6 +1737,7 @@ function viewProfil() {
   <section class="card"><div style="display:flex;align-items:center;gap:14px"><button data-a="pickPhoto" data-w="${m.id}" aria-label="Foto ändern" style="position:relative">${avatar(m, 64)}<span style="position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff">${svg('cam', 14)}</span></button><div style="flex:1"><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(m.name)}</div><div class="small muted">${m.role === 'parent' ? 'Elternteil' : 'Kind'}${isParent() && !DEMO ? ' · Eltern-Rechte aktiv' : ''}</div></div></div>
   <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="pickPhoto" data-w="${m.id}">${photos[m.id] ? 'Foto ändern' : 'Foto hinzufügen'}</button>${photos[m.id] ? `<button class="btn ghost" data-a="removePhoto" data-w="${m.id}">Entfernen</button>` : ''}</div>
   <button class="btn ghost" data-a="switchUser">Profil wechseln</button></section>
+  <section class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h2>Meine Handynummer</h2><div class="small muted" style="margin-top:4px">${state.phones[me] ? esc(state.phones[me]) : 'Noch nicht eingetragen'}${m.role === 'parent' ? ' · für „Ruf mich an“' : ''}</div></div><button class="btn ghost" data-a="phoneEdit">${state.phones[me] ? 'Ändern' : 'Eintragen'}</button></section>
   <section class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h2>Geburtstag</h2><div class="small muted" style="margin-top:4px">${state.birthdays[me] ? fmtLong(state.birthdays[me]) + ' ' + state.birthdays[me].slice(0, 4) : 'Noch nicht eingetragen'}</div></div><button class="btn ghost" data-a="bdayEdit" data-w="${me}">${state.birthdays[me] ? 'Ändern' : 'Eintragen'}</button></section>
   <section class="card"><h2>Darstellung</h2><div class="seg3">${[['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']].map(([k, l]) => `<button class="${themePref === k ? 'on th' : ''}" data-a="setTheme" data-v="${k}">${l}</button>`).join('')}</div><div class="note">„Automatisch“ folgt dem iPhone: tagsüber bunt, im Dunkelmodus dunkel. Gilt nur für dieses Handy.</div></section>
   ${isParent() ? `<section class="card"><h2>Fotos der Familie</h2><div class="note">Tippe auf eine Person, um ihr Foto zu setzen.</div><div class="avatars">${MEMBERS.map(x => `<button class="av-item" data-a="pickPhoto" data-w="${x.id}" aria-label="Foto für ${esc(x.name)}">${avatar(x, 46)}<span class="n">${esc(x.name)}</span><span class="st">${photos[x.id] ? 'ändern' : '+ Foto'}</span></button>`).join('')}</div></section>` : ''}
@@ -1799,6 +1951,7 @@ function viewFamilie() {
 function viewEltern() {
   const t = today();
   let html = subTop('Elternbereich', 'Nur für Marco &amp; Steph');
+  html += `<button class="callbtn" data-a="callOpen"><span class="ic">${svg('home', 22, 2.2)}</span>Kinder rufen</button>`;
   const pr = state.requests.filter(q => q.status === 'pending');
   const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t);
   const reqs = pr.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:var(--card)" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; })
@@ -1827,6 +1980,7 @@ function renderMain() {
   if (!me || !M(me)) { app.innerHTML = viewPick(); return; }
   const v = { heute: viewHeute, kalender: viewKalender, aemtchen: viewAemtchen, einkauf: viewEinkauf, familie: viewFamilie }[ui.tab] || viewHeute;
   app.innerHTML = `<main class="page">${v()}</main>${nav()}`;
+  renderCallOv();
 }
 
 let toastT;
@@ -2027,6 +2181,36 @@ const A = {
     closeSheet(); saveSecrets(list);
   },
   secDel(d) { if (!secrets || !confirm('Eintrag löschen?')) return; saveSecrets(secrets.filter(x => x.id !== d.id).map(x => ({ id: x.id, l: x.l, v: x.v }))); },
+  phoneEdit() {
+    openSheet(`<h2>Meine Handynummer</h2><label class="fld">Nummer<input id="f-tel" type="tel" value="${esc(state.phones[me] || '')}" placeholder="+352 621 …" autocomplete="tel"></label><div class="note">${isParent() ? 'Wenn du „Ruf mich an“ schickst, bekommt das Kind einen Knopf, der dich direkt anruft.' : 'Damit Mama und Papa dich aus der App direkt anrufen können.'}</div><button class="btn-big" data-a="phoneSave">Speichern</button>`);
+  },
+  phoneSave() { dispatch('phoneSet', { who: me, tel: val('f-tel') }); closeSheet(); },
+  callOpen() {
+    const def = KIDS.filter(k => k.id !== me).map(k => k.id);
+    openSheet(`<h2>Kinder rufen</h2>
+    <div class="fld">Wen?<div class="tgs" id="f-to">${KIDS.map(k => `<button class="tg" data-a="tgl" data-v="${k.id}">${avatar(k, 26)}${esc(k.name)}</button>`).join('')}</div></div>
+    <div class="fld">Was?<div class="msgs" id="f-msg">${Object.keys(CALL_MSG).map((k, i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${k}"><span style="font-size:22px">${CALL_MSG[k][0]}</span>${esc(CALL_MSG[k][1])}</button>`).join('')}</div></div>
+    <div class="fld">Bis wann?<div class="tgs" id="f-when">${[['now', 'Sofort'], ['15', '15 Min'], ['30', '30 Min']].map(([v, l], i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <label class="fld">Oder bis Uhrzeit<input id="f-ctime" type="time"></label>
+    ${state.phones[me] ? '' : `<div class="note">Tipp: Trag im Profil deine Handynummer ein – dann können die Kinder bei „Ruf mich an“ direkt antippen.</div>`}
+    <button class="btn-big" data-a="callSend" style="background:#FF6B57;color:#fff">Senden</button>
+    <div class="note" style="text-align:center">Kommt als dringende Mitteilung – auch während der Ruhezeiten.</div>`);
+    void def;
+  },
+  callSend() {
+    const to = onVals('f-to'); if (!to.length) return toast('Bitte mindestens ein Kind auswählen.');
+    const msg = onVals('f-msg')[0] || 'home', when = val('f-ctime') || onVals('f-when')[0] || 'now';
+    dispatch('callSend', { id: uid(), from: me, to, msg, when, at: new Date().toISOString() });
+    closeSheet(); toast('Gesendet an ' + to.map(w => M(w).name).join(', ') + '.');
+  },
+  callAns(d) {
+    dispatch('callAns', { id: d.id, who: me, s: d.s, at: new Date().toISOString(), date: today() });
+    if (d.s === 'pick') setTimeout(() => A.pickupOpen(), 100);
+    else if (d.s !== 'calling') toast('Antwort geschickt.');
+  },
+  callReply(d) { dispatch('callReply', { id: d.id, who: d.w, ok: !!d.ok }); },
+  callRing(d) { dispatch('callRing', { id: d.id }); toast('Nochmal geklingelt.'); },
+  callClose(d) { dispatch('callClose', { id: d.id }); },
   rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
   rbClose() { story = null; renderStory(); },
   rbNext() { if (!story) return; if (story.i < story.slides.length - 1) { story.i++; renderStory(); } },
