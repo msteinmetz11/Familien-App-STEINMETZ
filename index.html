@@ -104,7 +104,7 @@ h2{font-size:19px}
 .x{width:36px;height:36px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--mut);flex-shrink:0}
 .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
 .nav-in{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;height:64px;align-items:center}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);min-width:64px;min-height:48px;justify-content:center}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);min-width:58px;min-height:48px;justify-content:center}
 .nav button.on{color:var(--acc)}
 #sheet .back{position:fixed;inset:0;background:rgba(23,32,51,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 #sheet .panel{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
@@ -135,6 +135,30 @@ h2{font-size:19px}
 .ride.btnrow{width:100%;text-align:left}
 .ev-title svg{vertical-align:-2px}
 .note{font-size:13px;color:var(--mut);line-height:1.45}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.addrow{display:flex;gap:8px}.addrow input{width:100%;height:48px;border-radius:14px;border:none;background:var(--card);padding:0 14px;font-size:16px}
+.seg3{display:flex;gap:6px}.seg3 button{flex:1;height:40px;border-radius:12px;background:var(--bg);font-size:13px;font-weight:600}
+.seg3 button.on.da{background:#1FA37A;color:#fff}.seg3 button.on.later{background:#F08A24;color:#fff}.seg3 button.on.no{background:#5B6478;color:#fff}
+.dn-row{display:flex;justify-content:space-between}.dn{display:flex;flex-direction:column;align-items:center;gap:4px;width:20%}
+.dnl{font-size:11px;font-weight:600;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.dnl.da{background:#CDEFE2;color:#0F6B4E}.dnl.later{background:#FDE3C8;color:#8A4A0B}.dnl.no{background:#E7EAF2;color:#5B6478}.dnl.q{background:var(--bg);color:var(--mut)}
+.meals{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.meals::-webkit-scrollbar{display:none}
+.meal{flex-shrink:0;width:84px;min-height:70px;border-radius:14px;background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.meal .wd{font-size:11px;font-weight:600;color:var(--mut)}.meal .mt{font-size:13px;font-weight:600;line-height:1.25}
+.meal.today{background:#FDE3C8}.meal.today .wd{color:#8A4A0B}
+.votes{display:flex;align-items:center;gap:2px;margin-top:3px}.votes .av{box-shadow:0 0 0 2px #fff}.votes .small{margin-left:6px}
+.vote{width:38px;height:38px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--mut);flex-shrink:0}.vote.on{background:#E0457B;color:#fff}
+.cat{font-size:12px;font-weight:600;color:var(--mut);margin-top:6px}
+.si{display:flex;align-items:center;gap:8px}.si .chore{flex:1;min-height:46px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;text-align:left;min-height:128px}
+.tile .ti{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.tile .tt2{font-family:var(--head);font-size:18px;font-weight:600}
+.tile .small{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tr2{height:8px;border-radius:4px;background:#2C3550;overflow:hidden;margin-top:6px}.tr2 div{height:100%;border-radius:4px;background:#FFB59E}
+.pk-people{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.pk-people::-webkit-scrollbar{display:none}
+.pk{flex-shrink:0;width:66px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;background:var(--card);border:2px solid transparent}
+.pk.on{border-color:var(--navy)}.pk .n{font-size:11px;font-weight:600}.pk .c{font-size:11px;font-weight:600}
 </style>
 </head>
 <body>
@@ -160,7 +184,7 @@ const MEMBERS = [
   { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
 ];
 const MEMBER_IDS = MEMBERS.map(m => m.id);
-const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking'];
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet'];
 
 function freshState() {
   return {
@@ -199,7 +223,44 @@ function norm(s) {
   if (!s.bank) s.bank = {};
   if (!Array.isArray(s.seen)) s.seen = [];
   if (!s.photoV || typeof s.photoV !== 'object') s.photoV = {};
+  if (!Array.isArray(s.shop)) s.shop = [];
+  if (!s.meals || typeof s.meals !== 'object') s.meals = {};
+  if (!Array.isArray(s.ideas)) s.ideas = [];
+  if (!s.dinner || typeof s.dinner !== 'object') s.dinner = {};
+  if (!Array.isArray(s.tx)) s.tx = [];
+  if (!s.moneyBank) s.moneyBank = {};
+  if (!s.goals) s.goals = {};
+  if (!s.allow) s.allow = {};
+  if (!Array.isArray(s.pointSpend)) s.pointSpend = [];
+  if (!Array.isArray(s.packs)) s.packs = [];
+  if (!s.settings) s.settings = {};
+  if (!s.settings.rate) s.settings.rate = 50;
+  if (!s.settings.dinner) s.settings.dinner = '19:30';
   return s;
+}
+
+// Einkaufsliste: Kategorie automatisch erkennen
+const SHOP_CATS = [
+  ['Obst & Gemüse', 'apfel äpfel banane bananen tomate tomaten gurke gurken salat kartoffel kartoffeln zwiebel zwiebeln karotte karotten möhren paprika zitrone zitronen orange orangen beeren erdbeeren trauben obst gemüse knoblauch pilze champignons avocado brokkoli zucchini spinat birne birnen mandarinen kiwi lauch'],
+  ['Tiefkühl', 'eis pizza pommes tiefkühl tk spinat-tk fischstäbchen'],
+  ['Kühlregal', 'milch joghurt käse butter sahne quark eier mozzarella wurst schinken fleisch hähnchen hackfleisch hack fisch lachs frischkäse feta schmand aufschnitt salami'],
+  ['Brot & Backwaren', 'brot brötchen toast croissant croissants kuchen baguette wraps tortillas'],
+  ['Getränke', 'wasser saft orangensaft apfelsaft cola limo limonade bier wein kaffee tee sprudel kakao eistee'],
+  ['Vorrat', 'nudeln pasta spaghetti reis mehl zucker salz öl olivenöl essig müsli cornflakes lasagneplatten lasagne dose dosen tomatensoße soße ketchup mayo senf honig marmelade nutella gewürze brühe linsen bohnen chips kekse schokolade'],
+  ['Haushalt', 'klopapier toilettenpapier spülmittel waschmittel spülmaschinentabs tabs müllbeutel müllsäcke küchenrolle seife shampoo zahnpasta schwamm duschgel deo taschentücher alufolie backpapier batterien']
+];
+function catOf(name) {
+  const words = String(name).toLowerCase().split(/[^a-zäöüß-]+/).filter(Boolean);
+  for (const [cat, list] of SHOP_CATS) {
+    const keys = list.split(' ');
+    for (const w of words) for (const k of keys) if (w === k || (k.length >= 4 && w.startsWith(k)) || (k.length >= 5 && w.endsWith(k))) return cat;
+  }
+  return 'Sonstiges';
+}
+function moneyBalance(s, who) {
+  let c = (s.moneyBank && s.moneyBank[who]) || 0;
+  for (const t of s.tx) if (t.who === who) c += t.cents;
+  return c;
 }
 
 // Datums-Hilfen (für Worker und App)
@@ -242,6 +303,7 @@ function earned(s, who) {
 function balance(s, who) {
   let spent = 0;
   for (const q of s.requests) if (q.who === who && q.status !== 'no') spent += q.cost;
+  for (const x of (s.pointSpend || [])) if (x.who === who) spent += x.points;
   return earned(s, who) - spent;
 }
 
@@ -332,8 +394,91 @@ function applyOp(s, op, opts) {
     case 'addCountdown':
       if (p.id && isDate(p.date) && s.countdowns.length < 30) s.countdowns.push({ id: str(p.id, 40), title: str(p.title, 40) || 'Countdown', date: p.date, by: validWho(p.by) ? p.by : '' });
       break;
+    case 'shopAdd':
+      if (p.id && str(p.name, 50) && !s.shop.some(i => i.id === p.id) && s.shop.length < 300)
+        s.shop.push({ id: str(p.id, 40), name: str(p.name, 50), qty: str(p.qty, 20), cat: catOf(p.name), who: validWho(p.who) ? p.who : '', done: false, at: isDate(p.at) ? p.at : '' });
+      break;
+    case 'shopToggle': {
+      const i = s.shop.find(i => i.id === p.id);
+      if (i) { i.done = !!p.done; i.doneAt = isDate(p.at) ? p.at : ''; }
+      break;
+    }
+    case 'shopDel':
+      s.shop = s.shop.filter(i => i.id !== p.id);
+      break;
+    case 'shopClear':
+      s.shop = s.shop.filter(i => !i.done);
+      break;
+    case 'mealSet':
+      if (isDate(p.date)) { if (str(p.title, 60)) s.meals[p.date] = { title: str(p.title, 60), by: validWho(p.by) ? p.by : '' }; else delete s.meals[p.date]; }
+      break;
+    case 'ideaAdd':
+      if (p.id && str(p.title, 60) && s.ideas.length < 60) s.ideas.push({ id: str(p.id, 40), title: str(p.title, 60), by: validWho(p.by) ? p.by : '', votes: validWho(p.by) ? [p.by] : [] });
+      break;
+    case 'ideaVote': {
+      const i = s.ideas.find(i => i.id === p.id);
+      if (i && validWho(p.who)) { i.votes = i.votes.filter(w => w !== p.who); if (p.on) i.votes.push(p.who); }
+      break;
+    }
+    case 'ideaDel':
+      s.ideas = s.ideas.filter(i => i.id !== p.id);
+      break;
+    case 'dinnerSet':
+      if (isDate(p.date) && validWho(p.who)) {
+        const day = s.dinner[p.date] || (s.dinner[p.date] = {});
+        if (['da', 'later', 'no'].includes(p.s)) day[p.who] = { s: p.s, t: p.s === 'later' && isTime(p.t) ? p.t : '' };
+        else delete day[p.who];
+      }
+      break;
+    case 'settingSet':
+      if (p.key === 'rate') s.settings.rate = clampInt(p.value, 1, 1000);
+      if (p.key === 'dinner' && isTime(p.value)) s.settings.dinner = p.value;
+      break;
+    case 'txAdd':
+    case 'spend': {
+      let cents = clampInt(p.cents, -1000000, 1000000);
+      if (op.t === 'spend') cents = -Math.abs(cents);
+      if (p.id && validWho(p.who) && cents && !s.tx.some(t => t.id === p.id))
+        s.tx.push({ id: str(p.id, 50), who: p.who, cents, label: str(p.label, 40) || (cents > 0 ? 'Einzahlung' : 'Ausgabe'), date: isDate(p.date) ? p.date : '', by: validWho(p.by) ? p.by : '' });
+      break;
+    }
+    case 'txDel':
+      s.tx = s.tx.filter(t => t.id !== p.id);
+      break;
+    case 'goalSet':
+      if (validWho(p.who)) { if (str(p.title, 40) && p.cents > 0) s.goals[p.who] = { title: str(p.title, 40), cents: clampInt(p.cents, 1, 10000000) }; else delete s.goals[p.who]; }
+      break;
+    case 'allowSet':
+      if (validWho(p.who)) { const c = clampInt(p.cents, 0, 100000); if (c > 0) s.allow[p.who] = { cents: c, wd: clampInt(p.wd, 0, 6) }; else delete s.allow[p.who]; }
+      break;
+    case 'swapPoints': {
+      const pts = clampInt(p.points, 0, 100000), cents = Math.floor(pts * 100 / (s.settings.rate || 50));
+      if (p.id && validWho(p.who) && pts > 0 && cents > 0 && balance(s, p.who) >= pts && !s.pointSpend.some(x => x.id === p.id)) {
+        s.pointSpend.push({ id: str(p.id, 40), who: p.who, points: pts });
+        s.tx.push({ id: 'sw' + str(p.id, 40), who: p.who, cents, label: 'Punkte eingetauscht (' + pts + ' P)', date: isDate(p.date) ? p.date : '', by: p.who });
+      }
+      break;
+    }
+    case 'packAdd':
+      if (p.id && p.list && str(p.text, 50) && !s.packs.some(x => x.id === p.id) && s.packs.length < 600)
+        s.packs.push({ id: str(p.id, 40), list: str(p.list, 40), text: str(p.text, 50), who: validWho(p.who) ? p.who : 'all', done: false, taken: '' });
+      break;
+    case 'packToggle': {
+      const x = s.packs.find(x => x.id === p.id);
+      if (x) x.done = !!p.done;
+      break;
+    }
+    case 'packTake': {
+      const x = s.packs.find(x => x.id === p.id);
+      if (x) x.taken = validWho(p.by) ? p.by : '';
+      break;
+    }
+    case 'packDel':
+      s.packs = s.packs.filter(x => x.id !== p.id);
+      break;
     case 'deleteCountdown':
       s.countdowns = s.countdowns.filter(c => c.id !== p.id);
+      s.packs = s.packs.filter(x => x.list !== p.id);
       break;
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
@@ -359,6 +504,17 @@ function prune(s) {
       if (d.date < cutoff) { s.bank[d.who] = (s.bank[d.who] || 0) + d.p; delete s.done[k]; }
     }
   }
+  if (s.tx && s.tx.length > 1500) {
+    const old = s.tx.slice(0, s.tx.length - 1000);
+    for (const t of old) s.moneyBank[t.who] = (s.moneyBank[t.who] || 0) + t.cents;
+    s.tx = s.tx.slice(-1000);
+  }
+  if (s.dinner) {
+    const cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
+    for (const d in s.dinner) if (d < cut) delete s.dinner[d];
+    for (const d in s.meals) if (d < cut) delete s.meals[d];
+  }
+  if (s.shop && s.shop.length > 250) s.shop = s.shop.filter(i => !i.done);
   if (s.bookings && s.bookings.length > 300) {
     const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
     s.bookings = s.bookings.filter(b => b.date >= cutoff);
@@ -461,7 +617,7 @@ let photoTarget = null;
 let me = LS.get('fa_me', null);
 let famCode = LS.get('fa_code', '');
 let parentCode = LS.get('fa_pcode', '');
-const ui = { pushOn: !!LS.get('fa_push', ''), tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
+const ui = { sub: '', geldWho: null, packList: null, packWho: null, pushOn: !!LS.get('fa_push', ''), tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
 
 const isParent = () => me && M(me).role === 'parent';
 function persist() { LS.set('fa_state', state); LS.set('fa_pending', pending); }
@@ -548,7 +704,7 @@ async function pull() {
     const r = await api('/api/state');
     const changed = r.state.v !== state.v;
     adopt(r.state);
-    if (changed) renderMain(); else if (ui.tab === 'profil') renderMain();
+    if (changed) renderMain(); else if (ui.tab === 'familie' && ui.sub === 'profil') renderMain();
   } catch (e) {
     ui.syncErr = true;
     if (e.status === 401) logout(true);
@@ -610,6 +766,13 @@ const ICON = {
   right: '<path d="M9 5l7 7-7 7"/>',
   car: '<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cart: '<path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2a3 3 0 0 0-5 2.3v1a3 3 0 0 0 5 2.3M8 11h5M8 13.5h5"/>',
+  bag: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M4 12h16"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  dish: '<path d="M3 15h18M5 15a7 7 0 0 1 14 0M12 6v2M4 19h16"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>'
 };
@@ -662,7 +825,7 @@ function choreBtn(c, d, can) {
 
 function nav() {
   const it = (id, ic, l) => `<button class="${ui.tab === id ? 'on' : ''}" data-a="tab" data-tab="${id}">${svg(ic)}${l}</button>`;
-  return `<nav class="nav"><div class="nav-in">${it('heute', 'home', 'Heute')}${it('kalender', 'cal', 'Kalender')}${it('aemtchen', 'star', 'Aufgaben')}${it('profil', 'user', 'Profil')}</div></nav>`;
+  return `<nav class="nav"><div class="nav-in">${it('heute', 'home', 'Heute')}${it('kalender', 'cal', 'Kalender')}${it('aemtchen', 'star', 'Aufgaben')}${it('einkauf', 'cart', 'Einkauf')}${it('familie', 'users', 'Familie')}</div></nav>`;
 }
 
 // ---------- Ansichten ----------
@@ -683,6 +846,7 @@ function viewHeute() {
   }).join('')}</div>`;
   html += countdownStrip(t);
   html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="tab" data-tab="kalender">Kalender</button></div>${evs.length ? evs.join('') : '<div class="empty">Heute steht nichts an.</div>'}</section>`;
+  html += dinnerCard(t);
   if (isParent()) {
     const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t).sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
     if (pc.length) html += `<section class="card"><div class="card-h"><h2>Auto-Anfragen</h2><span class="small warn">${pc.length} offen</span></div>${pc.map(b => { const k = M(b.who), cf = carConflicts(state, b);
@@ -786,7 +950,7 @@ function viewProfil() {
   else if (ui.syncErr) sync = 'Gerade keine Verbindung – Änderungen werden nachgeschickt' + (pending.length ? ' (' + pending.length + ' wartend)' : '') + '.';
   else sync = 'Verbunden' + (ui.lastSync ? ' · aktualisiert ' + pad(ui.lastSync.getHours()) + ':' + pad(ui.lastSync.getMinutes()) : '');
   const standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  return `<div class="top"><div><div class="sub">Einstellungen</div><h1>Profil</h1></div></div>
+  return `${subTop('Profil', 'Einstellungen')}
   <section class="card"><div style="display:flex;align-items:center;gap:14px"><button data-a="pickPhoto" data-w="${m.id}" aria-label="Foto ändern" style="position:relative">${avatar(m, 64)}<span style="position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff">${svg('cam', 14)}</span></button><div style="flex:1"><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(m.name)}</div><div class="small muted">${m.role === 'parent' ? 'Elternteil' : 'Kind'}${isParent() && !DEMO ? ' · Eltern-Rechte aktiv' : ''}</div></div></div>
   <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="pickPhoto" data-w="${m.id}">${photos[m.id] ? 'Foto ändern' : 'Foto hinzufügen'}</button>${photos[m.id] ? `<button class="btn ghost" data-a="removePhoto" data-w="${m.id}">Entfernen</button>` : ''}</div>
   <button class="btn ghost" data-a="switchUser">Profil wechseln</button></section>
@@ -827,12 +991,200 @@ function viewPick() {
   <div class="pick">${MEMBERS.map(m => `<button data-a="pick" data-w="${m.id}">${avatar(m, 56)}<span>${esc(m.name)}</span><span class="small muted">${m.role === 'parent' ? 'Eltern' : 'Kind'}</span></button>`).join('')}</div></div>`;
 }
 
+// ===================== NEUE BEREICHE =====================
+const eur = c => (c < 0 ? '−' : '') + (Math.abs(c) / 100).toFixed(2).replace('.', ',') + '\u00a0€';
+const parseEur = v => { const n = parseFloat(String(v).replace(/[^\d,.-]/g, '').replace(',', '.')); return isNaN(n) ? 0 : Math.round(n * 100); };
+const dinnerOf = (d, who) => (state.dinner[d] || {})[who] || null;
+const SUBS = { essen: 'Wer isst mit?', geld: 'Taschengeld', pack: 'Packlisten', eltern: 'Elternbereich', profil: 'Profil' };
+
+function subTop(title, sub) {
+  return `<div class="top"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn" data-a="sub" data-s="" aria-label="Zurück">${svg('left', 20)}</button><div>${sub ? `<div class="sub">${sub}</div>` : ''}<h1>${title}</h1></div></div></div>`;
+}
+
+// ---------- Abendessen ----------
+function dinnerAv(m, d) {
+  const x = dinnerOf(d, m.id);
+  const lab = !x ? '?' : x.s === 'da' ? 'da' : x.s === 'later' ? (x.t || 'später') : 'nein';
+  return `<div class="dn"><span style="opacity:${x && x.s === 'no' ? 0.4 : 1}">${avatar(m, 34)}</span><span class="dnl ${!x ? 'q' : x.s}">${esc(lab)}</span></div>`;
+}
+function dinnerSummary(d) {
+  const yes = MEMBERS.filter(m => { const x = dinnerOf(d, m.id); return x && x.s !== 'no'; }).length;
+  const open = MEMBERS.filter(m => !dinnerOf(d, m.id)).length;
+  return `<b style="color:var(--ink)">${yes} ${yes === 1 ? 'isst' : 'essen'} mit</b>${open ? ' · ' + open + ' offen' : ''}`;
+}
+function dinnerButtons(d) {
+  const mine = dinnerOf(d, me);
+  return `<div class="seg3">${[['da', 'Ich bin da'], ['later', 'Später'], ['no', 'Nicht da']].map(([k, l]) => `<button class="${mine && mine.s === k ? 'on ' + k : ''}" data-a="dinner" data-s="${k}" data-date="${d}">${k === 'later' && mine && mine.s === 'later' && mine.t ? 'ab ' + mine.t : l}</button>`).join('')}</div>`;
+}
+function dinnerCard(t) {
+  const meal = state.meals[t];
+  return `<section class="card"><div class="card-h"><h2>Abendessen ${state.settings.dinner}</h2><button class="link" data-a="go" data-tab="familie" data-s="essen">Woche</button></div>
+  <div class="small muted" style="font-size:14px">${meal ? esc(meal.title) + ' · ' : ''}${dinnerSummary(t)}</div>
+  <div class="dn-row">${MEMBERS.map(m => dinnerAv(m, t)).join('')}</div>${dinnerButtons(t)}</section>`;
+}
+function viewEssen() {
+  const t = today();
+  let html = subTop('Wer isst mit?', 'Abendessen um ' + state.settings.dinner);
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(t, i), meal = state.meals[d];
+    html += `<section class="card"><div class="card-h"><h2 style="font-size:17px">${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : fmtLong(d)}</h2><span class="small muted">${meal ? esc(meal.title) : ''}</span></div>
+    <div class="small muted">${dinnerSummary(d)}</div><div class="dn-row">${MEMBERS.map(m => dinnerAv(m, d)).join('')}</div>${dinnerButtons(d)}</section>`;
+  }
+  return html;
+}
+
+// ---------- Einkauf & Essensplan ----------
+const CAT_ORDER = ['Obst & Gemüse', 'Brot & Backwaren', 'Kühlregal', 'Tiefkühl', 'Vorrat', 'Getränke', 'Haushalt', 'Sonstiges'];
+function viewEinkauf() {
+  const t = today();
+  const open = state.shop.filter(i => !i.done), done = state.shop.filter(i => i.done);
+  let html = `<div class="top"><div><div class="sub">${open.length} Artikel offen</div><h1>Einkauf</h1></div></div>`;
+  html += `<div class="addrow"><label style="flex:1"><span class="sr">Artikel hinzufügen</span><input id="f-shop" placeholder="Was fehlt? z.B. 2 l Milch" enterkeyhint="done" autocomplete="off"></label><button class="icon-btn acc" data-a="shopAdd" aria-label="Hinzufügen">${svg('plus', 22, 2.5)}</button></div>`;
+  // Essensplan
+  let days = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(t, i), m = state.meals[d];
+    days += `<button class="meal${i === 0 ? ' today' : ''}" data-a="mealOpen" data-date="${d}"><span class="wd">${i === 0 ? 'Heute' : WD[dow(d)]}</span><span class="mt">${m ? esc(m.title) : '+'}</span></button>`;
+  }
+  html += `<section class="card"><div class="card-h"><h2>Essensplan</h2><span class="small muted">Tippen zum Planen</span></div><div class="meals">${days}</div></section>`;
+  // Ideen
+  const ideas = state.ideas.slice().sort((a, b) => b.votes.length - a.votes.length);
+  html += `<section class="card"><div class="card-h"><h2>Essens-Wünsche</h2><button class="link" data-a="ideaNew">+ Wunsch</button></div>${ideas.length ? ideas.map(i => {
+    const on = i.votes.includes(me);
+    return `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(i.title)}</div><div class="votes">${i.votes.map(w => M(w)).filter(Boolean).map(m => avatar(m, 20)).join('')}<span class="small muted">${i.votes.length} ${i.votes.length === 1 ? 'Stimme' : 'Stimmen'}</span></div></div>
+    <button class="vote${on ? ' on' : ''}" data-a="ideaVote" data-id="${i.id}" aria-pressed="${on}" aria-label="Dafür stimmen">${svg('heart', 18, 2, on ? '#fff' : 'currentColor')}</button>${isParent() || i.by === me ? `<button class="x" data-a="ideaDel" data-id="${i.id}" aria-label="Löschen">${svg('x', 16)}</button>` : ''}</div>`;
+  }).join('') : '<div class="empty">Noch keine Wünsche. Was wollt ihr diese Woche essen?</div>'}</section>`;
+  // Liste
+  let list = '';
+  for (const cat of CAT_ORDER) {
+    const items = open.filter(i => i.cat === cat);
+    if (!items.length) continue;
+    list += `<div class="cat">${cat}</div>` + items.map(shopRow).join('');
+  }
+  html += `<section class="card"><div class="card-h"><h2>Einkaufsliste</h2><span class="small muted">${open.length} offen</span></div>${list || '<div class="empty">Alles da! 🎉</div>'}${done.length ? `<div class="cat" style="display:flex;justify-content:space-between;align-items:center">Erledigt (${done.length})<button class="link" data-a="shopClear">Liste leeren</button></div>` + done.slice(-8).map(shopRow).join('') : ''}</section>`;
+  return html;
+}
+function shopRow(i) {
+  const m = M(i.who);
+  return `<div class="si"><button class="chore${i.done ? ' done' : ''}" data-a="shopToggle" data-id="${i.id}" aria-pressed="${i.done}"><span class="box">${i.done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(i.name)}${i.qty ? ` <span class="muted small" style="text-decoration:none">${esc(i.qty)}</span>` : ''}</span>${m ? avatar(m, 22) : ''}</button><button class="x" data-a="shopDel" data-id="${i.id}" aria-label="${esc(i.name)} löschen">${svg('x', 16)}</button></div>`;
+}
+function parseShop(txt) {
+  const m = /^(\d+[.,]?\d*\s*(?:x|stk\.?|stück|kg|g|l|ml|pck\.?|packungen?|dosen?|flaschen?|becher|gläser|glas|bund|netz)?)\s+(.+)$/i.exec(txt.trim());
+  return m ? { qty: m[1].trim(), name: m[2].trim() } : { qty: '', name: txt.trim() };
+}
+
+// ---------- Taschengeld ----------
+function viewGeld() {
+  if (!ui.geldWho || (!isParent() && ui.geldWho !== me)) ui.geldWho = M(me).role === 'child' ? me : KIDS[0].id;
+  const who = ui.geldWho, wm = M(who), bal = moneyBalance(state, who), goal = state.goals[who], al = state.allow[who];
+  const mine = who === me;
+  let html = subTop('Taschengeld', mine ? 'Dein Konto' : 'Konto von ' + esc(wm.name));
+  if (isParent()) html += `<div class="chips">${KIDS.map(k => `<button class="chip${who === k.id ? ' on' : ''}" data-a="geldWho" data-w="${k.id}"><span class="dot" style="background:${k.dot}"></span>${esc(k.name)} · ${eur(moneyBalance(state, k.id))}</button>`).join('')}</div>`;
+  let next = '';
+  if (al) { let n = (al.wd - dow(today()) + 7) % 7; next = 'Nächstes Taschengeld: ' + (n === 0 ? 'heute' : WD[al.wd] + ' ' + fmtShort(addDays(today(), n)).split(' ')[1]) + ' · +' + eur(al.cents); }
+  html += `<div class="pts"><div class="lab">${mine ? 'Auf deinem Konto' : 'Kontostand'}</div><div class="big">${eur(bal)}</div><div class="lab">${next || (isParent() ? 'Noch keine Taschengeld-Regel' : '')}</div></div>`;
+  if (goal) {
+    const pct = Math.max(0, Math.min(100, Math.round(bal / goal.cents * 100))), left = goal.cents - bal;
+    html += `<section class="card"><div class="card-h"><h2>Sparziel</h2><button class="link" data-a="goalEdit">Ändern</button></div><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-size:15px;font-weight:600">${esc(goal.title)}</div><div class="small muted">${left > 0 ? 'Noch ' + eur(left) + (al ? ' · ca. ' + Math.ceil(left / al.cents) + ' Wochen' : '') : 'Geschafft! 🎉'}</div></div><div style="font-family:var(--head);font-size:18px;font-weight:600">${eur(goal.cents)}</div></div><div class="prog" style="height:10px"><div style="width:${pct}%"></div></div></section>`;
+  } else if (mine || isParent()) html += `<button class="btn ghost" data-a="goalEdit" style="background:#fff">+ Sparziel festlegen</button>`;
+  if (M(who).role === 'child') {
+    const pts = balance(state, who), rate = state.settings.rate;
+    html += `<section class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><div style="font-size:14px;font-weight:600">Punkte eintauschen</div><div class="small muted">${rate} Punkte = 1 € · ${mine ? 'du hast' : esc(wm.name) + ' hat'} ${pts} P</div></div>${mine ? `<button class="btn" data-a="swapOpen" ${pts >= rate ? '' : 'disabled'}>Tauschen</button>` : ''}</section>`;
+  }
+  const acts = [];
+  if (isParent()) acts.push(`<button class="btn" style="flex:1" data-a="txNew" data-w="${who}">+ Buchen</button>`, `<button class="btn ghost" style="flex:1;background:#fff" data-a="allowEdit" data-w="${who}">Taschengeld-Regel</button>`);
+  else if (mine) acts.push(`<button class="btn ghost" style="flex:1;background:#fff" data-a="spendNew">Ausgabe eintragen</button>`);
+  if (acts.length) html += `<div style="display:flex;gap:8px">${acts.join('')}</div>`;
+  const tx = state.tx.filter(t => t.who === who).slice(-25).reverse();
+  html += `<section class="card"><h2>Verlauf</h2>${tx.length ? tx.map(t => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(t.label)}</div><div class="small muted">${t.date ? fmtShort(t.date) : ''}${t.by && t.by !== who ? ' · von ' + esc(M(t.by).name) : ''}</div></div><div style="font-weight:600;white-space:nowrap;color:${t.cents > 0 ? '#0F6B4E' : '#9B2A10'}">${t.cents > 0 ? '+' : ''}${eur(t.cents)}</div>${isParent() ? `<button class="x" data-a="txDel" data-id="${esc(t.id)}" aria-label="Buchung löschen">${svg('x', 16)}</button>` : ''}</div>`).join('') : '<div class="empty">Noch keine Buchungen.</div>'}</section>`;
+  return html;
+}
+
+// ---------- Packlisten ----------
+const PACK_BASE = ['Reisepass / ID-Karte', 'Ladekabel', 'Kopfhörer', 'Zahnbürste', 'Sonnenbrille', 'Badesachen', 'Unterwäsche & Socken', 'T-Shirts', 'Schlafanzug'];
+const PACK_PARENT = ['Reiseunterlagen & Tickets', 'Medikamente'];
+const PACK_ALL = ['Sonnencreme', 'Reiseadapter', 'Reiseapotheke', 'Snacks für unterwegs'];
+function viewPack() {
+  const t = today();
+  const lists = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+  let html = subTop('Packlisten', 'Zu jedem Countdown');
+  if (!lists.length) return html + `<section class="card"><div class="empty">Packlisten hängen an einem Countdown. Leg zuerst einen an, z. B. „Dubai“.</div><button class="btn" data-a="newCountdown">+ Countdown anlegen</button></section>`;
+  if (!lists.some(l => l.id === ui.packList)) ui.packList = lists[0].id;
+  const L = lists.find(l => l.id === ui.packList);
+  if (lists.length > 1) html += `<div class="chips">${lists.map(l => `<button class="chip${l.id === L.id ? ' on' : ''}" data-a="packList" data-id="${l.id}">${esc(l.title)}</button>`).join('')}</div>`;
+  const items = state.packs.filter(x => x.list === L.id);
+  const n = diffDays(t, L.date), doneAll = items.filter(x => x.done).length;
+  html += `<div class="pts" style="flex-direction:row;align-items:center;gap:16px"><div style="flex:1"><div style="font-family:var(--head);font-size:26px;font-weight:600">${esc(L.title)}</div><div class="lab">${fmtLong(L.date)}</div><div class="lab" style="margin-top:8px">Familie gepackt: ${doneAll} von ${items.length}</div><div class="tr2"><div style="width:${items.length ? Math.round(doneAll / items.length * 100) : 0}%"></div></div></div><div style="text-align:center"><div class="big" style="font-size:38px">${n}</div><div class="lab">${n === 1 ? 'Tag' : 'Tage'}</div></div></div>`;
+  const people = MEMBERS.map(m => ({ id: m.id, m })).concat([{ id: 'all' }]);
+  if (!ui.packWho || !people.some(p => p.id === ui.packWho)) ui.packWho = me;
+  html += `<div class="pk-people">${people.map(p => { const its = items.filter(x => x.who === p.id), d = its.filter(x => x.done).length;
+    return `<button class="pk${ui.packWho === p.id ? ' on' : ''}" data-a="packWho" data-w="${p.id}">${p.m ? avatar(p.m, 30) : `<span class="av" style="width:30px;height:30px;background:var(--navy);color:#fff">${svg('users', 16)}</span>`}<span class="n">${p.m ? esc(p.m.name) : 'Alle'}</span><span class="c" style="color:${its.length && d === its.length ? '#0F6B4E' : 'var(--mut)'}">${d}/${its.length}</span></button>`; }).join('')}</div>`;
+  const w = ui.packWho, mineList = items.filter(x => x.who === w);
+  const canEdit = w === 'all' || w === me || isParent();
+  if (w === 'all') {
+    html += `<section class="card"><div class="card-h"><h2>Für alle – wer bringt's mit?</h2></div>${mineList.map(x => { const tk = x.taken ? M(x.taken) : null;
+      return `<div class="si"><button class="chore${x.done ? ' done' : ''}" data-a="packToggle" data-id="${x.id}"><span class="box">${x.done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(x.text)}</span></button>${tk ? `<button class="tag" data-a="packTake" data-id="${x.id}" data-by="${x.taken === me ? '' : me}" style="background:${tk.bg};color:${tk.fg};border:none">${esc(tk.name)}</button>` : `<button class="btn" data-a="packTake" data-id="${x.id}" data-by="${me}" style="height:34px;font-size:12px">Ich nehme es</button>`}<button class="x" data-a="packDel" data-id="${x.id}" aria-label="Löschen">${svg('x', 16)}</button></div>`; }).join('') || '<div class="empty">Noch nichts eingetragen.</div>'}`;
+  } else {
+    const wm = M(w);
+    html += `<section class="card"><div class="card-h"><h2>${w === me ? 'Meine Liste' : esc(wm.name) + 's Liste'}</h2><span class="small muted">${mineList.filter(x => x.done).length} von ${mineList.length}</span></div>${mineList.map(x => `<div class="si"><button class="chore${x.done ? ' done' : ''}" data-a="packToggle" data-id="${x.id}" ${canEdit ? '' : 'disabled'}><span class="box">${x.done ? svg('check', 16, 3, '#fff') : ''}</span><span class="tt">${esc(x.text)}</span></button>${canEdit ? `<button class="x" data-a="packDel" data-id="${x.id}" aria-label="Löschen">${svg('x', 16)}</button>` : ''}</div>`).join('') || '<div class="empty">Noch leer.</div>'}`;
+  }
+  if (canEdit) html += `<div style="display:flex;gap:8px"><button class="btn dark" style="flex:1" data-a="packNew">+ Hinzufügen</button>${mineList.length ? '' : `<button class="btn ghost" style="flex:1" data-a="packTemplate">Vorlage laden</button>`}</div>`;
+  html += `</section>`;
+  return html;
+}
+
+// ---------- Familie (Übersicht) ----------
+function viewFamilie() {
+  const s = ui.sub;
+  if (s === 'essen') return viewEssen();
+  if (s === 'geld') return viewGeld();
+  if (s === 'pack') return viewPack();
+  if (s === 'eltern' && isParent()) return viewEltern();
+  if (s === 'profil') return viewProfil();
+  const t = today(), m = M(me);
+  const cd = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const packItems = cd ? state.packs.filter(x => x.list === cd.id) : [];
+  const pend = state.requests.filter(q => q.status === 'pending').length + state.bookings.filter(b => b.status === 'pending' && b.date >= t).length;
+  const geldTxt = m.role === 'child' ? eur(moneyBalance(state, me)) : KIDS.map(k => k.name + '\u00a0' + eur(moneyBalance(state, k.id))).join(' · ');
+  let html = `<div class="top"><div><div class="sub">Alles rund um euch</div><h1>Familie</h1></div></div>`;
+  html += `<button class="card" data-a="sub" data-s="profil" style="flex-direction:row;align-items:center;text-align:left">${avatar(m, 52)}<div style="flex:1"><div style="font-family:var(--head);font-size:20px;font-weight:600">${esc(m.name)}</div><div class="small muted">Profil, Foto &amp; Mitteilungen</div></div>${svg('right', 18)}</button>`;
+  const tile = (s, ic, col, title, sub) => `<button class="tile" data-a="sub" data-s="${s}"><span class="ti" style="background:${col[0]};color:${col[1]}">${svg(ic, 22)}</span><span class="tt2">${title}</span><span class="small muted">${sub}</span></button>`;
+  html += `<div class="tiles">
+  ${tile('essen', 'dish', ['#FDE3C8', '#8A4A0B'], 'Wer isst mit?', MEMBERS.filter(x => { const d = dinnerOf(t, x.id); return d && d.s !== 'no'; }).length + ' heute · ' + state.settings.dinner)}
+  ${tile('geld', 'coin', ['#CDEFE2', '#0F6B4E'], 'Taschengeld', esc(geldTxt))}
+  ${tile('pack', 'bag', ['#D6E3FC', '#1D4BB0'], 'Packlisten', cd ? esc(cd.title) + ' · ' + packItems.filter(x => x.done).length + '/' + packItems.length : 'Zu Countdowns')}
+  ${isParent() ? tile('eltern', 'shield', ['#FADBE6', '#A3194A'], 'Elternbereich', pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') + ' offen' : 'Alles erledigt') : ''}
+  </div>`;
+  return html;
+}
+
+// ---------- Elternbereich ----------
+function viewEltern() {
+  const t = today();
+  let html = subTop('Elternbereich', 'Nur für Marco &amp; Steph');
+  const pr = state.requests.filter(q => q.status === 'pending');
+  const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t);
+  const reqs = pr.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:#fff" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; })
+    .concat(pc.map(b => { const k = M(b.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} möchte das Auto</div><div class="small muted">${fmtShort(b.date)} · ${b.from}–${b.to}${b.note ? ' · ' + esc(b.note) : ''}</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decideBooking" data-id="${b.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:#fff" data-a="decideBooking" data-id="${b.id}" data-ok="">Ablehnen</button></div></div>`; }));
+  html += `<section class="card"><div class="card-h"><h2>Anfragen</h2><span class="small ${reqs.length ? 'warn' : 'muted'}">${reqs.length} offen</span></div>${reqs.join('') || '<div class="empty">Keine offenen Anfragen.</div>'}</section>`;
+  const rows = KIDS.map(k => { const cs = choresFor(k.id, t); const dn = cs.filter(c => isDone(c, t)).length;
+    return `<div class="rank" style="color:#172033"><span class="nm">${esc(k.name)}</span><div class="tr" style="background:#E7EAF2"><div style="width:${cs.length ? Math.round(dn / cs.length * 100) : 0}%;background:${k.dot}"></div></div><span class="v muted">${dn}/${cs.length}</span></div>`; }).join('');
+  html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="tab" data-tab="aemtchen">Aufgaben</button></div>${rows}<div class="small muted" style="font-size:14px">Abendessen ${state.settings.dinner}: ${dinnerSummary(t)} · ${openRides(t, 7).length} offene Fahrten</div></section>`;
+  html += `<section class="card"><div class="card-h"><h2>Taschengeld</h2></div>${KIDS.map(k => { const al = state.allow[k.id];
+    return `<div class="mgr">${avatar(k, 32)}<div class="t"><div style="font-size:14px;font-weight:600">${esc(k.name)} · ${eur(moneyBalance(state, k.id))}</div><div class="small muted">${al ? eur(al.cents) + ' jeden ' + WDL[al.wd] : 'Keine Regel'}</div></div><button class="btn" style="height:34px;font-size:12px" data-a="txNew" data-w="${k.id}">Buchen</button><button class="btn ghost" style="height:34px;font-size:12px" data-a="allowEdit" data-w="${k.id}">Regel</button></div>`; }).join('')}</section>`;
+  html += `<section class="card"><h2>Einstellungen</h2>
+  <button class="mgr" data-a="setDinner" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:600">Abendessen-Uhrzeit</div><div class="small muted">${state.settings.dinner} · um 16 Uhr fragt die App, wer mitisst</div></div>${svg('right', 18)}</button>
+  <button class="mgr" data-a="setRate" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:600">Punkte in Euro</div><div class="small muted">${state.settings.rate} Punkte = 1 €</div></div>${svg('right', 18)}</button>
+  <button class="mgr" data-a="tab" data-tab="aemtchen" style="width:100%;text-align:left"><div class="t"><div style="font-size:14px;font-weight:600">Aufgaben &amp; Belohnungen verwalten</div><div class="small muted">Im Tab „Aufgaben“, unten</div></div>${svg('right', 18)}</button></section>`;
+  return html;
+}
+
 // ---------- Rendern ----------
 function renderMain() {
   const app = document.getElementById('app');
   if (!DEMO && !famCode) { app.innerHTML = viewLoginCode(); return; }
   if (!me || !M(me)) { app.innerHTML = viewPick(); return; }
-  const v = { heute: viewHeute, kalender: viewKalender, aemtchen: viewAemtchen, profil: viewProfil }[ui.tab] || viewHeute;
+  const v = { heute: viewHeute, kalender: viewKalender, aemtchen: viewAemtchen, einkauf: viewEinkauf, familie: viewFamilie }[ui.tab] || viewHeute;
   app.innerHTML = `<main class="page">${v()}</main>${nav()}`;
 }
 
@@ -892,7 +1244,7 @@ function bookingInfoSheet(b) {
 
 // ---------- Aktionen ----------
 const A = {
-  tab(d) { ui.tab = d.tab; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
+  tab(d) { ui.tab = d.tab; ui.sub = ''; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
   closeSheet(d, el, ev) { if (ev.target === el) closeSheet(); },
   filter(d) { ui.filter = d.f; renderMain(); },
   day(d) { ui.sel = d.d; renderMain(); },
@@ -916,6 +1268,95 @@ const A = {
   delChore(d) { if (confirm('Diese Aufgabe löschen?')) dispatch('deleteChore', { id: d.id }); },
   delReward(d) { if (confirm('Diese Belohnung löschen?')) dispatch('deleteReward', { id: d.id }); },
   newEvent() { eventSheet(null); },
+  go(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  sub(d) { ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  dinner(d) {
+    const mine = dinnerOf(d.date, me);
+    if (d.s === 'later') {
+      const times = ['19:45', '20:00', '20:30', '21:00', '21:30'];
+      openSheet(`<h2>Wann bist du da?</h2><div class="tgs">${times.map(x => `<button class="tg${mine && mine.t === x ? ' on' : ''}" data-a="dinnerLater" data-date="${d.date}" data-t="${x}">${x}</button>`).join('')}</div><label class="fld">Andere Uhrzeit<input type="time" id="f-time" value="${mine && mine.t ? mine.t : '20:30'}"></label><button class="btn-big" data-a="dinnerLater" data-date="${d.date}" data-t="">Speichern</button>${mine && mine.s === 'later' ? `<button class="btn-big ghost" data-a="dinnerClear" data-date="${d.date}">Zurücksetzen</button>` : ''}`);
+      return;
+    }
+    dispatch('dinnerSet', { date: d.date, who: me, s: mine && mine.s === d.s ? '' : d.s });
+  },
+  dinnerLater(d) { dispatch('dinnerSet', { date: d.date, who: me, s: 'later', t: d.t || val('f-time') }); closeSheet(); toast('Steph & Marco wissen Bescheid.'); },
+  dinnerClear(d) { dispatch('dinnerSet', { date: d.date, who: me, s: '' }); closeSheet(); },
+  shopAdd() {
+    const el = document.getElementById('f-shop'); const txt = (el && el.value || '').trim(); if (!txt) return;
+    const ops = txt.split(/\s*[,;]\s*/).filter(Boolean);
+    for (const o of ops) { const r = parseShop(o); dispatch('shopAdd', { id: uid(), name: r.name, qty: r.qty, who: me, at: today() }); }
+    const again = document.getElementById('f-shop'); if (again) { again.value = ''; again.focus(); }
+  },
+  shopToggle(d) { const i = state.shop.find(i => i.id === d.id); if (i) dispatch('shopToggle', { id: d.id, done: !i.done, at: today() }); },
+  shopDel(d) { dispatch('shopDel', { id: d.id }); },
+  shopClear() { if (confirm('Alle erledigten Artikel entfernen?')) dispatch('shopClear', {}); },
+  mealOpen(d) {
+    const m = state.meals[d.date];
+    const ideas = state.ideas.slice().sort((a, b) => b.votes.length - a.votes.length).slice(0, 8);
+    openSheet(`<h2>Essen am ${d.date === today() ? 'heute' : fmtLong(d.date)}</h2><label class="fld">Was gibt es?<input id="f-title" maxlength="60" value="${m ? esc(m.title) : ''}" placeholder="z.B. Lasagne"></label>
+    ${ideas.length ? `<div class="fld">Aus den Wünschen<div class="tgs">${ideas.map(i => `<button class="tg" data-a="fillMeal" data-v="${esc(i.title)}">${esc(i.title)} · ${i.votes.length}</button>`).join('')}</div></div>` : ''}
+    <label class="fld">Zutaten auf die Einkaufsliste (mit Komma trennen)<input id="f-ing" placeholder="z.B. Lasagneplatten, Hackfleisch, Mozzarella"></label>
+    <button class="btn-big" data-a="mealSave" data-date="${d.date}">Speichern</button>${m ? `<button class="btn-big danger" data-a="mealDel" data-date="${d.date}">Essen entfernen</button>` : ''}`);
+  },
+  fillMeal(d) { const el = document.getElementById('f-title'); if (el) el.value = d.v; },
+  mealSave(d) {
+    const title = val('f-title').trim(); if (!title) return toast('Bitte ein Gericht eingeben.');
+    dispatch('mealSet', { date: d.date, title, by: me });
+    const ing = val('f-ing').split(/\s*[,;]\s*/).filter(Boolean);
+    for (const x of ing) { const r = parseShop(x); dispatch('shopAdd', { id: uid(), name: r.name, qty: r.qty, who: me, at: today() }); }
+    const idea = state.ideas.find(i => i.title.toLowerCase() === title.toLowerCase());
+    if (idea) dispatch('ideaDel', { id: idea.id });
+    closeSheet(); toast(ing.length ? ing.length + ' Zutaten auf der Einkaufsliste.' : 'Gespeichert.');
+  },
+  mealDel(d) { dispatch('mealSet', { date: d.date, title: '' }); closeSheet(); },
+  ideaNew() { openSheet(`<h2>Essens-Wunsch</h2><label class="fld">Was möchtest du essen?<input id="f-title" maxlength="60" placeholder="z.B. Pfannkuchen"></label><div class="note">Alle können dafür stimmen. Die Gerichte mit den meisten Stimmen stehen oben.</div><button class="btn-big" data-a="ideaSave">Wünschen</button>`); },
+  ideaSave() { const t = val('f-title').trim(); if (!t) return; dispatch('ideaAdd', { id: uid(), title: t, by: me }); closeSheet(); },
+  ideaVote(d) { const i = state.ideas.find(i => i.id === d.id); if (i) dispatch('ideaVote', { id: d.id, who: me, on: !i.votes.includes(me) }); },
+  ideaDel(d) { if (confirm('Wunsch löschen?')) dispatch('ideaDel', { id: d.id }); },
+  geldWho(d) { ui.geldWho = d.w; renderMain(); },
+  goalEdit() {
+    const who = ui.geldWho, g = state.goals[who];
+    openSheet(`<h2>Sparziel</h2><label class="fld">Worauf sparst du?<input id="f-title" maxlength="40" value="${g ? esc(g.title) : ''}" placeholder="z.B. Basketball-Schuhe"></label><label class="fld">Betrag in €<input id="f-eur" inputmode="decimal" value="${g ? (g.cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="89,00"></label><button class="btn-big" data-a="goalSave">Speichern</button>${g ? '<button class="btn-big danger" data-a="goalDel">Sparziel entfernen</button>' : ''}`);
+  },
+  goalSave() { const title = val('f-title').trim(), cents = parseEur(val('f-eur')); if (!title || cents <= 0) return toast('Bitte Ziel und Betrag eingeben.'); dispatch('goalSet', { who: ui.geldWho, title, cents }); closeSheet(); },
+  goalDel() { dispatch('goalSet', { who: ui.geldWho, title: '' }); closeSheet(); },
+  swapOpen() {
+    const pts = balance(state, me), rate = state.settings.rate, max = Math.floor(pts / rate) * rate;
+    const opts = [rate, rate * 2, rate * 5].filter(x => x <= pts);
+    openSheet(`<h2>Punkte eintauschen</h2><div class="note">Du hast <b>${pts} Punkte</b>. ${rate} Punkte = 1 €.</div><div class="tgs">${opts.concat(max > rate * 5 ? [max] : []).map(x => `<button class="tg" data-a="swapDo" data-p="${x}">${x} P → ${eur(Math.floor(x * 100 / rate))}</button>`).join('')}</div>`);
+  },
+  swapDo(d) { dispatch('swapPoints', { id: uid(), who: me, points: +d.p, date: today() }); closeSheet(); toast('Eingetauscht!'); },
+  txNew(d) {
+    const k = M(d.w);
+    openSheet(`<h2>Buchung für ${esc(k.name)}</h2><div class="tgs" id="f-sign"><button class="tg on" data-a="tglOne" data-v="+">+ Einzahlung</button><button class="tg" data-a="tglOne" data-v="-">− Abbuchung</button></div><label class="fld">Betrag in €<input id="f-eur" inputmode="decimal" placeholder="10,00"></label><label class="fld">Wofür?<input id="f-title" maxlength="40" placeholder="z.B. Taschengeld, von Oma, Kino"></label><button class="btn-big" data-a="txSave" data-w="${d.w}">Buchen</button>`);
+  },
+  txSave(d) { const c = parseEur(val('f-eur')); if (c <= 0) return toast('Bitte einen Betrag eingeben.'); const sign = onVals('f-sign')[0] === '-' ? -1 : 1; dispatch('txAdd', { id: uid(), who: d.w, cents: sign * c, label: val('f-title').trim(), date: today(), by: me }); closeSheet(); toast('Gebucht.'); },
+  txDel(d) { if (confirm('Buchung löschen?')) dispatch('txDel', { id: d.id }); },
+  spendNew() { openSheet(`<h2>Ausgabe eintragen</h2><label class="fld">Betrag in €<input id="f-eur" inputmode="decimal" placeholder="8,50"></label><label class="fld">Wofür?<input id="f-title" maxlength="40" placeholder="z.B. Kino"></label><button class="btn-big" data-a="spendSave">Eintragen</button>`); },
+  spendSave() { const c = parseEur(val('f-eur')); if (c <= 0) return toast('Bitte einen Betrag eingeben.'); dispatch('spend', { id: uid(), who: me, cents: c, label: val('f-title').trim(), date: today(), by: me }); closeSheet(); },
+  allowEdit(d) {
+    const k = M(d.w), a = state.allow[d.w];
+    openSheet(`<h2>Taschengeld für ${esc(k.name)}</h2><label class="fld">Betrag pro Woche in €<input id="f-eur" inputmode="decimal" value="${a ? (a.cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="10,00"></label><div class="fld">An welchem Tag?<div class="tgs" id="f-wd">${WD.map((w, i) => `<button class="tg${(a ? a.wd : 5) === i ? ' on' : ''}" data-a="tglOne" data-v="${i}">${w}</button>`).join('')}</div></div><div class="note">Wird automatisch um 8 Uhr gebucht, und ${esc(k.name)} bekommt eine Mitteilung.</div><button class="btn-big" data-a="allowSave" data-w="${d.w}">Speichern</button>${a ? `<button class="btn-big danger" data-a="allowDel" data-w="${d.w}">Regel entfernen</button>` : ''}`);
+  },
+  allowSave(d) { const c = parseEur(val('f-eur')); if (c <= 0) return toast('Bitte einen Betrag eingeben.'); dispatch('allowSet', { who: d.w, cents: c, wd: +(onVals('f-wd')[0] || 5) }); closeSheet(); },
+  allowDel(d) { dispatch('allowSet', { who: d.w, cents: 0 }); closeSheet(); },
+  setDinner() { openSheet(`<h2>Abendessen-Uhrzeit</h2><label class="fld">Uhrzeit<input id="f-time" type="time" value="${state.settings.dinner}"></label><button class="btn-big" data-a="setDinnerSave">Speichern</button>`); },
+  setDinnerSave() { const v = val('f-time'); if (v) dispatch('settingSet', { key: 'dinner', value: v }); closeSheet(); },
+  setRate() { openSheet(`<h2>Punkte in Euro</h2><label class="fld">Wie viele Punkte ergeben 1 €?<input id="f-pts" type="number" inputmode="numeric" value="${state.settings.rate}" min="1"></label><button class="btn-big" data-a="setRateSave">Speichern</button>`); },
+  setRateSave() { dispatch('settingSet', { key: 'rate', value: val('f-pts') }); closeSheet(); },
+  packList(d) { ui.packList = d.id; renderMain(); },
+  packWho(d) { ui.packWho = d.w; renderMain(); },
+  packToggle(d) { const x = state.packs.find(x => x.id === d.id); if (x) dispatch('packToggle', { id: d.id, done: !x.done }); },
+  packTake(d) { dispatch('packTake', { id: d.id, by: d.by || '' }); },
+  packDel(d) { dispatch('packDel', { id: d.id }); },
+  packNew() { openSheet(`<h2>Zur Packliste</h2><label class="fld">Was?<input id="f-title" maxlength="50" placeholder="z.B. Badeschuhe"></label><div class="note">Für: <b>${ui.packWho === 'all' ? 'alle (gemeinsam)' : esc(M(ui.packWho).name)}</b>. Mehrere mit Komma trennen.</div><button class="btn-big" data-a="packSave">Hinzufügen</button>`); },
+  packSave() { const v = val('f-title').split(/\s*[,;]\s*/).filter(Boolean); for (const t of v) dispatch('packAdd', { id: uid(), list: ui.packList, text: t, who: ui.packWho }); closeSheet(); },
+  packTemplate() {
+    const w = ui.packWho;
+    const list = w === 'all' ? PACK_ALL : PACK_BASE.concat(M(w).role === 'parent' ? PACK_PARENT : []);
+    for (const t of list) dispatch('packAdd', { id: uid(), list: ui.packList, text: t, who: w });
+    toast(list.length + ' Sachen hinzugefügt.');
+  },
   newBooking() { bookingSheet(); },
   pickPhoto(d) {
     if (d.w !== me && !isParent()) return;
@@ -957,8 +1398,9 @@ const A = {
   openCountdown(d) {
     const c = state.countdowns.find(c => c.id === d.id); if (!c) return;
     const n = diffDays(today(), c.date);
-    openSheet(`<h2>${esc(c.title)}</h2><div class="note" style="font-size:15px">${fmtLong(c.date)} ${pd(c.date).getFullYear()} · ${n === 0 ? 'heute!' : 'noch ' + n + (n === 1 ? ' Tag' : ' Tage')}${c.by ? '<br>Eingetragen von ' + esc(M(c.by).name) : ''}</div><button class="btn-big danger" data-a="delCountdown" data-id="${c.id}">Countdown löschen</button>`);
+    openSheet(`<h2>${esc(c.title)}</h2><div class="note" style="font-size:15px">${fmtLong(c.date)} ${pd(c.date).getFullYear()} · ${n === 0 ? 'heute!' : 'noch ' + n + (n === 1 ? ' Tag' : ' Tage')}${c.by ? '<br>Eingetragen von ' + esc(M(c.by).name) : ''}</div><button class="btn-big" data-a="openPack" data-id="${c.id}">${svg('bag', 18)} Packliste öffnen</button><button class="btn-big danger" data-a="delCountdown" data-id="${c.id}">Countdown löschen</button>`);
   },
+  openPack(d) { closeSheet(); ui.tab = 'familie'; ui.sub = 'pack'; ui.packList = d.id; renderMain(); window.scrollTo(0, 0); },
   delCountdown(d) { if (!confirm('Countdown löschen?')) return; dispatch('deleteCountdown', { id: d.id }); closeSheet(); },
   async enablePush() {
     try {
@@ -1075,6 +1517,7 @@ document.getElementById('photo-input').addEventListener('change', async ev => {
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'f-code') A.loginCode();
+  if (ev.key === 'Enter' && ev.target.id === 'f-shop') { ev.preventDefault(); A.shopAdd(); }
   if (ev.key === 'Escape') closeSheet();
 });
 
