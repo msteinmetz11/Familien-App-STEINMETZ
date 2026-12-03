@@ -295,6 +295,35 @@ h2{font-size:19px}
 .wish .rb{height:42px;border-radius:12px;font-size:14px;font-weight:800;border:2px solid var(--boxbd)}
 .wish.taken{opacity:.6}
 .wban{border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;line-height:1.35}
+
+.qk{display:flex;justify-content:space-between;gap:4px}
+.qk button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);min-width:0}
+.qk .qi{width:58px;height:58px;border-radius:18px;border:2px solid #1B1B2F;box-shadow:2px 2px 0 #1B1B2F;display:flex;align-items:center;justify-content:center;font-size:25px}
+.qk .ql{font-size:12px;font-weight:800;white-space:nowrap}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:4px 2px -2px}
+.sh>span:first-child{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.sh .cnt{font-size:12px;font-weight:800;background:#FF6B57;color:#fff;border-radius:10px;padding:2px 8px}
+.al{border:2px solid #1B1B2F;box-shadow:3px 3px 0 #1B1B2F;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:10px;color:#1B1B2F}
+.al .ai{font-size:24px;flex-shrink:0}.al .at{flex:1;min-width:0}.al .at b{display:block;font-size:15px;line-height:1.25;word-break:break-word}.al .at span{display:block;font-size:13px;font-weight:700;opacity:.8}
+.al .ab{height:38px;padding:0 12px;border-radius:12px;background:#fff;border:2px solid #1B1B2F;font-size:13px;font-weight:800;color:#1B1B2F;white-space:nowrap;flex-shrink:0}
+.al .ab.sq{width:38px;padding:0}
+.al .chore{background:rgba(255,255,255,.85)}
+.al .seg3 button:not(.on){background:rgba(255,255,255,.85)}
+.tl{background:var(--card);border:var(--bd);box-shadow:var(--sh);border-radius:20px;padding:12px 14px 2px 8px;display:flex;flex-direction:column}
+.tli{display:flex;gap:10px;text-align:left;color:var(--ink)}
+.tli .tt{width:46px;flex-shrink:0;text-align:right;font-size:13px;font-weight:800;padding-top:2px}
+.tli .td{width:14px;flex-shrink:0;display:flex;flex-direction:column;align-items:center}
+.tli .td i{width:12px;height:12px;border-radius:50%;margin-top:4px;border:2px solid #1B1B2F}
+.tli .td::after{content:'';flex:1;width:2px;background:var(--line);margin:2px 0}
+.tli:last-child .td::after{opacity:0}
+.tli .tx{flex:1;min-width:0;padding-bottom:12px}.tli .tx b{display:block;font-size:15px}.tli .tx span{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile2{border:2px solid #1B1B2F;box-shadow:3px 3px 0 #1B1B2F;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:112px;color:#1B1B2F}
+.tile2 .th{font-size:13px;font-weight:800}.tile2 .tb{font-family:var(--head);font-size:25px;font-weight:700;line-height:1.05}
+.tile2 .tbar{height:8px;border-radius:4px;background:rgba(27,27,47,.15);overflow:hidden;margin-top:2px}.tile2 .tbar i{display:block;height:100%;background:#1B1B2F;border-radius:4px}
+.tile2 .ts{font-size:12px;font-weight:700;color:#5E586B;line-height:1.3}
+.fam{background:var(--card);border:var(--bd);box-shadow:var(--sh);border-radius:20px;padding:10px 4px;display:flex;justify-content:space-around}
+.fam .ring{position:relative}.fam .ring em{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:13px}
 </style>
 </head>
 <body>
@@ -1755,57 +1784,102 @@ function bdayTags(d) {
 
 // ---------- Ansichten ----------
 function viewHeute() {
-  const t = today(), meM = M(me);
-  const h = new Date().getHours();
+  const t = today(), meM = M(me), kid = meM.role === 'child';
+  const now = new Date(), h = now.getHours(), hm = pad(h) + ':' + pad(now.getMinutes());
   const greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
-  const ban = holidayBanner(t);
-  const info = dayInfo(t);
-  const evs = agenda(t);
-  let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet},<br>${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
+  const ban = holidayBanner(t), info = dayInfo(t);
+  let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
-  html += bdayBanner(t);
-  html += rbBanner(t);
-  html += pickupCards();
-  html += kidCallCard();
-  if (isParent()) html += parentCallCards() + `<button class="callbtn" data-a="callOpen"><span class="ic">${svg('home', 22, 2.2)}</span>Kinder rufen</button>`;
-  html += heroCard();
-  html += `<div class="avatars">${MEMBERS.map(m => {
-    const st = esc(state.status[m.id] || '–');
-    const raw = state.status[m.id] || '';
-    const rc = !raw ? 'var(--line)' : /zuhause|home/i.test(raw) ? 'var(--okfill)' : '#FFB35C';
-    return m.id === me
-      ? `<button class="av-item me" data-a="status" aria-label="Meinen Status ändern"><span class="ring" style="background:${rc}">${avatar(m, 42)}</span><span class="n">${esc(m.name)}</span><span class="st">${st}</span></button>`
-      : `<div class="av-item"><span class="ring" style="background:${rc}">${avatar(m, 42)}</span><span class="n">${esc(m.name)}</span><span class="st">${st}</span></div>`;
-  }).join('')}</div>`;
-  html += countdownStrip(t);
-  html += pinnHeute();
-  html += `<section class="card"><div class="card-h"><h2>Heute</h2><button class="link" data-a="newEvent">+ Termin</button></div>${evs.length ? evs.join('') : '<div class="empty">Heute steht nichts an.</div>'}</section>`;
-  html += dinnerCard(t);
-  if (isParent()) {
-    const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t).sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
-    if (pc.length) html += `<section class="card"><div class="card-h"><h2>Auto-Anfragen</h2><span class="small warn">${pc.length} offen</span></div>${pc.map(b => { const k = M(b.who), cf = carConflicts(state, b);
-      return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} möchte ${state.cars.length > 1 ? esc(carName(b.car)) : 'das Auto'}</div><div class="small muted">${fmtShort(b.date)} · ${b.from}–${b.to}${b.note ? ' · ' + esc(b.note) : ''}</div>${cf.length ? `<div class="small warn">Überschneidung mit ${cf.map(x => esc(M(x.who).name)).join(', ')}</div>` : ''}</div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decideBooking" data-id="${b.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:var(--card)" data-a="decideBooking" data-id="${b.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
+  html += bdayBanner(t) + rbBanner(t);
+
+  // 1) Schnellknöpfe
+  const myPick = activePickups().some(x => x.who === me);
+  const Q = kid
+    ? [['🚗', 'Hol mich ab', '#FF6B57', myPick ? 'data-a="noop"' : 'data-a="pickupOpen"'], ['📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'], ['🎁', 'Wünsche', '#FADBE6', 'data-a="go" data-tab="familie" data-s="wish"'], ['⭐', 'Punkte', '#CFF5E4', 'data-a="tab" data-tab="aemtchen"']]
+    : [['🏠', 'Kinder rufen', '#FF6B57', 'data-a="callOpen"'], ['📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'], ['🛒', 'Einkauf', '#DDD3FF', 'data-a="tab" data-tab="einkauf"'], ['➕', 'Termin', '#D3E7FF', 'data-a="newEvent"']];
+  html += `<div class="qk">${Q.map(([ic, l, bg, a]) => `<button ${a}><span class="qi" style="background:${bg}">${ic}</span><span class="ql">${l}</span></button>`).join('')}</div>`;
+
+  // 2) Jetzt wichtig
+  const al = [];
+  const big = pickupCards().replace(/<button class="pk-btn"[\s\S]*?<\/button>/, '');
+  if (big) al.push(big);
+  const kc = kidCallCard(); if (kc) al.push(kc);
+  if (!kid) { const pcs = parentCallCards(); if (pcs) al.push(pcs); }
+  const alert = (bg, ic, title, sub, act) => `<div class="al" style="background:${bg}"><span class="ai">${ic}</span><div class="at"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${act || ''}</div>`;
+  if (DRIVERS.includes(me)) {
+    for (const r of openRides(t, 2)) {
+      if (r.d === t && r.e.time && r.e.time < hm) continue;
+      const who = r.e.who.map(M).filter(Boolean).map(m => m.name).join(', ');
+      al.push(alert('#FF6B57', '🚗', 'Fahrer fehlt · ' + (r.d === t ? '' : 'morgen ') + (r.e.time || ''), esc(r.e.title) + (who && r.e.title.indexOf(who) < 0 ? ' · ' + esc(who) : ''), `<button class="ab" data-a="ride" data-id="${r.e.id}" data-date="${r.d}" data-d="${me}">Ich fahre</button>`));
+    }
   }
-
-  const rides = openRides(addDays(t, 1), 7);
-  if (rides.length) html += `<section class="card"><div class="card-h"><h2>Offene Fahrten</h2><span class="small warn">${rides.length} in 7 Tagen</span></div>${rides.slice(0, 3).map(r => rideRow(r)).join('')}</section>`;
-
-  if (meM.role === 'child') {
-    const mine = choresFor(me, t);
-    if (mine.length) html += `<section class="card"><div class="card-h"><h2>Meine Aufgaben</h2><span class="small muted">${mine.filter(c => isDone(c, t)).length}/${mine.length}</span></div>${mine.map(c => choreBtn(c, t, true)).join('')}</section>`;
+  if (!kid) {
+    for (const b of state.bookings.filter(b => b.status === 'pending' && b.date >= t)) {
+      const cf = carConflicts(state, b);
+      al.push(alert('#FFC83D', '🚙', esc(M(b.who).name) + ' möchte ' + (state.cars.length > 1 ? esc(carName(b.car)) : 'das Auto'), fmtShort(b.date) + ' · ' + b.from + '–' + b.to + (cf.length ? ' · ⚠ Überschneidung' : ''), `<button class="ab sq" data-a="decideBooking" data-id="${b.id}" data-ok="1" aria-label="Freigeben">✓</button><button class="ab sq" data-a="decideBooking" data-id="${b.id}" data-ok="" aria-label="Ablehnen">✕</button>`));
+    }
+    const pend = state.requests.filter(q => q.status === 'pending');
+    if (pend.length) al.push(alert('#FFC83D', '✋', pend.length === 1 ? esc(M(pend[0].who).name) + ' möchte einlösen' : pend.length + ' Belohnungen freigeben', pend.slice(0, 2).map(q => esc(q.title)).join(' · '), `<button class="ab" data-a="tab" data-tab="aemtchen">Ansehen</button>`));
   } else {
-    const rows = KIDS.map(k => { const cs = choresFor(k.id, t); if (!cs.length) return ''; const dn = cs.filter(c => isDone(c, t)).length;
-      return `<div class="rank" style="color:var(--ink)"><span class="nm">${esc(k.name)}</span><div class="tr" style="background:var(--line)"><div style="width:${Math.round(dn / cs.length * 100)}%;background:${k.dot}"></div></div><span class="v muted">${dn}/${cs.length}</span></div>`; }).join('');
-    const pend = state.requests.filter(q => q.status === 'pending').length;
-    if (rows || pend) html += `<section class="card"><div class="card-h"><h2>Aufgaben heute</h2><button class="link" data-a="tab" data-tab="aemtchen">${pend ? pend + ' Anfrage' + (pend > 1 ? 'n' : '') : 'Details'}</button></div>${rows}</section>`;
+    const open = choresFor(me, t).filter(c => !isDone(c, t));
+    if (open.length) al.push(`<div class="al" style="background:var(--okfill);flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:10px"><span class="ai">✅</span><div class="at"><b>${open.length === 1 ? 'Deine Aufgabe heute' : 'Deine ' + open.length + ' Aufgaben heute'}</b><span>Abhaken bringt Punkte!</span></div></div>${open.map(c => choreBtn(c, t, true)).join('')}</div>`);
   }
+  const dt = state.settings.dinner;
+  if (!dinnerOf(t, me) && hm < dt && h >= 12) al.push(`<div class="al" style="background:#FFD3C7;flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:10px"><span class="ai">🍝</span><div class="at"><b>Isst du heute mit?</b><span>${dt}${state.meals[t] ? ' · ' + esc(state.meals[t].title) : ''}</span></div></div>${dinnerButtons(t)}</div>`);
+  const unseen = visibleNotes().filter(n => n.who !== me && !n.seen.includes(me));
+  if (unseen.length) { const n = unseen[0]; al.push(alert(NOTE_COL[n.color] || NOTE_COL[0], '📌', esc(M(n.who).name) + ': ' + esc(n.text), 'Pinnwand · ' + agoTxt(n) + (unseen.length > 1 ? ' · +' + (unseen.length - 1) + ' weitere' : ''), `<button class="ab" data-a="go" data-tab="familie" data-s="pinn">Lesen</button>`)); }
+  if (al.length) html += `<div class="sh"><span>Jetzt wichtig</span><span class="cnt">${al.length}</span></div>` + al.join('');
 
-  const ws = mondayOf(t);
-  const board = KIDS.map(k => ({ k, p: weekPoints(k.id, ws) })).sort((a, b) => b.p - a.p);
-  if (board[0].p > 0) {
-    const c = board[0];
-    html += `<button class="pts" data-a="tab" data-tab="aemtchen" style="text-align:left"><div class="lab">Wochen-Champion</div><div style="display:flex;align-items:center;gap:12px">${avatar(c.k, 44)}<div><div style="font-family:var(--head);font-size:22px;font-weight:600">${esc(c.k.name)}</div><div class="lab">${board[1] ? esc(board[1].k.name) + ': ' + board[1].p + ' P' : ''}</div></div><div class="big" style="margin-left:auto;font-size:34px">${c.p} P</div></div></button>`;
+  // 3) Als Nächstes
+  const items = (d, after) => eventsOn(d).filter(e => !after || !e.time || e.time > after).map(e => ({ time: e.time || '', title: e.title, e, d,
+      sub: [e.who.map(M).filter(Boolean).map(m => m.name).join(', '), e.driver ? (state.rides[e.id + '|' + d] ? M(state.rides[e.id + '|' + d]).name + ' fährt ✓' : 'Fahrer fehlt') : ''].filter(Boolean).join(' · '),
+      dot: e.driver ? (state.rides[e.id + '|' + d] ? 'var(--okfill)' : '#FF6B57') : ((M(e.who[0]) || {}).dot || '#5AB8FF') }))
+    .concat(bookingsOn(d).filter(b => b.status === 'ok' && (!after || b.from > after)).map(b => ({ time: b.from, title: M(b.who).name + ' hat das Auto', sub: carName(b.car) + ' · bis ' + b.to, dot: '#5AB8FF', b })))
+    .concat((!after || dt > after) ? [{ time: dt, title: 'Abendessen' + (state.meals[d] ? ': ' + state.meals[d].title : ''), sub: d === t ? dinnerSummary(d).replace(/<[^>]+>/g, '') : '', dot: '#FFC83D', din: true }] : [])
+    .sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
+  let nx = items(t, hm), tm = false;
+  if (!nx.filter(x => !x.din).length && nx.length <= 1) { const tomorrow = items(addDays(t, 1)).filter(x => !x.din); if (tomorrow.length) { nx = tomorrow; tm = true; } }
+  if (nx.length) html += `<div class="sh"><span>${tm ? 'Morgen' : 'Als Nächstes'}</span><button class="link" data-a="tab" data-tab="kalender">Ganzer Tag ›</button></div>
+  <section class="tl">${nx.slice(0, 3).map(x => `<button class="tli" ${x.e ? `data-a="editEvent" data-id="${x.e.id}" data-date="${x.d}"` : x.b ? `data-a="openBooking" data-id="${x.b.id}"` : 'data-a="go" data-tab="familie" data-s="essen"'}><span class="tt">${x.time || 'Heute'}</span><span class="td"><i style="background:${x.dot}"></i></span><span class="tx"><b>${esc(x.title)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</span></button>`).join('')}</section>`;
+
+  // 4) Kacheln
+  const tile = (bg, ic, title, bigTxt, sub, a, bar) => `<button class="tile2" style="background:${bg}" ${a}><span class="th">${ic} ${title}</span><span class="tb">${bigTxt}</span>${bar != null ? `<span class="tbar"><i style="width:${bar}%"></i></span>` : ''}<span class="ts">${sub}</span></button>`;
+  const dinYes = MEMBERS.filter(m => { const x = dinnerOf(t, m.id); return x && x.s !== 'no'; }).length;
+  const dinTile = tile('#FFD3C7', '🍝', 'Abendessen', dt, (state.meals[t] ? esc(state.meals[t].title) + ' · ' : '') + dinYes + ' von ' + MEMBERS.length + ' essen mit', 'data-a="go" data-tab="familie" data-s="essen"');
+  let tiles;
+  if (kid) {
+    const mine = choresFor(me, t), dn = mine.filter(c => isDone(c, t)).length, bal = balance(state, me);
+    const nextR = state.rewards.filter(r => r.cost > bal).sort((a, b) => a.cost - b.cost)[0];
+    const wl = wishesOf(me).length;
+    tiles = [tile('#CFF5E4', '⭐', 'Meine Punkte', String(bal), nextR ? 'Noch ' + (nextR.cost - bal) + ' bis „' + esc(nextR.title) + '“' : 'Du kannst etwas einlösen!', 'data-a="tab" data-tab="aemtchen"'),
+      tile('#FFF0A8', '✅', 'Aufgaben', mine.length ? dn + ' von ' + mine.length : '–', mine.length ? (dn === mine.length ? 'Alles erledigt! 🎉' : 'Noch ' + (mine.length - dn) + ' offen') : 'Heute frei 😎', 'data-a="tab" data-tab="aemtchen"', mine.length ? Math.round(dn / mine.length * 100) : null),
+      dinTile,
+      tile('#FADBE6', '🎁', 'Wunschliste', String(wl), wl ? (wl === 1 ? 'Wunsch' : 'Wünsche') + ' eingetragen' : 'Was wünschst du dir?', 'data-a="go" data-tab="familie" data-s="wish"')];
+  } else {
+    let tot = 0, dn = 0; const per = [];
+    for (const k of KIDS) { const cs = choresFor(k.id, t); if (!cs.length) continue; const d = cs.filter(c => isDone(c, t)).length; tot += cs.length; dn += d; per.push(esc(k.name) + ' ' + d + '/' + cs.length); }
+    const evN = agenda(t).length, evM = agenda(addDays(t, 1)).length, shop = state.shop.filter(i => !i.done);
+    tiles = [tile('#D3E7FF', '📅', 'Termine', evN + ' heute', 'Morgen: ' + evM, 'data-a="tab" data-tab="kalender"'),
+      tile('#CFF5E4', '✅', 'Aufgaben', tot ? dn + ' von ' + tot : '–', per.join(' · ') || 'Heute keine Aufgaben', 'data-a="tab" data-tab="aemtchen"', tot ? Math.round(dn / tot * 100) : null),
+      dinTile,
+      tile('#DDD3FF', '🛒', 'Einkauf', shop.length + (shop.length === 1 ? ' Sache' : ' Sachen'), shop.length ? shop.slice(0, 3).map(i => esc(i.name)).join(', ') + (shop.length > 3 ? ' …' : '') : 'Alles da 👍', 'data-a="tab" data-tab="einkauf"')];
   }
+  html += `<div class="tiles2">${tiles.join('')}</div>`;
+
+  // 5) Familie
+  html += `<div class="sh"><span>Familie</span><span class="small muted">🍝 isst mit · 🕗 später</span></div>`;
+  html += `<section class="fam">${MEMBERS.map(m => {
+    const raw = state.status[m.id] || '', st = esc(raw || '–');
+    const rc = !raw ? 'var(--line)' : /zuhause|home/i.test(raw) ? 'var(--okfill)' : '#FFB35C';
+    const dn = dinnerOf(t, m.id), badge = !dn ? '' : dn.s === 'da' ? '🍝' : dn.s === 'later' ? '🕗' : '✕';
+    const inner = `<span class="ring" style="background:${rc}">${avatar(m, 40)}${badge ? `<em>${badge}</em>` : ''}</span><span class="n">${m.id === me ? 'Ich' : esc(m.name)}</span><span class="st">${st}</span>`;
+    return m.id === me ? `<button class="av-item me" data-a="status" aria-label="Meinen Status ändern">${inner}</button>` : `<div class="av-item">${inner}</div>`;
+  }).join('')}</section>`;
+
+  // 6) Countdowns + angepinnte Zettel
+  html += countdownStrip(t);
+  const pinned = visibleNotes().filter(n => n.pin && (n.who === me || n.seen.includes(me)));
+  if (pinned.length) html += pinned.slice(0, 2).map((n, i) => noteCard(n, i, true).replace('<article', '<article data-a="go" data-tab="familie" data-s="pinn" role="button" tabindex="0"')).join('');
   return html;
 }
 
