@@ -1992,7 +1992,7 @@ function viewHeute() {
 function personSheet(w) {
   const m = M(w), t = today(), kidV = M(me).role === 'child', tel = state.phones[w];
   const btn = (ic, l, bg, a) => `<button class="pa" style="background:${bg}" ${a}><span>${ic}</span>${l}</button>`;
-  const telBtn = tel ? `<a class="pa" style="background:var(--okfill)" href="${telHref(tel)}"><span>📞</span>Anrufen</a>` : btn('📞', 'Keine Nummer', 'var(--soft)', 'data-a="noop" disabled');
+  const telBtn = tel ? `<a class="pa" style="background:var(--okfill)" href="${telHref(tel)}"><span>📞</span>Anrufen</a>` : isParent() ? btn('📞', 'Nummer eintragen', 'var(--soft)', `data-a="phoneEdit" data-w="${w}"`) : btn('📞', 'Keine Nummer', 'var(--soft)', 'data-a="noop" disabled');
   let acts = [];
   if (w === me) acts = [btn('💬', 'Status ändern', '#FFF0A8', 'data-a="status"'), btn('📞', state.phones[me] ? 'Meine Nummer' : 'Nummer eintragen', '#CFF5E4', 'data-a="phoneEdit"'), btn('🎁', 'Meine Wünsche', '#FADBE6', `data-a="goWish" data-w="${me}"`), btn('👤', 'Profil', '#D3E7FF', 'data-a="go" data-tab="familie" data-s="profil"')];
   else if (!kidV && m.role === 'child') acts = [telBtn, btn('🏠', 'Rufen', '#FF6B57', `data-a="callOpen" data-w="${w}"`), btn('✅', 'Aufgaben', '#CFF5E4', 'data-a="tab" data-tab="aemtchen"'), btn('⭐', 'Bonus +10', '#FFC83D', `data-a="bonus10" data-w="${w}"`)];
@@ -2005,7 +2005,7 @@ function personSheet(w) {
   const dn = dinnerOf(t, w); if (dn) info.push(dn.s === 'da' ? 'isst mit 🍝' : dn.s === 'later' ? 'isst später' + (dn.t ? ' (' + dn.t + ')' : '') : 'isst nicht mit');
   const nx = dayItems(t, pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()), w).filter(x => !x.din)[0]; if (nx) info.push(nx.time + ' ' + nx.title);
   openSheet(`<div style="display:flex;align-items:center;gap:12px">${avatar(m, 56)}<div style="flex:1"><h2 style="margin:0">${w === me ? esc(m.name) + ' (Ich)' : esc(callName(m, me))}</h2><div class="small muted" style="font-weight:700">${esc(state.status[w] || 'Kein Status')}</div></div></div>
-  <div class="pgrid">${acts.join('')}</div>${info.length ? `<div class="note" style="background:var(--soft);border-radius:14px;padding:10px 12px">${esc(info.join(' · '))}</div>` : ''}`);
+  <div class="pgrid">${acts.join('')}</div>${isParent() && w !== me && tel ? `<button class="link" style="align-self:flex-start" data-a="phoneEdit" data-w="${w}">Nummer ändern (${esc(tel)})</button>` : ''}${info.length ? `<div class="note" style="background:var(--soft);border-radius:14px;padding:10px 12px">${esc(info.join(' · '))}</div>` : ''}`);
 }
 
 // ---------- Rückgängig ----------
@@ -2345,6 +2345,8 @@ function viewEltern() {
   const t = today();
   let html = subTop('Elternbereich', 'Nur für Marco &amp; Steph');
   html += `<button class="callbtn" data-a="callOpen"><span class="ic">${svg('home', 22, 2.2)}</span>Kinder rufen</button>`;
+  const nP = MEMBERS.filter(m => state.phones[m.id]).length;
+  html += `<button class="card" data-a="phonesList" style="flex-direction:row;align-items:center;gap:12px;text-align:left"><span style="font-size:24px">📞</span><div style="flex:1"><h2 style="margin:0">Handynummern</h2><div class="small muted" style="font-weight:700">${nP} von ${MEMBERS.length} eingetragen</div></div>${svg('right', 18)}</button>`;
   const pr = state.requests.filter(q => q.status === 'pending');
   const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t);
   const reqs = pr.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:var(--card)" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; })
@@ -2575,10 +2577,14 @@ const A = {
     closeSheet(); saveSecrets(list);
   },
   secDel(d) { if (!secrets || !confirm('Eintrag löschen?')) return; saveSecrets(secrets.filter(x => x.id !== d.id).map(x => ({ id: x.id, l: x.l, v: x.v }))); },
-  phoneEdit() {
-    openSheet(`<h2>Meine Handynummer</h2><label class="fld">Nummer<input id="f-tel" type="tel" value="${esc(state.phones[me] || '')}" placeholder="+352 621 …" autocomplete="tel"></label><div class="note">${isParent() ? 'Wenn du „Ruf mich an“ schickst, bekommt das Kind einen Knopf, der dich direkt anruft.' : 'Damit Mama und Papa dich aus der App direkt anrufen können.'}</div><button class="btn-big" data-a="phoneSave">Speichern</button>`);
+  phoneEdit(d) {
+    const w = (d && d.w && isParent()) ? d.w : me, self = w === me;
+    openSheet(`<h2>${self ? 'Meine Handynummer' : 'Handynummer von ' + esc(M(w).name)}</h2><label class="fld">Nummer<input id="f-tel" type="tel" value="${esc(state.phones[w] || '')}" placeholder="+352 621 …" autocomplete="${self ? 'tel' : 'off'}"></label><div class="note">${self ? (isParent() ? 'Wenn du „Ruf mich an“ schickst, bekommt das Kind einen Knopf, der dich direkt anruft.' : 'Damit Mama und Papa dich aus der App direkt anrufen können.') : 'Leer lassen und speichern löscht die Nummer.'}</div><button class="btn-big" data-a="phoneSave" data-w="${w}">Speichern</button>${!self && isParent() ? '<button class="btn-big ghost" data-a="phonesList">Zurück zur Liste</button>' : ''}`);
   },
-  phoneSave() { dispatch('phoneSet', { who: me, tel: val('f-tel') }); closeSheet(); },
+  phoneSave(d) { const w = (d && d.w && isParent()) ? d.w : me; dispatch('phoneSet', { who: w, tel: val('f-tel') }); closeSheet(); toast('Nummer gespeichert.'); },
+  phonesList() {
+    openSheet(`<h2>Handynummern</h2><div class="note">Für „Anrufen“ im Personen-Menü und „Ruf mich an“.</div>${MEMBERS.map(m => `<button class="ct" data-a="phoneEdit" data-w="${m.id}" style="text-align:left;color:var(--ink);width:100%">${avatar(m, 38)}<div style="flex:1;min-width:0"><b>${esc(m.name)}</b><span class="s">${state.phones[m.id] ? esc(state.phones[m.id]) : 'Noch keine Nummer'}</span></div>${svg('right', 18)}</button>`).join('')}`);
+  },
   callOpen(d) {
     const def = KIDS.filter(k => k.id !== me).map(k => k.id);
     openSheet(`<h2>Kinder rufen</h2>
