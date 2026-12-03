@@ -324,6 +324,17 @@ h2{font-size:19px}
 .tile2 .ts{font-size:12px;font-weight:700;color:#5E586B;line-height:1.3}
 .fam{background:var(--card);border:var(--bd);box-shadow:var(--sh);border-radius:20px;padding:10px 4px;display:flex;justify-content:space-around}
 .fam .ring{position:relative}.fam .ring em{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:13px}
+
+.tip{border-radius:16px;padding:10px 12px;font-size:13px;font-weight:800;display:flex;gap:8px;align-items:center;color:#1B1B2F}.tip span{font-size:18px}
+.ptscard{background:#CFF5E4;color:#1B1B2F;border:2px solid #1B1B2F;box-shadow:3px 3px 0 #1B1B2F;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.ptscard .h{font-size:12px;font-weight:800}.ptscard .b{font-family:var(--head);font-size:28px;font-weight:700;line-height:1.05}.ptscard .s{font-size:12px;font-weight:700;color:#5E586B}
+.ptscard .tbar{height:8px;border-radius:4px;background:rgba(27,27,47,.15);overflow:hidden}.ptscard .tbar i{display:block;height:100%;background:#1B1B2F;border-radius:4px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pa{height:66px;border-radius:16px;border:2px solid #1B1B2F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:800;color:#1B1B2F;text-decoration:none}.pa span{font-size:22px}
+#undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%) translateY(20px);width:min(92vw,420px);box-sizing:border-box;background:#1B1B2F;color:#fff;border-radius:16px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:10px;z-index:31;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#undo.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#undo span{flex:1;font-size:14px;font-weight:800}#undo button{height:38px;padding:0 12px;border-radius:11px;background:#FFC83D;font-size:13px;font-weight:800;color:#1B1B2F}
+.fam .av-item{background:none;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -332,6 +343,7 @@ h2{font-size:19px}
 <div id="story"></div>
 <div id="callov"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="undo" role="status" aria-live="polite"></div>
 <input type="file" id="photo-input" accept="image/*" style="display:none">
 <script>
 // ======= EINSTELLUNG =======
@@ -416,6 +428,10 @@ function norm(s) {
   if (!Array.isArray(s.calls)) s.calls = [];
   if (!Array.isArray(s.notes)) s.notes = [];
   if (!Array.isArray(s.wishes)) s.wishes = [];
+  if (!s.school || typeof s.school !== 'object') s.school = {};
+  if (!s.packed || typeof s.packed !== 'object') s.packed = {};
+  if (!Array.isArray(s.trash)) s.trash = [];
+  if (!s.trashDone || typeof s.trashDone !== 'object') s.trashDone = {};
   if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
 }
@@ -469,6 +485,10 @@ const CALL_ANS = { home: ['ok', 'later', 'pick'], food: ['coming', 'later', 'noe
 const ANS_T = { ok: 'Bin unterwegs 👍', later: 'Noch 10 Min?', pick: 'Hol mich ab', coming: 'Komme sofort 🏃', noeat: 'Esse nicht mit', calling: 'Ruft dich an 📞', call5: 'Ruft in 5 Min an', busy: 'Geht gerade nicht', fine: 'Alles okay 👍', callme: 'Ruf mich bitte an 📞', home: 'Bin zuhause 🏠' };
 function callWhenTxt(w) { return w === 'now' ? 'Sofort, bitte!' : /^\d+$/.test(w) ? 'In ' + w + ' Minuten' : 'Bis ' + w + ' Uhr'; }
 
+// ===== Müllkalender =====
+const TRASH_KINDS = { gelb: ['🟡', 'Gelbe Tonne'], rest: ['⚫', 'Restmüll'], bio: ['🟤', 'Biotonne'], papier: ['🔵', 'Papier'], glas: ['🟢', 'Glas'], valorlux: ['🛍️', 'Valorlux-Sack'] };
+function _dd(a, b) { const x = a.split('-').map(Number), y = b.split('-').map(Number); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5); }
+function trashOn(tr, d) { const n = _dd(tr.start, d); return n >= 0 && n % (tr.every * 7) === 0; }
 const NOTE_R = ['👍', '❤️', '😂'];
 const SIZE_KEYS = ['shirt', 'hose', 'schuhe', 'jacke', 'groesse', 'extra'];
 
@@ -887,6 +907,31 @@ function applyOp(s, op, opts) {
       else if (!p.on && w.res === p.by) w.res = '';
       break;
     }
+    case 'schoolSet':
+      if (validWho(p.who) && p.wd >= 0 && p.wd <= 4) {
+        const sc = s.school[p.who] || (s.school[p.who] = {});
+        const end = isTime(p.end) ? p.end : '', bring = str(p.bring, 80);
+        if (end || bring) sc[p.wd] = { end, bring }; else delete sc[p.wd];
+      }
+      break;
+    case 'schoolPacked':
+      if (validWho(p.who) && isDate(p.date)) { const k = p.who + '|' + p.date; if (p.on) s.packed[k] = true; else delete s.packed[k]; }
+      break;
+    case 'trashSet': {
+      if (!p.id || !TRASH_KINDS[p.kind] || !isDate(p.start)) break;
+      const tr = { id: str(p.id, 40), kind: p.kind, start: p.start, every: [1, 2, 4].includes(+p.every) ? +p.every : 2, who: validWho(p.who) ? p.who : '' };
+      const i = s.trash.findIndex(x => x.id === tr.id);
+      if (i >= 0) s.trash[i] = tr; else if (s.trash.length < 12) s.trash.push(tr);
+      break;
+    }
+    case 'trashDel':
+      s.trash = s.trash.filter(x => x.id !== p.id);
+      break;
+    case 'trashDone':
+      if (p.id && isDate(p.date)) { const k = p.id + '|' + p.date; if (p.on && validWho(p.who)) s.trashDone[k] = p.who; else delete s.trashDone[k]; }
+      break;
+    case 'nudge':
+      break;
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -927,6 +972,9 @@ function prune(s) {
   }
   if (s.yr) { const ys = Object.keys(s.yr).sort(); for (const y of ys.slice(0, Math.max(0, ys.length - 4))) delete s.yr[y]; }
   if (s.notes && s.notes.length) { const cut = Date.now() - 48 * 36e5; s.notes = s.notes.filter(n => n.pin || !(Date.parse(n.at) < cut)); }
+  { const cut = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10);
+    for (const k in s.packed || {}) if (k.split('|')[1] < cut) delete s.packed[k];
+    for (const k in s.trashDone || {}) if (k.split('|')[1] < cut) delete s.trashDone[k]; }
   if (s.shop && s.shop.length > 250) s.shop = s.shop.filter(i => !i.done);
   if (s.bookings && s.bookings.length > 300) {
     const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
@@ -1783,103 +1831,213 @@ function bdayTags(d) {
 }
 
 // ---------- Ansichten ----------
+// ---------- Heute: Bausteine ----------
+const todOf = h => h < 11 ? 'm' : h < 17 ? 'n' : 'a';
+const DE_WD = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const callName = (m, viewer) => M(viewer).role === 'child' && m.role === 'parent' ? (m.id === 'steph' ? 'Mama' : 'Papa') : m.name;
+function schoolFor(who, d) { const wd = dowOf(d); if (wd > 4) return null; const x = (state.school[who] || {})[wd]; return x && (x.bring || x.end) ? x : null; }
+function dowOf(d) { return (pd(d).getDay() + 6) % 7; }
+const trashOnDay = d => state.trash.filter(tr => trashOn(tr, d));
+function card(bg, ic, title, sub, act, extra) { return `<div class="al" style="background:${bg}"><span class="ai">${ic}</span><div class="at"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${act || ''}</div>${extra || ''}`; }
+function timeline(list) {
+  return `<section class="tl">${list.map(x => `<button class="tli" ${x.e ? `data-a="editEvent" data-id="${x.e.id}" data-date="${x.d}"` : x.b ? `data-a="openBooking" data-id="${x.b.id}"` : x.din ? 'data-a="go" data-tab="familie" data-s="essen"' : 'data-a="noop"'}><span class="tt">${x.time || 'Heute'}</span><span class="td"><i style="background:${x.dot}"></i></span><span class="tx"><b>${esc(x.title)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</span></button>`).join('')}</section>`;
+}
+function dayItems(d, after, forWho) {
+  const t = today(), dt = state.settings.dinner, kid = M(me).role === 'child';
+  const mine = e => !forWho || !e.who.length || e.who.includes(forWho) || state.rides[e.id + '|' + d] === forWho;
+  return eventsOn(d).filter(e => (!after || !e.time || e.time > after) && mine(e)).map(e => {
+      const drv = state.rides[e.id + '|' + d];
+      const ds = e.driver ? (drv ? (drv === me ? 'Du fährst ✓' : (kid && e.who.includes(me) ? callName(M(drv), me) + ' fährt dich 🚗' : M(drv).name + ' fährt ✓')) : 'Fahrer fehlt') : '';
+      return { time: e.time || '', title: e.title, e, d, sub: [kid ? '' : e.who.map(M).filter(Boolean).map(m => m.name).join(', '), ds].filter(Boolean).join(' · '),
+        dot: e.driver ? (drv ? 'var(--okfill)' : '#FF6B57') : ((M(e.who[0]) || {}).dot || '#5AB8FF') }; })
+    .concat(bookingsOn(d).filter(b => b.status === 'ok' && (!after || b.from > after) && (!forWho || b.who === forWho || !kid)).map(b => ({ time: b.from, title: M(b.who).name + ' hat das Auto', sub: carName(b.car) + ' · bis ' + b.to, dot: '#5AB8FF', b })))
+    .concat((!after || dt > after) ? [{ time: dt, title: 'Abendessen' + (state.meals[d] ? ': ' + state.meals[d].title : ''), sub: d === t && !kid ? dinnerSummary(d).replace(/<[^>]+>/g, '') : '', dot: '#FFC83D', din: true }] : [])
+    .sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
+}
+function weatherTip() {
+  if (!weather) return null;
+  const c = weather.c, t = weather.t;
+  if (c >= 71 && c <= 86 && c !== 80 && c !== 81 && c !== 82) return ['❄️', 'Schnee! Warm anziehen und Stiefel an.', '#D3E7FF'];
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return ['☔', 'Regen heute – Regenjacke oder Schirm mitnehmen!', '#D3E7FF'];
+  if (t <= 3) return ['🧣', 'Kalt heute (' + t + '°) – Mütze und Handschuhe!', '#D3E7FF'];
+  if (t >= 26) return ['🧴', 'Heiß heute (' + t + '°) – Sonnencreme und Wasser!', '#FFF0A8'];
+  return null;
+}
+
 function viewHeute() {
-  const t = today(), meM = M(me), kid = meM.role === 'child';
-  const now = new Date(), h = now.getHours(), hm = pad(h) + ':' + pad(now.getMinutes());
-  const greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+  const t = today(), meM = M(me), kid = meM.role === 'child', tm = addDays(t, 1);
+  const now = new Date(), h = now.getHours(), hm = pad(h) + ':' + pad(now.getMinutes()), tod = todOf(h);
+  const greet = tod === 'm' ? 'Guten Morgen' : tod === 'n' ? 'Hallo' : 'Guten Abend';
   const ban = holidayBanner(t), info = dayInfo(t);
   let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
+
+  // Familie ganz oben
+  html += `<section class="fam">${MEMBERS.map(m => {
+    const raw = state.status[m.id] || '', st = esc(raw || '–');
+    const rc = !raw ? 'var(--line)' : /zuhause|home/i.test(raw) ? 'var(--okfill)' : '#FFB35C';
+    const dn = dinnerOf(t, m.id), badge = !dn ? '' : dn.s === 'da' ? '🍝' : dn.s === 'later' ? '🕗' : '';
+    return `<button class="av-item${m.id === me ? ' me' : ''}" data-a="person" data-w="${m.id}" aria-label="${esc(m.name)}: Optionen"><span class="ring" style="background:${rc}">${avatar(m, 40)}${badge ? `<em>${badge}</em>` : ''}</span><span class="n">${m.id === me ? 'Ich' : esc(callName(m, me))}</span><span class="st">${st}</span></button>`;
+  }).join('')}</section>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
   html += bdayBanner(t) + rbBanner(t);
 
-  // 1) Schnellknöpfe
-  const myPick = activePickups().some(x => x.who === me);
-  const Q = kid
-    ? [['🚗', 'Hol mich ab', '#FF6B57', myPick ? 'data-a="noop"' : 'data-a="pickupOpen"'], ['📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'], ['🎁', 'Wünsche', '#FADBE6', 'data-a="go" data-tab="familie" data-s="wish"'], ['⭐', 'Punkte', '#CFF5E4', 'data-a="tab" data-tab="aemtchen"']]
-    : [['🏠', 'Kinder rufen', '#FF6B57', 'data-a="callOpen"'], ['📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'], ['🛒', 'Einkauf', '#DDD3FF', 'data-a="tab" data-tab="einkauf"'], ['➕', 'Termin', '#D3E7FF', 'data-a="newEvent"']];
-  html += `<div class="qk">${Q.map(([ic, l, bg, a]) => `<button ${a}><span class="qi" style="background:${bg}">${ic}</span><span class="ql">${l}</span></button>`).join('')}</div>`;
+  // Kinder: großer Knopf + Punkte · Eltern: Schnellknöpfe
+  const active = pickupCards().replace(/<button class="pk-btn"[\s\S]*?<\/button>/, '');
+  if (kid) {
+    if (active) html += active;
+    else if (me === 'ethan') html += `<button class="pk-btn" style="background:#5AB8FF" data-a="newBooking">${svg('car', 30, 2.2)}<span>Auto reservieren</span></button>`;
+    else html += `<button class="pk-btn" data-a="pickupOpen">${svg('car', 30, 2.2)}<span>Hol mich ab!</span></button>`;
+    const bal = balance(state, me), nextR = state.rewards.filter(r => r.cost > bal).sort((a, b) => a.cost - b.cost)[0];
+    const prev = state.rewards.filter(r => r.cost <= bal).sort((a, b) => b.cost - a.cost)[0];
+    const pct = nextR ? Math.round(bal / nextR.cost * 100) : 100;
+    html += `<button class="ptscard" data-a="tab" data-tab="aemtchen"><span class="h">⭐ Meine Punkte</span><span class="b">${bal}</span><span class="tbar"><i style="width:${pct}%"></i></span><span class="s">${nextR ? 'Noch ' + (nextR.cost - bal) + ' bis „' + esc(nextR.title) + '“' : prev ? 'Du kannst „' + esc(prev.title) + '“ einlösen! 🎉' : ''}</span></button>`;
+  } else {
+    html += `<div class="qk">${[['🏠', 'Kinder rufen', '#FF6B57', 'data-a="callOpen"'], ['📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'], ['🛒', 'Einkauf', '#DDD3FF', 'data-a="tab" data-tab="einkauf"'], ['➕', 'Termin', '#D3E7FF', 'data-a="newEvent"']].map(([ic, l, bg, a]) => `<button ${a}><span class="qi" style="background:${bg}">${ic}</span><span class="ql">${l}</span></button>`).join('')}</div>`;
+    if (active) html += active;
+  }
 
-  // 2) Jetzt wichtig
+  // Tipp des Tages
+  let tip = tod === 'm' ? weatherTip() : null;
+  if (!tip && tod === 'n') { const home = MEMBERS.filter(m => m.id !== me && /zuhause/i.test(state.status[m.id] || '')).map(m => callName(m, me)); if (home.length) tip = ['🏠', (home.length > 1 ? home.slice(0, -1).join(', ') + ' & ' + home[home.length - 1] + ' sind' : home[0] + ' ist') + ' zuhause', '#CFF5E4']; }
+  if (!tip && tod === 'a') {
+    const open = kid ? choresFor(me, t).filter(c => !isDone(c, t)).length : KIDS.reduce((n, k) => n + choresFor(k.id, t).filter(c => !isDone(c, t)).length, 0);
+    tip = open ? ['🌙', kid ? 'Noch ' + open + (open === 1 ? ' Aufgabe' : ' Aufgaben') + ', dann bist du für heute fertig!' : 'Noch ' + open + ' Aufgaben offen bei den Kindern', '#DDD3FF'] : ['🎉', kid ? 'Alles erledigt – super gemacht!' : 'Alle Aufgaben für heute erledigt!', '#CFF5E4'];
+  }
+  if (!tip) tip = weatherTip();
+  if (tip) html += `<div class="tip" style="background:${tip[2]}"><span>${tip[0]}</span>${esc(tip[1])}</div>`;
+
+  // Jetzt wichtig (immer)
   const al = [];
-  const big = pickupCards().replace(/<button class="pk-btn"[\s\S]*?<\/button>/, '');
-  if (big) al.push(big);
   const kc = kidCallCard(); if (kc) al.push(kc);
   if (!kid) { const pcs = parentCallCards(); if (pcs) al.push(pcs); }
-  const alert = (bg, ic, title, sub, act) => `<div class="al" style="background:${bg}"><span class="ai">${ic}</span><div class="at"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${act || ''}</div>`;
-  if (DRIVERS.includes(me)) {
-    for (const r of openRides(t, 2)) {
-      if (r.d === t && r.e.time && r.e.time < hm) continue;
-      const who = r.e.who.map(M).filter(Boolean).map(m => m.name).join(', ');
-      al.push(alert('#FF6B57', '🚗', 'Fahrer fehlt · ' + (r.d === t ? '' : 'morgen ') + (r.e.time || ''), esc(r.e.title) + (who && r.e.title.indexOf(who) < 0 ? ' · ' + esc(who) : ''), `<button class="ab" data-a="ride" data-id="${r.e.id}" data-date="${r.d}" data-d="${me}">Ich fahre</button>`));
-    }
+  if (DRIVERS.includes(me)) for (const r of openRides(t, tod === 'a' ? 1 : 1)) {
+    if (r.e.time && r.e.time < hm) continue;
+    const who = r.e.who.map(M).filter(Boolean).map(m => m.name).join(', ');
+    al.push(card('#FF6B57', '🚗', 'Fahrer fehlt · ' + (r.e.time || 'heute'), esc(r.e.title) + (who && r.e.title.indexOf(who) < 0 ? ' · ' + esc(who) : ''), `<button class="ab" data-a="takeRide" data-id="${r.e.id}" data-date="${r.d}">Ich fahre</button>`));
   }
   if (!kid) {
     for (const b of state.bookings.filter(b => b.status === 'pending' && b.date >= t)) {
       const cf = carConflicts(state, b);
-      al.push(alert('#FFC83D', '🚙', esc(M(b.who).name) + ' möchte ' + (state.cars.length > 1 ? esc(carName(b.car)) : 'das Auto'), fmtShort(b.date) + ' · ' + b.from + '–' + b.to + (cf.length ? ' · ⚠ Überschneidung' : ''), `<button class="ab sq" data-a="decideBooking" data-id="${b.id}" data-ok="1" aria-label="Freigeben">✓</button><button class="ab sq" data-a="decideBooking" data-id="${b.id}" data-ok="" aria-label="Ablehnen">✕</button>`));
+      al.push(card('#FFC83D', '🚙', esc(M(b.who).name) + ' möchte ' + (state.cars.length > 1 ? esc(carName(b.car)) : 'das Auto'), fmtShort(b.date) + ' · ' + b.from + '–' + b.to + (cf.length ? ' · ⚠ Überschneidung' : ''), `<button class="ab sq" data-a="decideBooking" data-id="${b.id}" data-ok="1" aria-label="Freigeben">✓</button><button class="ab sq" data-a="decideBooking" data-id="${b.id}" data-ok="" aria-label="Ablehnen">✕</button>`));
     }
     const pend = state.requests.filter(q => q.status === 'pending');
-    if (pend.length) al.push(alert('#FFC83D', '✋', pend.length === 1 ? esc(M(pend[0].who).name) + ' möchte einlösen' : pend.length + ' Belohnungen freigeben', pend.slice(0, 2).map(q => esc(q.title)).join(' · '), `<button class="ab" data-a="tab" data-tab="aemtchen">Ansehen</button>`));
-  } else {
-    const open = choresFor(me, t).filter(c => !isDone(c, t));
-    if (open.length) al.push(`<div class="al" style="background:var(--okfill);flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:10px"><span class="ai">✅</span><div class="at"><b>${open.length === 1 ? 'Deine Aufgabe heute' : 'Deine ' + open.length + ' Aufgaben heute'}</b><span>Abhaken bringt Punkte!</span></div></div>${open.map(c => choreBtn(c, t, true)).join('')}</div>`);
+    if (pend.length) al.push(card('#FFC83D', '✋', pend.length === 1 ? esc(M(pend[0].who).name) + ' möchte einlösen' : pend.length + ' Belohnungen freigeben', pend.slice(0, 2).map(q => esc(q.title)).join(' · '), `<button class="ab" data-a="tab" data-tab="aemtchen">Ansehen</button>`));
   }
-  const dt = state.settings.dinner;
-  if (!dinnerOf(t, me) && hm < dt && h >= 12) al.push(`<div class="al" style="background:#FFD3C7;flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:10px"><span class="ai">🍝</span><div class="at"><b>Isst du heute mit?</b><span>${dt}${state.meals[t] ? ' · ' + esc(state.meals[t].title) : ''}</span></div></div>${dinnerButtons(t)}</div>`);
   const unseen = visibleNotes().filter(n => n.who !== me && !n.seen.includes(me));
-  if (unseen.length) { const n = unseen[0]; al.push(alert(NOTE_COL[n.color] || NOTE_COL[0], '📌', esc(M(n.who).name) + ': ' + esc(n.text), 'Pinnwand · ' + agoTxt(n) + (unseen.length > 1 ? ' · +' + (unseen.length - 1) + ' weitere' : ''), `<button class="ab" data-a="go" data-tab="familie" data-s="pinn">Lesen</button>`)); }
-  if (al.length) html += `<div class="sh"><span>Jetzt wichtig</span><span class="cnt">${al.length}</span></div>` + al.join('');
+  if (unseen.length) { const n = unseen[0]; al.push(card(NOTE_COL[n.color] || NOTE_COL[0], '📌', esc(callName(M(n.who), me)) + ': ' + esc(n.text), 'Pinnwand · ' + agoTxt(n) + (unseen.length > 1 ? ' · +' + (unseen.length - 1) + ' weitere' : ''), `<button class="ab" data-a="go" data-tab="familie" data-s="pinn">Lesen</button>`)); }
 
-  // 3) Als Nächstes
-  const items = (d, after) => eventsOn(d).filter(e => !after || !e.time || e.time > after).map(e => ({ time: e.time || '', title: e.title, e, d,
-      sub: [e.who.map(M).filter(Boolean).map(m => m.name).join(', '), e.driver ? (state.rides[e.id + '|' + d] ? M(state.rides[e.id + '|' + d]).name + ' fährt ✓' : 'Fahrer fehlt') : ''].filter(Boolean).join(' · '),
-      dot: e.driver ? (state.rides[e.id + '|' + d] ? 'var(--okfill)' : '#FF6B57') : ((M(e.who[0]) || {}).dot || '#5AB8FF') }))
-    .concat(bookingsOn(d).filter(b => b.status === 'ok' && (!after || b.from > after)).map(b => ({ time: b.from, title: M(b.who).name + ' hat das Auto', sub: carName(b.car) + ' · bis ' + b.to, dot: '#5AB8FF', b })))
-    .concat((!after || dt > after) ? [{ time: dt, title: 'Abendessen' + (state.meals[d] ? ': ' + state.meals[d].title : ''), sub: d === t ? dinnerSummary(d).replace(/<[^>]+>/g, '') : '', dot: '#FFC83D', din: true }] : [])
-    .sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
-  let nx = items(t, hm), tm = false;
-  if (!nx.filter(x => !x.din).length && nx.length <= 1) { const tomorrow = items(addDays(t, 1)).filter(x => !x.din); if (tomorrow.length) { nx = tomorrow; tm = true; } }
-  if (nx.length) html += `<div class="sh"><span>${tm ? 'Morgen' : 'Als Nächstes'}</span><button class="link" data-a="tab" data-tab="kalender">Ganzer Tag ›</button></div>
-  <section class="tl">${nx.slice(0, 3).map(x => `<button class="tli" ${x.e ? `data-a="editEvent" data-id="${x.e.id}" data-date="${x.d}"` : x.b ? `data-a="openBooking" data-id="${x.b.id}"` : 'data-a="go" data-tab="familie" data-s="essen"'}><span class="tt">${x.time || 'Heute'}</span><span class="td"><i style="background:${x.dot}"></i></span><span class="tx"><b>${esc(x.title)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</span></button>`).join('')}</section>`;
+  // Bausteine je Tageszeit
+  const schoolCard = d => {
+    if (kid) { const x = schoolFor(me, d); if (!x || !x.bring) return '';
+      const pk = state.packed[me + '|' + d];
+      return pk ? card('var(--okfill)', '✅', 'Eingepackt: ' + esc(x.bring), d === t ? 'Schönen Schultag!' : 'Gute Nacht! 😴') : card('#FFF0A8', '🎒', (d === t ? 'Heute' : 'Morgen') + ' mitnehmen: ' + esc(x.bring), d === t ? (x.end ? 'Schulschluss ' + x.end : '') : 'Am besten schon heute einpacken', `<button class="ab" data-a="packed" data-date="${d}">Eingepackt</button>`); }
+    const rows = KIDS.map(k => ({ k, x: schoolFor(k.id, d) })).filter(r => r.x && r.x.bring);
+    if (!rows.length) return '';
+    const open = rows.filter(r => !state.packed[r.k.id + '|' + d]);
+    return card(open.length ? '#FFF0A8' : 'var(--okfill)', '🎒', (d === t ? 'Schulsachen heute' : 'Schulsachen morgen'), rows.map(r => esc(r.k.name) + ': ' + esc(r.x.bring) + (state.packed[r.k.id + '|' + d] ? ' ✓' : '')).join(' · '), open.length ? `<button class="ab" data-a="nudgeSchool" data-date="${d}">Erinnern</button>` : '');
+  };
+  const trashCard = d => trashOnDay(d).filter(tr => !kid || tr.who === me).map(tr => {
+    const k = TRASH_KINDS[tr.kind], dn = state.trashDone[tr.id + '|' + d];
+    if (dn) return card('var(--okfill)', '✅', k[1] + ' ist draußen', 'von ' + esc(callName(M(dn), me)));
+    const mine = tr.who === me;
+    return card('#FFF0A8', k[0], (d === t ? 'Heute' : 'Morgen') + ': ' + k[1] + (d === t ? ' wird abgeholt' : ' raus'), tr.who ? (mine ? 'Du bist dran!' : esc(callName(M(tr.who), me)) + ' ist dran') : 'Wer stellt sie raus?',
+      `<button class="ab" data-a="trashOut" data-id="${tr.id}" data-date="${d}">${mine || !tr.who || kid ? 'Erledigt' : 'Ist draußen'}</button>${!kid && tr.who && !mine ? `<button class="ab sq" data-a="nudgeTrash" data-id="${tr.id}" data-date="${d}" aria-label="Erinnern">⏰</button>` : ''}`);
+  }).join('');
+  const choresCard = () => {
+    if (kid) { const open = choresFor(me, t).filter(c => !isDone(c, t)); return open.length ? `<div class="al" style="background:var(--okfill);flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:10px"><span class="ai">✅</span><div class="at"><b>${open.length === 1 ? 'Deine Aufgabe' : 'Deine ' + open.length + ' Aufgaben'}</b><span>Abhaken bringt Punkte!</span></div></div>${open.map(c => choreBtn(c, t, true)).join('')}</div>` : ''; }
+    return KIDS.map(k => { const open = choresFor(k.id, t).filter(c => !isDone(c, t)); if (!open.length) return '';
+      return card('var(--card)', '✅', esc(k.name) + ': ' + (open.length === 1 ? '1 Aufgabe' : open.length + ' Aufgaben') + ' offen', open.map(c => esc(c.title)).join(', '), `<button class="ab" data-a="nudgeChore" data-w="${k.id}">Erinnern</button>`); }).join('');
+  };
+  const dinnerAsk = () => (!dinnerOf(t, me) && hm < state.settings.dinner) ? `<div class="al" style="background:#FFD3C7;flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:10px"><span class="ai">🍝</span><div class="at"><b>Isst du heute mit?</b><span>${state.settings.dinner}${state.meals[t] ? ' · ' + esc(state.meals[t].title) : ''}</span></div></div>${dinnerButtons(t)}</div>` : '';
+  const sec = (title, inner, right) => inner ? `<div class="sh"><span>${title}</span>${right || ''}</div>${inner}` : '';
+  const forWho = kid ? me : null;
 
-  // 4) Kacheln
-  const tile = (bg, ic, title, bigTxt, sub, a, bar) => `<button class="tile2" style="background:${bg}" ${a}><span class="th">${ic} ${title}</span><span class="tb">${bigTxt}</span>${bar != null ? `<span class="tbar"><i style="width:${bar}%"></i></span>` : ''}<span class="ts">${sub}</span></button>`;
-  const dinYes = MEMBERS.filter(m => { const x = dinnerOf(t, m.id); return x && x.s !== 'no'; }).length;
-  const dinTile = tile('#FFD3C7', '🍝', 'Abendessen', dt, (state.meals[t] ? esc(state.meals[t].title) + ' · ' : '') + dinYes + ' von ' + MEMBERS.length + ' essen mit', 'data-a="go" data-tab="familie" data-s="essen"');
-  let tiles;
-  if (kid) {
-    const mine = choresFor(me, t), dn = mine.filter(c => isDone(c, t)).length, bal = balance(state, me);
-    const nextR = state.rewards.filter(r => r.cost > bal).sort((a, b) => a.cost - b.cost)[0];
-    const wl = wishesOf(me).length;
-    tiles = [tile('#CFF5E4', '⭐', 'Meine Punkte', String(bal), nextR ? 'Noch ' + (nextR.cost - bal) + ' bis „' + esc(nextR.title) + '“' : 'Du kannst etwas einlösen!', 'data-a="tab" data-tab="aemtchen"'),
-      tile('#FFF0A8', '✅', 'Aufgaben', mine.length ? dn + ' von ' + mine.length : '–', mine.length ? (dn === mine.length ? 'Alles erledigt! 🎉' : 'Noch ' + (mine.length - dn) + ' offen') : 'Heute frei 😎', 'data-a="tab" data-tab="aemtchen"', mine.length ? Math.round(dn / mine.length * 100) : null),
-      dinTile,
-      tile('#FADBE6', '🎁', 'Wunschliste', String(wl), wl ? (wl === 1 ? 'Wunsch' : 'Wünsche') + ' eingetragen' : 'Was wünschst du dir?', 'data-a="go" data-tab="familie" data-s="wish"')];
+  if (al.length) html += sec('Jetzt wichtig', al.join(''), `<span class="cnt">${al.length}</span>`);
+  if (tod === 'm') {
+    html += sec('Vor der Schule', schoolCard(t) + trashCard(t));
+    const it = dayItems(t, null, forWho);
+    if (it.length) html += sec('Heute', timeline(it.slice(0, 5)), `<button class="link" data-a="tab" data-tab="kalender">Kalender ›</button>`);
+  } else if (tod === 'n') {
+    html += sec(kid ? 'Für dich' : 'Aufgaben & Essen', choresCard() + dinnerAsk() + trashCard(t));
+    const it = dayItems(t, hm, forWho);
+    if (it.length) html += sec('Als Nächstes', timeline(it.slice(0, 3)), `<button class="link" data-a="tab" data-tab="kalender">Ganzer Tag ›</button>`);
   } else {
+    html += sec('Noch offen heute', choresCard() + dinnerAsk());
+    const it = dayItems(tm, null, forWho);
+    let rides = '';
+    if (DRIVERS.includes(me)) for (const r of openRides(tm, 1)) rides += card('#FF6B57', '🚗', 'Morgen: Fahrer fehlt · ' + (r.e.time || ''), esc(r.e.title), `<button class="ab" data-a="takeRide" data-id="${r.e.id}" data-date="${r.d}">Ich fahre</button>`);
+    const wd = dowOf(tm);
+    html += sec('Morgen · ' + DE_WD[wd], rides + schoolCard(tm) + trashCard(tm) + (it.filter(x => !x.din).length ? timeline(it.filter(x => !x.din).slice(0, 4)) : ''), wd >= 4 ? '<span class="small" style="font-weight:800;color:var(--ok)">' + (wd === 4 ? 'dann Wochenende 🎉' : 'Wochenende 🎉') + '</span>' : '');
+  }
+
+  // Überblick (Eltern) + Countdowns
+  if (!kid) {
+    const tile = (bg, ic, title, bigTxt, sub, a, bar) => `<button class="tile2" style="background:${bg}" ${a}><span class="th">${ic} ${title}</span><span class="tb">${bigTxt}</span>${bar != null ? `<span class="tbar"><i style="width:${bar}%"></i></span>` : ''}<span class="ts">${sub}</span></button>`;
     let tot = 0, dn = 0; const per = [];
     for (const k of KIDS) { const cs = choresFor(k.id, t); if (!cs.length) continue; const d = cs.filter(c => isDone(c, t)).length; tot += cs.length; dn += d; per.push(esc(k.name) + ' ' + d + '/' + cs.length); }
-    const evN = agenda(t).length, evM = agenda(addDays(t, 1)).length, shop = state.shop.filter(i => !i.done);
-    tiles = [tile('#D3E7FF', '📅', 'Termine', evN + ' heute', 'Morgen: ' + evM, 'data-a="tab" data-tab="kalender"'),
+    const dinYes = MEMBERS.filter(m => { const x = dinnerOf(t, m.id); return x && x.s !== 'no'; }).length, shop = state.shop.filter(i => !i.done);
+    html += `<div class="sh"><span>Überblick</span></div><div class="tiles2">${[
+      tile('#D3E7FF', '📅', 'Termine', agenda(t).length + ' heute', 'Morgen: ' + agenda(tm).length, 'data-a="tab" data-tab="kalender"'),
       tile('#CFF5E4', '✅', 'Aufgaben', tot ? dn + ' von ' + tot : '–', per.join(' · ') || 'Heute keine Aufgaben', 'data-a="tab" data-tab="aemtchen"', tot ? Math.round(dn / tot * 100) : null),
-      dinTile,
-      tile('#DDD3FF', '🛒', 'Einkauf', shop.length + (shop.length === 1 ? ' Sache' : ' Sachen'), shop.length ? shop.slice(0, 3).map(i => esc(i.name)).join(', ') + (shop.length > 3 ? ' …' : '') : 'Alles da 👍', 'data-a="tab" data-tab="einkauf"')];
+      tile('#FFD3C7', '🍝', 'Abendessen', state.settings.dinner, (state.meals[t] ? esc(state.meals[t].title) + ' · ' : '') + dinYes + ' von ' + MEMBERS.length + ' essen mit', 'data-a="go" data-tab="familie" data-s="essen"'),
+      tile('#DDD3FF', '🛒', 'Einkauf', shop.length + (shop.length === 1 ? ' Sache' : ' Sachen'), shop.length ? shop.slice(0, 3).map(i => esc(i.name)).join(', ') + (shop.length > 3 ? ' …' : '') : 'Alles da 👍', 'data-a="tab" data-tab="einkauf"')].join('')}</div>`;
   }
-  html += `<div class="tiles2">${tiles.join('')}</div>`;
-
-  // 5) Familie
-  html += `<div class="sh"><span>Familie</span><span class="small muted">🍝 isst mit · 🕗 später</span></div>`;
-  html += `<section class="fam">${MEMBERS.map(m => {
-    const raw = state.status[m.id] || '', st = esc(raw || '–');
-    const rc = !raw ? 'var(--line)' : /zuhause|home/i.test(raw) ? 'var(--okfill)' : '#FFB35C';
-    const dn = dinnerOf(t, m.id), badge = !dn ? '' : dn.s === 'da' ? '🍝' : dn.s === 'later' ? '🕗' : '✕';
-    const inner = `<span class="ring" style="background:${rc}">${avatar(m, 40)}${badge ? `<em>${badge}</em>` : ''}</span><span class="n">${m.id === me ? 'Ich' : esc(m.name)}</span><span class="st">${st}</span>`;
-    return m.id === me ? `<button class="av-item me" data-a="status" aria-label="Meinen Status ändern">${inner}</button>` : `<div class="av-item">${inner}</div>`;
-  }).join('')}</section>`;
-
-  // 6) Countdowns + angepinnte Zettel
   html += countdownStrip(t);
   const pinned = visibleNotes().filter(n => n.pin && (n.who === me || n.seen.includes(me)));
   if (pinned.length) html += pinned.slice(0, 2).map((n, i) => noteCard(n, i, true).replace('<article', '<article data-a="go" data-tab="familie" data-s="pinn" role="button" tabindex="0"')).join('');
+  return html;
+}
+
+// ---------- Person antippen ----------
+function personSheet(w) {
+  const m = M(w), t = today(), kidV = M(me).role === 'child', tel = state.phones[w];
+  const btn = (ic, l, bg, a) => `<button class="pa" style="background:${bg}" ${a}><span>${ic}</span>${l}</button>`;
+  const telBtn = tel ? `<a class="pa" style="background:var(--okfill)" href="${telHref(tel)}"><span>📞</span>Anrufen</a>` : btn('📞', 'Keine Nummer', 'var(--soft)', 'data-a="noop" disabled');
+  let acts = [];
+  if (w === me) acts = [btn('💬', 'Status ändern', '#FFF0A8', 'data-a="status"'), btn('📞', state.phones[me] ? 'Meine Nummer' : 'Nummer eintragen', '#CFF5E4', 'data-a="phoneEdit"'), btn('🎁', 'Meine Wünsche', '#FADBE6', `data-a="goWish" data-w="${me}"`), btn('👤', 'Profil', '#D3E7FF', 'data-a="go" data-tab="familie" data-s="profil"')];
+  else if (!kidV && m.role === 'child') acts = [telBtn, btn('🏠', 'Rufen', '#FF6B57', `data-a="callOpen" data-w="${w}"`), btn('✅', 'Aufgaben', '#CFF5E4', 'data-a="tab" data-tab="aemtchen"'), btn('⭐', 'Bonus +10', '#FFC83D', `data-a="bonus10" data-w="${w}"`)];
+  else if (!kidV) acts = [telBtn, btn('📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'), btn('📅', 'Termine', '#D3E7FF', `data-a="calFor" data-w="${w}"`), btn('🎁', 'Wünsche', '#FADBE6', `data-a="goWish" data-w="${w}"`)];
+  else if (m.role === 'parent') acts = [telBtn, me === 'ethan' ? btn('🎁', 'Wünsche', '#FADBE6', `data-a="goWish" data-w="${w}"`) : btn('🚗', 'Hol mich ab', '#FF6B57', 'data-a="pickupOpen"'), btn('📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'), btn('💛', 'Hab dich lieb', '#FFD3C7', `data-a="nudgeKind" data-w="${w}" data-k="heart"`)];
+  else acts = [telBtn, btn('📌', 'Zettel', '#FFF0A8', 'data-a="go" data-tab="familie" data-s="pinn"'), btn('🎁', 'Wünsche', '#FADBE6', `data-a="goWish" data-w="${w}"`), btn('👍', 'Daumen hoch', '#D3E7FF', `data-a="nudgeKind" data-w="${w}" data-k="thumb"`)];
+  const info = [];
+  const cs = choresFor(w, t); if (cs.length) info.push('Aufgaben ' + cs.filter(c => isDone(c, t)).length + '/' + cs.length);
+  if (m.role === 'child') info.push(balance(state, w) + ' Punkte');
+  const dn = dinnerOf(t, w); if (dn) info.push(dn.s === 'da' ? 'isst mit 🍝' : dn.s === 'later' ? 'isst später' + (dn.t ? ' (' + dn.t + ')' : '') : 'isst nicht mit');
+  const nx = dayItems(t, pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()), w).filter(x => !x.din)[0]; if (nx) info.push(nx.time + ' ' + nx.title);
+  openSheet(`<div style="display:flex;align-items:center;gap:12px">${avatar(m, 56)}<div style="flex:1"><h2 style="margin:0">${w === me ? esc(m.name) + ' (Ich)' : esc(callName(m, me))}</h2><div class="small muted" style="font-weight:700">${esc(state.status[w] || 'Kein Status')}</div></div></div>
+  <div class="pgrid">${acts.join('')}</div>${info.length ? `<div class="note" style="background:var(--soft);border-radius:14px;padding:10px 12px">${esc(info.join(' · '))}</div>` : ''}`);
+}
+
+// ---------- Rückgängig ----------
+let undoT = null;
+function undoToast(msg, undoFn) {
+  const el = document.getElementById('undo'); if (!el) return toast(msg);
+  el.innerHTML = `<span>✓ ${esc(msg)}</span>${undoFn ? '<button id="undo-btn">Rückgängig</button>' : ''}`;
+  el.classList.add('show');
+  if (undoFn) document.getElementById('undo-btn').onclick = () => { el.classList.remove('show'); undoFn(); };
+  clearTimeout(undoT); undoT = setTimeout(() => el.classList.remove('show'), 4500);
+}
+
+// ---------- Stundenplan ----------
+function viewSchule() {
+  const who = ui.schoolWho || (M(me).role === 'child' ? me : 'amy');
+  let html = subTop('Stundenplan', 'Schulschluss & was mit muss');
+  html += `<div class="seg5">${KIDS.map(k => `<button class="${k.id === who ? 'on' : ''}" data-a="schoolWho" data-w="${k.id}">${esc(k.name)}</button>`).join('')}</div>`;
+  const sc = state.school[who] || {};
+  html += `<section class="card" style="gap:2px">${['Mo', 'Di', 'Mi', 'Do', 'Fr'].map((d, i) => { const x = sc[i] || {};
+    return `<button class="ct" data-a="schoolEdit" data-w="${who}" data-wd="${i}" style="text-align:left;color:var(--ink)${i === 0 ? ';border-top:none' : ''}"><span class="cti" style="font-family:var(--head);font-size:16px;font-weight:700">${d}</span><div style="flex:1;min-width:0"><b>${x.bring ? '🎒 ' + esc(x.bring) : '<span class="muted" style="font-weight:700">Nichts Besonderes</span>'}</b><span class="s">${x.end ? 'Schulschluss ' + x.end : 'Schulschluss nicht eingetragen'}</span></div>${svg('right', 18)}</button>`; }).join('')}</section>`;
+  html += `<div class="small muted" style="text-align:center;padding:0 16px">Morgens um 7 Uhr kommt eine Erinnerung, abends steht es bei „Morgen“ auf der Heute-Seite.</div>`;
+  return html;
+}
+// ---------- Müllkalender ----------
+function trashNext(tr, from) { let d = from; for (let i = 0; i < 60; i++) { if (trashOn(tr, d)) return d; d = addDays(d, 1); } return ''; }
+function viewMuell() {
+  const t = today();
+  let html = subTop('Müllkalender', 'Abholung & wer dran ist');
+  const list = state.trash.map(tr => ({ tr, nx: trashNext(tr, t) })).sort((a, b) => a.nx.localeCompare(b.nx));
+  html += list.length ? `<section class="card" style="gap:2px">${list.map(({ tr, nx }, i) => { const k = TRASH_KINDS[tr.kind], n = diffDays(t, nx);
+    return `<button class="ct" data-a="trashEdit" data-id="${tr.id}" style="text-align:left;color:var(--ink)${i === 0 ? ';border-top:none' : ''}"><span class="cti">${k[0]}</span><div style="flex:1;min-width:0"><b>${k[1]}</b><span class="s">${n === 0 ? 'Heute' : n === 1 ? 'Morgen' : fmtShort(nx)} · ${tr.every === 1 ? 'jede Woche' : 'alle ' + tr.every + ' Wochen'}${tr.who ? ' · ' + esc(M(tr.who).name) + ' ist dran' : ''}</span></div>${svg('right', 18)}</button>`; }).join('')}</section>` : '<div class="empty">Noch keine Tonnen eingetragen.</div>';
+  html += `<button class="btn-big" data-a="trashEdit">+ Tonne hinzufügen</button><div class="small muted" style="text-align:center;padding:0 16px">Am Abend vorher um 19 Uhr bekommt der Zuständige einen Push.</div>`;
   return html;
 }
 
@@ -2157,6 +2315,8 @@ function viewFamilie() {
   if (s === 'info') return viewInfo();
   if (s === 'pinn') return viewPinn();
   if (s === 'wish') return viewWish();
+  if (s === 'schule') return viewSchule();
+  if (s === 'muell') return viewMuell();
   const t = today(), m = M(me);
   const cd = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
   const packItems = cd ? state.packs.filter(x => x.list === cd.id) : [];
@@ -2169,6 +2329,8 @@ function viewFamilie() {
   ${tile('essen', 'dish', ['#FDE3C8', '#8A4A0B'], 'Wer isst mit?', MEMBERS.filter(x => { const d = dinnerOf(t, x.id); return d && d.s !== 'no'; }).length + ' heute · ' + state.settings.dinner)}
   ${tile('geld', 'coin', ['#CDEFE2', '#0F6B4E'], 'Taschengeld', esc(geldTxt))}
   ${tile('pack', 'bag', ['#D6E3FC', '#1D4BB0'], 'Packlisten', cd ? esc(cd.title) + ' · ' + packItems.filter(x => x.done).length + '/' + packItems.length : 'Zu Countdowns')}
+  ${tile('schule', 'bag', ['#D3E7FF', '#1D4BB0'], 'Stundenplan', 'Schulschluss & Schulsachen')}
+  ${tile('muell', 'trash', ['#E2E8D5', '#3F5A1E'], 'Müllkalender', state.trash.length ? (() => { const n = state.trash.map(tr => trashNext(tr, today())).sort()[0]; const d = diffDays(today(), n); return 'Nächste: ' + (d === 0 ? 'heute' : d === 1 ? 'morgen' : fmtShort(n)); })() : 'Tonnen eintragen')}
   ${tile('wish', 'heart', ['#FADBE6', '#A3194A'], 'Wunschlisten', wishesOf(me).length ? wishesOf(me).length + ' Wünsche von dir' : 'Was wünschst du dir?')}
   ${tile('pinn', 'pin', ['#FFF0A8', '#6B4E00'], 'Pinnwand', visibleNotes().length ? visibleNotes().length + ' Zettel' : 'Noch leer')}
   ${tile('info', 'info', ['#FFE1DA', '#8F2A12'], 'Wichtige Infos', 'Notfall, WLAN, Kontakte, Größen')}
@@ -2270,7 +2432,7 @@ function bookingInfoSheet(b) {
 
 // ---------- Aktionen ----------
 const A = {
-  tab(d) { ui.tab = d.tab; ui.sub = ''; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
+  tab(d) { closeSheet(); ui.tab = d.tab; ui.sub = ''; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
   closeSheet(d, el, ev) { if (ev.target === el) closeSheet(); },
   filter(d) { ui.filter = d.f; renderMain(); },
   day(d) { ui.sel = d.d; renderMain(); },
@@ -2285,7 +2447,8 @@ const A = {
     if (done) {
       popPoints(d.id, c.points);
       const all = choresFor(c.who, d.date);
-      if (all.length && all.every(x => isDone(x, d.date))) { confetti(); toast('Alle Aufgaben geschafft!'); }
+      if (all.length && all.every(x => isDone(x, d.date))) { confetti(); undoToast('Alle Aufgaben geschafft! 🎉', () => dispatch('toggleChore', { id: d.id, date: d.date, done: false })); }
+      else undoToast(c.title + ' · +' + c.points + ' Punkte', () => dispatch('toggleChore', { id: d.id, date: d.date, done: false }));
     }
   },
   redeem(d) {
@@ -2362,7 +2525,7 @@ const A = {
     closeSheet(); toast('Ruhezeiten gespeichert.');
   },
   noop() {},
-  go(d) { ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  go(d) { closeSheet(); ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   sub(d) { if (d.s === 'rb') { openStory(); return; } ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
   infoF(d) { ui.infoF = d.f; renderMain(); },
   sizeWho(d) { ui.sizeWho = d.w; renderMain(); },
@@ -2416,10 +2579,10 @@ const A = {
     openSheet(`<h2>Meine Handynummer</h2><label class="fld">Nummer<input id="f-tel" type="tel" value="${esc(state.phones[me] || '')}" placeholder="+352 621 …" autocomplete="tel"></label><div class="note">${isParent() ? 'Wenn du „Ruf mich an“ schickst, bekommt das Kind einen Knopf, der dich direkt anruft.' : 'Damit Mama und Papa dich aus der App direkt anrufen können.'}</div><button class="btn-big" data-a="phoneSave">Speichern</button>`);
   },
   phoneSave() { dispatch('phoneSet', { who: me, tel: val('f-tel') }); closeSheet(); },
-  callOpen() {
+  callOpen(d) {
     const def = KIDS.filter(k => k.id !== me).map(k => k.id);
     openSheet(`<h2>Kinder rufen</h2>
-    <div class="fld">Wen?<div class="tgs" id="f-to">${KIDS.map(k => `<button class="tg" data-a="tgl" data-v="${k.id}">${avatar(k, 26)}${esc(k.name)}</button>`).join('')}</div></div>
+    <div class="fld">Wen?<div class="tgs" id="f-to">${KIDS.map(k => `<button class="tg${d && d.w === k.id ? ' on' : ''}" data-a="tgl" data-v="${k.id}">${avatar(k, 26)}${esc(k.name)}</button>`).join('')}</div></div>
     <div class="fld">Was?<div class="msgs" id="f-msg">${Object.keys(CALL_MSG).map((k, i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${k}"><span style="font-size:22px">${CALL_MSG[k][0]}</span>${esc(CALL_MSG[k][1])}</button>`).join('')}</div></div>
     <div class="fld">Bis wann?<div class="tgs" id="f-when">${[['now', 'Sofort'], ['15', '15 Min'], ['30', '30 Min']].map(([v, l], i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${v}">${l}</button>`).join('')}</div></div>
     <label class="fld">Oder bis Uhrzeit<input id="f-ctime" type="time"></label>
@@ -2471,6 +2634,52 @@ const A = {
   },
   wishDel(d) { if (!confirm('Wunsch löschen?')) return; dispatch('wishDel', { id: d.id, by: me }); closeSheet(); },
   wishRes(d) { dispatch('wishRes', { id: d.id, by: me, on: !!d.on }); if (d.on) toast('Reserviert – ' + M((state.wishes.find(w => w.id === d.id) || {}).who || me).name + ' sieht nichts 🤫'); },
+  person(d) { personSheet(d.w); },
+  goWish(d) { closeSheet(); ui.wishWho = d.w; A.go({ tab: 'familie', s: 'wish' }); },
+  calFor(d) { closeSheet(); ui.filter = d.w; A.tab({ tab: 'kalender' }); },
+  takeRide(d) {
+    dispatch('ride', { id: d.id, date: d.date, driver: me });
+    const e = state.events.find(x => x.id === d.id);
+    undoToast('Du fährst' + (e ? ': ' + e.title : ''), () => dispatch('ride', { id: d.id, date: d.date, driver: null }));
+  },
+  bonus10(d) {
+    const id = uid(); closeSheet();
+    dispatch('pointsAdj', { id, who: d.w, points: 10, reason: 'Bonus', date: today(), by: me });
+    undoToast('+10 Punkte für ' + M(d.w).name, () => dispatch('pointsAdjDel', { id }));
+  },
+  nudgeKind(d) { closeSheet(); dispatch('nudge', { to: d.w, kind: d.k }); toast(d.k === 'heart' ? '💛 geschickt!' : '👍 geschickt!'); },
+  nudgeChore(d) {
+    const open = choresFor(d.w, today()).filter(c => !isDone(c, today()));
+    dispatch('nudge', { to: d.w, kind: 'chore', text: open.map(c => c.title).join(', ') });
+    toast(M(d.w).name + ' wurde erinnert.');
+  },
+  nudgeSchool(d) {
+    for (const k of KIDS) { const x = schoolFor(k.id, d.date); if (x && x.bring && !state.packed[k.id + '|' + d.date]) dispatch('nudge', { to: k.id, kind: 'school', text: (d.date === today() ? 'Heute: ' : 'Morgen: ') + x.bring }); }
+    toast('Erinnerung geschickt.');
+  },
+  packed(d) { dispatch('schoolPacked', { who: me, date: d.date, on: true }); undoToast('Eingepackt – super!', () => dispatch('schoolPacked', { who: me, date: d.date, on: false })); },
+  trashOut(d) { dispatch('trashDone', { id: d.id, date: d.date, who: me, on: true }); undoToast('Tonne ist draußen', () => dispatch('trashDone', { id: d.id, date: d.date, on: false })); },
+  nudgeTrash(d) { const tr = state.trash.find(x => x.id === d.id); if (!tr || !tr.who) return; dispatch('nudge', { to: tr.who, kind: 'trash', text: TRASH_KINDS[tr.kind][1] + (d.date === today() ? ' – heute ist Abholung' : ' – morgen ist Abholung') }); toast(M(tr.who).name + ' wurde erinnert.'); },
+  schoolWho(d) { ui.schoolWho = d.w; renderMain(); },
+  schoolEdit(d) {
+    const x = (state.school[d.w] || {})[d.wd] || {};
+    openSheet(`<h2>${esc(M(d.w).name)} · ${DE_WD[+d.wd]}</h2><label class="fld">Was muss mit?<input id="f-bring" maxlength="80" value="${esc(x.bring || '')}" placeholder="z. B. Turnbeutel, Flöte"></label><label class="fld">Schulschluss<input id="f-end" type="time" value="${x.end || ''}"></label><button class="btn-big" data-a="schoolSave" data-w="${d.w}" data-wd="${d.wd}">Speichern</button>`);
+  },
+  schoolSave(d) { dispatch('schoolSet', { who: d.w, wd: +d.wd, bring: val('f-bring'), end: val('f-end') }); closeSheet(); },
+  trashEdit(d) {
+    const tr = state.trash.find(x => x.id === d.id) || { kind: 'gelb', start: today(), every: 2, who: '' };
+    openSheet(`<h2>${d.id ? 'Tonne bearbeiten' : 'Neue Tonne'}</h2>
+    <div class="fld">Welche?<div class="tgs" id="f-tk">${Object.keys(TRASH_KINDS).map(k => `<button class="tg${k === tr.kind ? ' on' : ''}" data-a="tglOne" data-v="${k}">${TRASH_KINDS[k][0]} ${TRASH_KINDS[k][1]}</button>`).join('')}</div></div>
+    <label class="fld">Nächste Abholung<input id="f-ts" type="date" value="${tr.start}"></label>
+    <div class="fld">Wie oft?<div class="tgs" id="f-te">${[[1, 'Jede Woche'], [2, 'Alle 2 Wochen'], [4, 'Alle 4 Wochen']].map(([v, l]) => `<button class="tg${v === tr.every ? ' on' : ''}" data-a="tglOne" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <div class="fld">Wer stellt sie raus?<div class="tgs" id="f-tw"><button class="tg${!tr.who ? ' on' : ''}" data-a="tglOne" data-v="">Niemand fest</button>${MEMBERS.map(m => `<button class="tg${m.id === tr.who ? ' on' : ''}" data-a="tglOne" data-v="${m.id}">${esc(m.name)}</button>`).join('')}</div></div>
+    <button class="btn-big" data-a="trashSave" data-id="${d.id || ''}">Speichern</button>${d.id ? `<button class="btn-big danger" data-a="trashDel" data-id="${d.id}">Löschen</button>` : ''}`);
+  },
+  trashSave(d) {
+    const start = val('f-ts'); if (!start) return toast('Bitte das Datum eintragen.');
+    dispatch('trashSet', { id: d.id || uid(), kind: onVals('f-tk')[0] || 'gelb', start, every: +(onVals('f-te')[0] || 2), who: onVals('f-tw')[0] || '' }); closeSheet();
+  },
+  trashDel(d) { if (!confirm('Tonne löschen?')) return; dispatch('trashDel', { id: d.id }); closeSheet(); },
   rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
   rbClose() { story = null; renderStory(); },
   rbNext() { if (!story) return; if (story.i < story.slides.length - 1) { story.i++; renderStory(); } },
@@ -2490,6 +2699,7 @@ const A = {
       return;
     }
     dispatch('dinnerSet', { date: d.date, who: me, s: mine && mine.s === d.s ? '' : d.s });
+    if (!(mine && mine.s === d.s)) undoToast(d.s === 'da' ? 'Du isst mit' : 'Du bist nicht da', () => dispatch('dinnerSet', { date: d.date, who: me, s: mine ? mine.s : '', t: mine ? mine.t : '' }));
   },
   dinnerLater(d) { dispatch('dinnerSet', { date: d.date, who: me, s: 'later', t: d.t || val('f-time') }); closeSheet(); toast('Steph & Marco wissen Bescheid.'); },
   dinnerClear(d) { dispatch('dinnerSet', { date: d.date, who: me, s: '' }); closeSheet(); },
