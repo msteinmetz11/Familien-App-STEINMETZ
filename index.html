@@ -1831,6 +1831,15 @@ function bdayTags(d) {
 }
 
 // ---------- Ansichten ----------
+// ---------- Eltern-Code abfragen ----------
+let guardNext = null;
+function guardParent(title, why, next) {
+  if (DEMO) return next();
+  guardNext = next;
+  openSheet(`<h2>${esc(title)}</h2><div class="note">${esc(why)}</div><label class="fld">Eltern-Code<input id="f-gc" type="password" autocomplete="off" autocapitalize="off"></label><button class="btn-big" data-a="guardCheck">Weiter</button>`);
+  setTimeout(() => { const el = document.getElementById('f-gc'); if (el) el.focus(); }, 50);
+}
+
 // ---------- Heute: Bausteine ----------
 const todOf = h => h < 11 ? 'm' : h < 17 ? 'n' : 'a';
 const DE_WD = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -2346,6 +2355,7 @@ function viewEltern() {
   let html = subTop('Elternbereich', 'Nur für Marco &amp; Steph');
   html += `<button class="callbtn" data-a="callOpen"><span class="ic">${svg('home', 22, 2.2)}</span>Kinder rufen</button>`;
   const nP = MEMBERS.filter(m => state.phones[m.id]).length;
+  html += `<button class="card" data-a="backupsOpen" style="flex-direction:row;align-items:center;gap:12px;text-align:left"><span style="font-size:24px">💾</span><div style="flex:1"><h2 style="margin:0">Datensicherung</h2><div class="small muted" style="font-weight:700">Jede Nacht automatisch · Export · Zurückholen</div></div>${svg('right', 18)}</button>`;
   html += `<button class="card" data-a="phonesList" style="flex-direction:row;align-items:center;gap:12px;text-align:left"><span style="font-size:24px">📞</span><div style="flex:1"><h2 style="margin:0">Handynummern</h2><div class="small muted" style="font-weight:700">${nP} von ${MEMBERS.length} eingetragen</div></div>${svg('right', 18)}</button>`;
   const pr = state.requests.filter(q => q.status === 'pending');
   const pc = state.bookings.filter(b => b.status === 'pending' && b.date >= t);
@@ -2925,9 +2935,40 @@ const A = {
       parentCode = c; LS.set('fa_pcode', c); me = d.w; LS.set('fa_me', me); closeSheet(); ui.tab = 'heute'; renderMain(); syncPush();
     } catch (e) { toast('Keine Verbindung zum Server.'); }
   },
-  switchUser() { secrets = null; me = null; LS.del('fa_me'); renderMain(); },
+  switchUser() { guardParent('Person wechseln', 'Damit niemand als jemand anderes Aufgaben abhakt.', () => { secrets = null; me = null; LS.del('fa_me'); renderMain(); }); },
   sync() { pull(); toast('Aktualisiere …'); },
-  logout() { if (confirm('Auf diesem Handy abmelden?')) logout(false); },
+  logout() { guardParent('Abmelden', 'Abmelden geht nur mit dem Eltern-Code.', () => logout(false)); },
+  async guardCheck() {
+    const code = val('f-gc'); if (!code) return;
+    try { const r = await api('/api/check', null, code); if (!r.parent) throw { status: 403 }; closeSheet(); const fn = guardNext; guardNext = null; fn && fn(); }
+    catch (e) { toast(e.status === 403 || e.status === 401 ? 'Falscher Code.' : 'Keine Verbindung.'); }
+  },
+  async backupsOpen() {
+    openSheet('<h2>Datensicherung</h2><div class="note">Lade …</div>');
+    try {
+      const r = await api('/api/backups');
+      const list = r.list || [];
+      openSheet(`<h2>Datensicherung</h2><div class="note">Jede Nacht um 3 Uhr wird automatisch gesichert. Die letzten 3 Wochen bleiben erhalten.</div>
+      <button class="btn-big" data-a="backupNow">Jetzt sichern</button><button class="btn-big ghost" data-a="exportData">Alle Daten exportieren (Datei)</button>
+      <div class="fld" style="margin-top:6px">Sicherungen</div>${list.length ? list.map(b => `<div class="ct" style="width:100%"><span class="cti">💾</span><div style="flex:1;min-width:0"><b>${esc(b.d.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3.$2.$1').replace('-vor-wiederherstellung', ' (vor Wiederherstellung)'))}</b><span class="s">${Math.max(1, Math.round(b.size / 1024))} KB</span></div><button class="btn ghost" style="height:36px;font-size:13px" data-a="restore" data-d="${esc(b.d)}">Zurückholen</button></div>`).join('') : '<div class="empty">Noch keine Sicherung – tippe auf „Jetzt sichern“.</div>'}`);
+    } catch (e) { openSheet('<h2>Datensicherung</h2><div class="empty">Keine Verbindung – bitte später nochmal.</div>'); }
+  },
+  async backupNow() { try { await api('/api/backups', {}); toast('Gesichert ✓'); A.backupsOpen(); } catch (e) { toast('Hat nicht geklappt.'); } },
+  async exportData() {
+    try {
+      const r = await api('/api/export');
+      const name = 'familien-app-' + today() + '.json', blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { if (!e || e.name !== 'AbortError') toast('Export hat nicht geklappt.'); }
+  },
+  async restore(d) {
+    const nice = d.d.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3.$2.$1');
+    if (!confirm('Alle Daten auf den Stand vom ' + nice + ' zurücksetzen?\n\nAlles, was danach eingetragen wurde, geht verloren. Der jetzige Stand wird vorher noch gesichert.')) return;
+    try { const r = await api('/api/restore', { d: d.d }); pending = []; adopt(r.state); closeSheet(); toast('Daten zurückgeholt ✓'); }
+    catch (e) { toast('Zurückholen hat nicht geklappt.'); }
+  },
   resetDemo() { if (!confirm('Alle Demo-Daten löschen?')) return; state = freshState(); persist(); renderMain(); }
 };
 
@@ -2947,6 +2988,7 @@ document.getElementById('photo-input').addEventListener('change', async ev => {
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'f-code') A.loginCode();
   if (ev.key === 'Enter' && ev.target.id === 'f-sc') A.secUnlock();
+  if (ev.key === 'Enter' && ev.target.id === 'f-gc') A.guardCheck();
   if (ev.key === 'Enter' && ev.target.id === 'f-note') { ev.preventDefault(); A.noteAdd(); }
   if (ev.key === 'Enter' && ev.target.id === 'f-shop') { ev.preventDefault(); A.shopAdd(); }
   if (ev.key === 'Escape') { if (story) A.rbClose(); else closeSheet(); }
