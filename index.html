@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Familie">
 <meta name="theme-color" content="#FFF6E5">
 <title>Familie</title>
@@ -562,25 +562,26 @@ details.tripf{border-radius:16px;background:var(--soft);padding:10px 14px}detail
 .wfull{width:100%;border-radius:18px;display:block;background:var(--soft);min-height:200px}
 @media (prefers-reduced-motion: reduce){.sky>i,.egg,.hcard .hic,.bdcake,.streak .sfl,.lvr i,.trip .tplane{animation:none!important}}
 
-.sky2{position:relative;overflow:hidden;flex-shrink:0;margin:calc(-1 * (env(safe-area-inset-top) + 16px)) -18px 0;height:calc(env(safe-area-inset-top) + 236px)}
+.sky2{position:relative;overflow:hidden;flex-shrink:0;margin:calc(-1 * (env(safe-area-inset-top) + 16px)) -18px 0;height:max(200px,calc(env(safe-area-inset-top) + 142px))}
 .sky2>i{position:absolute;font-style:normal;pointer-events:none}
-.sky2 .h2row{position:absolute;left:20px;right:20px;bottom:46px;display:flex;align-items:center;gap:12px;z-index:2}
+.sky2 .h2row{position:absolute;left:20px;right:20px;bottom:40px;display:flex;align-items:center;gap:12px;z-index:2}
 .sky2 .meav{box-shadow:0 0 0 3px rgba(255,255,255,.6),0 0 0 5px rgba(255,255,255,.95)}
-.sky2 .skyt{flex:1;min-width:0}.sky2 .sub{color:inherit;opacity:.88;font-size:14px}.sky2 h1{color:inherit;font-size:29px}
+.sky2 .skyt{flex:1;min-width:0}.sky2 .sub{color:inherit;opacity:.88;font-size:13px;margin-bottom:1px}.sky2 h1{color:inherit;font-size:25px;line-height:1.06}
 .sky2[style*="color:#fff"] h1,.sky2[style*="color:#fff"] .sub{text-shadow:0 1px 10px rgba(0,0,0,.25)}
-.sky2 .u2{right:30px;top:calc(env(safe-area-inset-top) + 26px);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#FFF4C2,#FFC83D 60%,#FF9A3D);box-shadow:0 0 50px 16px rgba(255,200,61,.45);animation:s2up 3s ease-out both}
-.sky2 .u2.low{top:calc(env(safe-area-inset-top) + 40px);right:26px;width:68px;height:68px;opacity:.95;background:radial-gradient(circle,#FFF1C9,#FFB347 60%,#FF7A45)}
-.sky2 .m2{right:40px;top:calc(env(safe-area-inset-top) + 24px);width:58px;height:58px;border-radius:50%;box-shadow:-14px 7px 0 0 #FFE9A8}
+.sky2 .u2{right:28px;top:calc(env(safe-area-inset-top) + 6px);width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#FFF4C2,#FFC83D 60%,#FF9A3D);box-shadow:0 0 50px 16px rgba(255,200,61,.45);animation:s2up 3s ease-out both}
+.sky2 .u2.low{top:calc(env(safe-area-inset-top) + 10px);right:26px;width:54px;height:54px;opacity:.95;background:radial-gradient(circle,#FFF1C9,#FFB347 60%,#FF7A45)}
+.sky2 .m2{right:40px;top:calc(env(safe-area-inset-top) + 4px);width:46px;height:46px;border-radius:50%;box-shadow:-14px 7px 0 0 #FFE9A8}
 .sky2 .s2{color:#fff;animation:s2tw ease-in-out infinite}
 .sky2 .c2{left:0;border-radius:30px;background:#fff;animation:s2drift linear infinite}.sky2 .c2.st2{animation:none}
 .sky2 .c2:not(.st2){margin-top:env(safe-area-inset-top)}
-.sky2 .r2{top:calc(env(safe-area-inset-top) + 80px);width:2px;height:14px;border-radius:2px;background:rgba(220,235,255,.85);animation:s2rain linear infinite}
-.sky2 .f2{top:calc(env(safe-area-inset-top) + 60px);color:#fff;animation:s2snow linear infinite}
+.sky2 .r2{top:calc(env(safe-area-inset-top) + 30px);width:2px;height:14px;border-radius:2px;background:rgba(220,235,255,.85);animation:s2rain linear infinite}
+.sky2 .f2{top:calc(env(safe-area-inset-top) + 20px);color:#fff;animation:s2snow linear infinite}
 @keyframes s2up{0%{transform:translateY(18px);opacity:.6}100%{transform:none;opacity:1}}
 @keyframes s2tw{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes s2drift{0%{transform:translateX(-140px)}100%{transform:translateX(min(560px,110vw))}}
-@keyframes s2rain{0%{transform:translateY(-20px)}100%{transform:translateY(200px)}}
-@keyframes s2snow{0%{transform:translateY(-10px) translateX(0)}100%{transform:translateY(190px) translateX(14px)}}
+@keyframes s2rain{0%{transform:translateY(-20px)}100%{transform:translateY(150px)}}
+@keyframes s2snow{0%{transform:translateY(-10px) translateX(0)}100%{transform:translateY(150px) translateX(14px)}}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--hero);z-index:35;pointer-events:none;transition:opacity .2s}.sbar.clear{opacity:0}
 .skysheet{position:relative;z-index:1;margin:-46px -18px 0;padding:22px 18px 0;border-radius:28px 28px 0 0;background-color:var(--bg);background-image:var(--pat,none);background-size:var(--patsz,auto);display:flex;flex-direction:column;gap:18px}
 @media (prefers-reduced-motion: reduce){.sky2>i{animation:none!important}}
 </style>
@@ -2259,6 +2260,10 @@ ${wall ? `<div class="gwall">${wall}</div>` : `<div class="note" style="margin:0
   }).join('');
 }
 
+// ---------- Statusleiste (iPhone) ----------
+function sbarUpd() { const b = document.getElementById('sbar'); if (b) b.classList.toggle('clear', ui.tab === 'heute' && skyOn() && window.scrollY < 120); }
+window.addEventListener('scroll', sbarUpd, { passive: true });
+
 // ---------- Kleiner Himmel ----------
 function skyOn() { return !LS.get('fa_sky_off', false); }
 function skyHead(t, greet, meM, hat) {
@@ -2272,21 +2277,21 @@ function skyHead(t, greet, meM, hat) {
     deco += '<i class="m2"></i>';
   } else if (k === 'rain') {
     bg = 'linear-gradient(180deg,#5C6B80,#9AA8BA)'; ink = '#fff';
-    deco = '<i class="c2 st2" style="left:24px;top:calc(env(safe-area-inset-top) + 26px);width:160px;height:48px;background:#8C9BB0"></i><i class="c2 st2" style="left:130px;top:calc(env(safe-area-inset-top) + 44px);width:190px;height:52px;background:#7A889C"></i>';
+    deco = '<i class="c2 st2" style="left:24px;top:calc(env(safe-area-inset-top) + 0px);width:150px;height:42px;background:#8C9BB0"></i><i class="c2 st2" style="left:130px;top:calc(env(safe-area-inset-top) + 14px);width:180px;height:46px;background:#7A889C"></i>';
     for (let i = 0; i < 26; i++) deco += `<i class="r2" style="left:${(i * 29) % 100}%;animation-duration:${(0.7 + (i % 5) * .12).toFixed(2)}s;animation-delay:-${((i * .37) % 1.2).toFixed(2)}s"></i>`;
   } else if (k === 'snow') {
-    bg = 'linear-gradient(180deg,#8FA6C2,#DCE6F2)';
-    deco = '<i class="c2 st2" style="left:40px;top:calc(env(safe-area-inset-top) + 30px);width:170px;height:50px;background:#F4F7FB"></i>';
+    bg = 'linear-gradient(180deg,#7890AE,#B5C6DB 45%,#DCE6F2)';
+    deco = '<i class="c2 st2" style="left:40px;top:calc(env(safe-area-inset-top) + 2px);width:160px;height:44px;background:#F4F7FB"></i>';
     for (let i = 0; i < 18; i++) deco += `<i class="f2" style="left:${(i * 37) % 100}%;font-size:${9 + (i * 7) % 8}px;animation-duration:${(4 + (i % 5)).toFixed(1)}s;animation-delay:-${((i * .9) % 5).toFixed(1)}s">❄</i>`;
   } else if (k === 'cloud') {
-    bg = 'linear-gradient(180deg,#9DB8D3,#E3ECF5)';
-    deco = cloud(60, 110, 40, 5, .95) + cloud(110, 80, 55, 30, .85) + cloud(40, 70, 48, 20, .7);
+    bg = 'linear-gradient(180deg,#7E9CBC,#B9CCE0 45%,#E3ECF5)';
+    deco = cloud(14, 100, 40, 5, .95) + cloud(52, 72, 55, 30, .85) + cloud(2, 64, 48, 20, .7);
   } else if (eve) {
     bg = 'linear-gradient(180deg,#FF9A6B,#FF6F91 55%,#8A5BB8)'; ink = '#fff';
-    deco = '<i class="u2 low"></i>' + cloud(70, 80, 50, 12, .45, '#FFD1C2');
+    deco = '<i class="u2 low"></i>' + cloud(40, 70, 50, 12, .45, '#FFD1C2');
   } else {
-    bg = morn ? 'linear-gradient(180deg,#7EC8F2,#FFD9A8 75%,#FFB88A)' : 'linear-gradient(180deg,#5FB8F0,#BFE6FF)';
-    deco = '<i class="u2"></i>' + cloud(66, 90, 34, 4, .8) + cloud(120, 60, 46, 26, .6);
+    bg = morn ? 'linear-gradient(180deg,#4FA9E6,#9ED3F2 35%,#FFD9A8 80%,#FFB88A)' : 'linear-gradient(180deg,#3F9FE3,#7CC6F2 40%,#BFE6FF)';
+    deco = '<i class="u2"></i>' + cloud(24, 80, 34, 4, .8) + cloud(60, 54, 46, 26, .6);
   }
   const wx = weather ? ' · ' + (night && k === 'sun' ? '🌙' : WXE(weather.c)) + ' ' + weather.t + '°' : '';
   return `<div class="sky2" style="background:${bg};color:${ink}">${rm ? '' : deco}<div class="h2row"><button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}${stickerTag(meM.id)}</button><div class="skyt"><div class="sub">${fmtLong(t)}${wx}</div><h1>${greet}, ${esc(meM.name)}!</h1></div></div></div>`;
@@ -3158,7 +3163,8 @@ function renderMain() {
   if (!['heute', 'planen', 'aufgaben', 'zuhause', 'ich'].includes(ui.tab)) route(ui.tab, ui.sub);
   const v = { heute: viewHeute, planen: viewPlanen, aufgaben: viewAufgaben, zuhause: viewZuhause, ich: viewIch }[ui.tab] || viewHeute;
   applyTheme(); applyLook();
-  app.innerHTML = `${decoLayer()}<main class="page">${v()}</main>${nav()}`;
+  app.innerHTML = `<div class="sbar" id="sbar"></div>${decoLayer()}<main class="page">${v()}</main>${nav()}`;
+  sbarUpd();
   renderCallOv();
   queueBadgeCheck();
 }
