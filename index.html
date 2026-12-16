@@ -335,6 +335,45 @@ h2{font-size:19px}
 #undo.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #undo span{flex:1;font-size:14px;font-weight:800}#undo button{height:38px;padding:0 12px;border-radius:11px;background:#FFC83D;font-size:13px;font-weight:800;color:#1B1B2F}
 .fam .av-item{background:none;color:var(--ink)}
+
+/* ===== Luftiges Design ===== */
+:root{--bd:1px solid rgba(27,27,47,.06);--sh:0 1px 0 rgba(27,27,47,.04),0 8px 24px rgba(27,27,47,.07);--shl:0 2px 0 rgba(27,27,47,.05),0 12px 32px rgba(27,27,47,.10);--boxbd:rgba(27,27,47,.10);--line:#F0E8DA}
+:root[data-theme=dark]{--bd:1px solid #262B40;--sh:0 8px 24px rgba(0,0,0,.35);--shl:0 12px 32px rgba(0,0,0,.45);--boxbd:#33395A}
+.page{gap:18px;padding-left:18px;padding-right:18px}
+h1{font-size:30px}
+.card{border-radius:24px;padding:18px}
+.al,.tile2,.ptscard,.zettel,.wish,.pk-btn,.pk-alert,.pk-come,.pk-wait,.hero,.bday,.callbtn,.fam,.tl{border:none!important;box-shadow:var(--sh)!important}
+.al{border-radius:22px;padding:14px 16px}
+.al .ab{border:none;box-shadow:0 1px 3px rgba(27,27,47,.12)}
+.tile2{border-radius:22px;padding:16px}
+.zettel{box-shadow:var(--sh)!important}
+.qk .qi{border:none;box-shadow:var(--sh)}
+.tg,.btn,.icon-btn,.wx,.hchip,.banner,.chip{border-color:transparent!important}
+.btn,.icon-btn,.wx{box-shadow:var(--sh)}
+.sh{margin:6px 4px -6px}
+.nav{border:none;box-shadow:0 6px 28px rgba(27,27,47,.14);height:72px;border-radius:26px}
+:root[data-theme=dark] .nav{box-shadow:0 6px 28px rgba(0,0,0,.5)}
+.nav button{flex-direction:column;gap:2px;height:58px;flex:1;border-radius:18px;font-size:11px}
+.nav button .lbl{display:block}
+.nav button.on{padding:0}
+.top.hello{align-items:center}
+.meav{border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.segs{display:flex;gap:5px;margin-bottom:-4px;background:var(--card);box-shadow:var(--sh);border-radius:22px;padding:4px}
+.segs button{flex:1 1 0;min-width:0;height:36px;padding:0 4px;border-radius:18px;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs button.on{background:var(--ink);color:var(--bg)}
+:root[data-theme=dark] .al[style*="var(--card)"]{color:var(--ink)}
+:root[data-theme=dark] .al[style*="var(--card)"] .ab{background:var(--soft);color:var(--ink)}
+.wholine{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:12px 16px;text-align:left;color:var(--ink)}
+.wholine span{font-size:13px;font-weight:800}.wholine span+span::before{content:'·';margin-right:10px;color:var(--mut)}
+.wholine em{font-style:normal;margin-left:auto;font-size:12px;font-weight:800;color:var(--warn)}
+.glist{background:var(--card);box-shadow:var(--sh);border-radius:24px;padding:2px 16px;display:flex;flex-direction:column}
+.gr{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);text-align:left;color:var(--ink);width:100%}
+.gr:first-child{border-top:none}
+.gi{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:#fff}
+.gt{flex:1;min-width:0}.gt b{display:block;font-size:15px}.gt span{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.gr em{font-style:normal;font-size:12px;font-weight:800;background:#FF6B57;color:#fff;border-radius:10px;padding:2px 8px}
+.ichhead{display:flex;align-items:center;gap:16px;padding:6px 0}.ichhead h1{font-size:30px}
+.ichhead>button:first-child{border-radius:50%;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
 </style>
 </head>
 <body>
@@ -1079,7 +1118,7 @@ let photoTarget = null;
 let me = LS.get('fa_me', null);
 let famCode = LS.get('fa_code', '');
 let parentCode = LS.get('fa_pcode', '');
-const ui = { sub: '', geldWho: null, packList: null, packWho: null, pushOn: !!LS.get('fa_push', ''), tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
+const ui = { seg: { planen: 'kal', aufgaben: 'auf', zuhause: 'home' }, embed: false, sub: '', geldWho: null, packList: null, packWho: null, pushOn: !!LS.get('fa_push', ''), tab: 'heute', week: mondayOf(today()), sel: today(), filter: 'all', choreWho: null, lastSync: null, syncErr: false };
 
 const isParent = () => me && M(me).role === 'parent';
 function persist() { LS.set('fa_state', state); LS.set('fa_pending', pending); }
@@ -1166,7 +1205,7 @@ async function pull() {
     const r = await api('/api/state');
     const changed = r.state.v !== state.v;
     adopt(r.state);
-    if (changed) renderMain(); else if (ui.tab === 'familie' && ui.sub === 'profil') renderMain();
+    if (changed) renderMain(); else if (ui.tab === 'ich' && ui.sub === 'profil') renderMain();
   } catch (e) {
     ui.syncErr = true;
     if (e.status === 401) logout(true);
@@ -1297,8 +1336,82 @@ function choreBtn(c, d, can) {
 }
 
 function nav() {
+  const kid = M(me).role === 'child';
   const it = (id, ic, l) => `<button class="${ui.tab === id ? 'on' : ''}" data-a="tab" data-tab="${id}" aria-label="${l}">${svg(ic, 22, 2.2)}<span class="lbl">${l}</span></button>`;
-  return `<nav class="nav"><div class="nav-in">${it('heute', 'home', 'Heute')}${it('kalender', 'cal', 'Kalender')}${it('aemtchen', 'star', 'Aufgaben')}${it('einkauf', 'cart', 'Einkauf')}${it('familie', 'users', 'Familie')}</div></nav>`;
+  return `<nav class="nav"><div class="nav-in">${it('heute', 'sun', 'Heute')}${it('planen', 'cal', 'Planen')}${it('aufgaben', kid ? 'star' : 'check', kid ? 'Punkte' : 'Aufgaben')}${it('zuhause', 'home', 'Zuhause')}${it('ich', 'user', 'Ich')}</div></nav>`;
+}
+const isCal = () => ui.tab === 'planen' && ui.seg.planen === 'kal';
+const ICH_SUBS = ['profil', 'wish', 'eltern'];
+// alte Ziele (Tabs/Unterseiten von früher) auf das neue Layout abbilden
+function route(tab, s) {
+  const M2 = { kalender: ['planen', 'kal'], aemtchen: ['aufgaben', 'auf'], einkauf: ['zuhause', 'einkauf'] };
+  const F = { essen: ['zuhause', 'essen'], pinn: ['zuhause', 'pinn'], info: ['zuhause', 'info'], schule: ['planen', 'schule'], muell: ['planen', 'muell'], pack: ['planen', 'pack'], geld: ['aufgaben', 'geld'] };
+  if (M2[tab]) { ui.tab = M2[tab][0]; ui.seg[ui.tab] = M2[tab][1]; ui.sub = ''; return; }
+  if (tab === 'familie') {
+    if (F[s]) { ui.tab = F[s][0]; ui.seg[ui.tab] = F[s][1]; ui.sub = ''; return; }
+    if (ICH_SUBS.includes(s)) { ui.tab = 'ich'; ui.sub = s; return; }
+    ui.tab = 'zuhause'; ui.seg.zuhause = 'home'; ui.sub = ''; return;
+  }
+  ui.tab = tab; ui.sub = (tab === 'ich' && ICH_SUBS.includes(s)) ? s : '';
+}
+function segBar(tab, list) {
+  return `<div class="segs">${list.map(([k, l]) => `<button class="${ui.seg[tab] === k ? 'on' : ''}" data-a="seg" data-tab="${tab}" data-k="${k}">${l}</button>`).join('')}</div>`;
+}
+function embedded(fn) { ui.embed = true; try { return fn(); } finally { ui.embed = false; } }
+function viewPlanen() {
+  const k = ui.seg.planen;
+  const inner = { kal: viewKalender, schule: viewSchule, muell: viewMuell, pack: viewPack }[k] || viewKalender;
+  return segBar('planen', [['kal', 'Kalender'], ['schule', 'Stundenplan'], ['muell', 'Müll'], ['pack', 'Packlisten']]) + embedded(inner);
+}
+function viewAufgaben() {
+  const kid = M(me).role === 'child', k = ui.seg.aufgaben;
+  if (k === 'auf' && kid) ui.choreWho = me;
+  return segBar('aufgaben', [['auf', kid ? 'Meine Aufgaben' : 'Aufgaben & Punkte'], ['geld', 'Taschengeld']]) + embedded(k === 'geld' ? viewGeld : viewAemtchen);
+}
+function viewZuhause() {
+  const k = ui.seg.zuhause;
+  const inner = { home: viewZuhauseHome, einkauf: viewEinkauf, essen: viewEssen, pinn: viewPinn, info: viewInfo }[k] || viewZuhauseHome;
+  return segBar('zuhause', [['home', 'Alles'], ['einkauf', 'Einkauf'], ['essen', 'Essen'], ['pinn', 'Zettel'], ['info', 'Infos']]) + embedded(inner);
+}
+function viewZuhauseHome() {
+  const t = today();
+  const where = {};
+  for (const m of MEMBERS) { const st = state.status[m.id]; if (!st) continue; (where[st] = where[st] || []).push(m.id === me ? 'Ich' : callName(m, me)); }
+  const wl = Object.keys(where).sort((a, b) => (/zuhause/i.test(b) ? 1 : 0) - (/zuhause/i.test(a) ? 1 : 0)).map(st => { const n = where[st]; return (n.length > 1 ? n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1] : n[0]) + ' · ' + st; });
+  const shop = state.shop.filter(i => !i.done), unseen = visibleNotes().filter(n => n.who !== me && !n.seen.includes(me)).length, notes = visibleNotes().length;
+  const dinYes = MEMBERS.filter(m => { const x = dinnerOf(t, m.id); return x && x.s !== 'no'; }).length;
+  const tile = (bg, ic, big, l, k) => `<button class="tile2" style="background:${bg}" data-a="seg" data-tab="zuhause" data-k="${k}"><span style="font-size:24px">${ic}</span><span class="tb" style="font-size:21px">${big}</span><span class="ts" style="font-weight:800">${l}</span></button>`;
+  let html = `<div class="top"><div><div class="sub">Alles rund ums Zuhause</div><h1>Zuhause</h1></div></div>`;
+  html += `<button class="wholine" data-a="status">${wl.length ? wl.map(x => `<span>${esc(x)}</span>`).join('') : '<span>Noch niemand hat einen Status gesetzt</span>'}<em>Mein Status ›</em></button>`;
+  html += `<div class="tiles2">${[
+    tile('#EEE9FF', '🛒', shop.length + (shop.length === 1 ? ' Sache' : ' Sachen'), 'Einkauf', 'einkauf'),
+    tile('#FFE1DA', '🍝', state.meals[t] ? esc(state.meals[t].title) : state.settings.dinner, 'Heute · ' + dinYes + ' von ' + MEMBERS.length + ' essen mit', 'essen'),
+    tile('#FFF6CC', '📌', unseen ? unseen + ' neu' : notes + ' Zettel', 'Pinnwand', 'pinn'),
+    tile('#E6F0FF', 'ℹ️', 'WLAN & Notfall', 'Infos', 'info')].join('')}</div>`;
+  if (shop.length) html += `<div class="sh"><span>Auf der Einkaufsliste</span><button class="link" data-a="seg" data-tab="zuhause" data-k="einkauf">Alle ›</button></div><section class="glist">${shop.slice(-4).reverse().map(i => `<div class="gr"><span class="gi" style="background:#EEE9FF">🛒</span><div class="gt"><b>${esc(i.name)}${i.qty ? ' · ' + esc(i.qty) : ''}</b>${i.who ? `<span>${esc(M(i.who).name)}</span>` : ''}</div></div>`).join('')}</section>`;
+  return html;
+}
+function viewIch() {
+  const s = ui.sub;
+  if (s === 'profil') return viewProfil();
+  if (s === 'wish') return viewWish();
+  if (s === 'eltern' && isParent()) return viewEltern();
+  const m = M(me), par = isParent(), t = today();
+  const row = (ic, bg, title, sub, a, right) => `<button class="gr" ${a}><span class="gi" style="background:${bg}">${ic}</span><div class="gt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right ? `<em>${right}</em>` : ''}${svg('right', 18)}</button>`;
+  const st = state.status[me];
+  let html = `<div class="ichhead"><button data-a="status" aria-label="Status ändern">${avatar(m, 72)}</button><div><h1>${esc(m.name)}</h1><button class="link" data-a="status">${st ? esc(st) : 'Status setzen'} ›</button></div></div>`;
+  const wl = wishesOf(me).length, bd = state.birthdays[me];
+  html += `<section class="glist">${[
+    row('🎁', '#FADBE6', 'Wunschlisten', wl ? wl + (wl === 1 ? ' Wunsch' : ' Wünsche') + ' von dir' : 'Was wünschst du dir?', 'data-a="ichSub" data-s="wish"'),
+    row('⚙️', '#F4EEE3', 'Profil & Einstellungen', 'Foto, Mitteilungen, Darstellung, Geburtstag', 'data-a="ichSub" data-s="profil"'),
+    row('📞', '#E3F7EE', 'Meine Handynummer', state.phones[me] ? esc(state.phones[me]) : 'Noch nicht eingetragen', 'data-a="phoneEdit"'),
+    row('🎉', '#FFF6CC', 'Jahresrückblick ' + rbYear(), rbFinal(rbYear()) ? 'Euer Jahr ansehen' : 'bis jetzt', 'data-a="rbOpen"')].join('')}</section>`;
+  if (par) html += `<div class="sh"><span>Nur für Eltern</span></div><section class="glist">${[
+    row('🔒', '#1B1B2F', 'Elternbereich', 'Kinder rufen, Freigaben, Aufgaben verwalten', 'data-a="ichSub" data-s="eltern"', (state.requests.filter(q => q.status === 'pending').length + state.bookings.filter(b => b.status === 'pending' && b.date >= t).length) || ''),
+    row('📞', '#E6F0FF', 'Handynummern der Familie', MEMBERS.filter(x => state.phones[x.id]).length + ' von ' + MEMBERS.length + ' eingetragen', 'data-a="phonesList"'),
+    row('💾', '#E6F0FF', 'Datensicherung', 'Jede Nacht automatisch', 'data-a="backupsOpen"')].join('')}</section>`;
+  html += `<section class="glist">${row('↪️', '#F4EEE3', 'Person wechseln', 'nur mit Eltern-Code', 'data-a="switchUser"')}</section>`;
+  return html;
 }
 
 // ---------- Wetter (Luxemburg, open-meteo.com) ----------
@@ -1878,9 +1991,8 @@ function viewHeute() {
   const now = new Date(), h = now.getHours(), hm = pad(h) + ':' + pad(now.getMinutes()), tod = todOf(h);
   const greet = tod === 'm' ? 'Guten Morgen' : tod === 'n' ? 'Hallo' : 'Guten Abend';
   const ban = holidayBanner(t), info = dayInfo(t);
-  let html = `<div class="top"><div><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
-
-  // Familie ganz oben
+  let html = `<div class="top hello"><button class="meav" data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}</button><div style="flex:1;min-width:0"><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
+  if (false)
   html += `<section class="fam">${MEMBERS.map(m => {
     const raw = state.status[m.id] || '', st = esc(raw || '–');
     const rc = !raw ? 'var(--line)' : /zuhause|home/i.test(raw) ? 'var(--okfill)' : '#FFB35C';
@@ -2178,6 +2290,7 @@ const dinnerOf = (d, who) => (state.dinner[d] || {})[who] || null;
 const SUBS = { essen: 'Wer isst mit?', geld: 'Taschengeld', pack: 'Packlisten', eltern: 'Elternbereich', profil: 'Profil' };
 
 function subTop(title, sub) {
+  if (ui.embed) return `<div class="top"><div>${sub ? `<div class="sub">${sub}</div>` : ''}<h1>${title}</h1></div></div>`;
   return `<div class="top"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn" data-a="sub" data-s="" aria-label="Zurück">${svg('left', 20)}</button><div>${sub ? `<div class="sub">${sub}</div>` : ''}<h1>${title}</h1></div></div></div>`;
 }
 
@@ -2204,7 +2317,7 @@ function dinnerCard(t) {
 }
 function viewEssen() {
   const t = today();
-  let html = subTop('Wer isst mit?', 'Abendessen um ' + state.settings.dinner);
+  let html = subTop('Essen', 'Abendessen um ' + state.settings.dinner) + mealCards(t) + `<div class="sh"><span>Wer isst mit?</span></div>`;
   for (let i = 0; i < 7; i++) {
     const d = addDays(t, i), meal = state.meals[d];
     html += `<section class="card"><div class="card-h"><h2 style="font-size:17px">${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : fmtLong(d)}</h2><span class="small muted">${meal ? esc(meal.title) : ''}</span></div>
@@ -2215,11 +2328,8 @@ function viewEssen() {
 
 // ---------- Einkauf & Essensplan ----------
 const CAT_ORDER = ['Obst & Gemüse', 'Brot & Backwaren', 'Kühlregal', 'Tiefkühl', 'Vorrat', 'Getränke', 'Haushalt', 'Sonstiges'];
-function viewEinkauf() {
-  const t = today();
-  const open = state.shop.filter(i => !i.done), done = state.shop.filter(i => i.done);
-  let html = `<div class="top"><div><div class="sub">${open.length} Artikel offen</div><h1>Einkauf</h1></div></div>`;
-  html += `<div class="addrow"><label style="flex:1"><span class="sr">Artikel hinzufügen</span><input id="f-shop" placeholder="Was fehlt? z.B. 2 l Milch" enterkeyhint="done" autocomplete="off"></label><button class="icon-btn acc" data-a="shopAdd" aria-label="Hinzufügen">${svg('plus', 22, 2.5)}</button></div>`;
+function mealCards(t) {
+  let html = '';
   // Essensplan
   let days = '';
   for (let i = 0; i < 7; i++) {
@@ -2234,6 +2344,13 @@ function viewEinkauf() {
     return `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(i.title)}</div><div class="votes">${i.votes.map(w => M(w)).filter(Boolean).map(m => avatar(m, 20)).join('')}<span class="small muted">${i.votes.length} ${i.votes.length === 1 ? 'Stimme' : 'Stimmen'}</span></div></div>
     <button class="vote${on ? ' on' : ''}" data-a="ideaVote" data-id="${i.id}" aria-pressed="${on}" aria-label="Dafür stimmen">${svg('heart', 18, 2, on ? '#fff' : 'currentColor')}</button>${isParent() || i.by === me ? `<button class="x" data-a="ideaDel" data-id="${i.id}" aria-label="Löschen">${svg('x', 16)}</button>` : ''}</div>`;
   }).join('') : '<div class="empty">Noch keine Wünsche. Was wollt ihr diese Woche essen?</div>'}</section>`;
+  return html;
+}
+function viewEinkauf() {
+  const t = today();
+  const open = state.shop.filter(i => !i.done), done = state.shop.filter(i => i.done);
+  let html = `<div class="top"><div><div class="sub">${open.length} Artikel offen</div><h1>Einkauf</h1></div></div>`;
+  html += `<div class="addrow"><label style="flex:1"><span class="sr">Artikel hinzufügen</span><input id="f-shop" placeholder="Was fehlt? z.B. 2 l Milch" enterkeyhint="done" autocomplete="off"></label><button class="icon-btn acc" data-a="shopAdd" aria-label="Hinzufügen">${svg('plus', 22, 2.5)}</button></div>`;
   // Liste
   let list = '';
   for (const cat of CAT_ORDER) {
@@ -2383,7 +2500,8 @@ function renderMain() {
   const app = document.getElementById('app');
   if (!DEMO && !famCode) { app.innerHTML = viewLoginCode(); return; }
   if (!me || !M(me)) { app.innerHTML = viewPick(); return; }
-  const v = { heute: viewHeute, kalender: viewKalender, aemtchen: viewAemtchen, einkauf: viewEinkauf, familie: viewFamilie }[ui.tab] || viewHeute;
+  if (!['heute', 'planen', 'aufgaben', 'zuhause', 'ich'].includes(ui.tab)) route(ui.tab, ui.sub);
+  const v = { heute: viewHeute, planen: viewPlanen, aufgaben: viewAufgaben, zuhause: viewZuhause, ich: viewIch }[ui.tab] || viewHeute;
   app.innerHTML = `<main class="page">${v()}</main>${nav()}`;
   renderCallOv();
 }
@@ -2404,7 +2522,7 @@ const onVals = id => [...document.querySelectorAll('#' + id + ' .tg.on')].map(b 
 
 function eventSheet(e, occDate) {
   const edit = !!e;
-  e = e || { title: '', date: ui.tab === 'kalender' ? ui.sel : today(), time: '', who: [], driver: false, repeat: 'none' };
+  e = e || { title: '', date: isCal() ? ui.sel : today(), time: '', who: [], driver: false, repeat: 'none' };
   let html = `<h2>${edit ? 'Termin bearbeiten' : 'Neuer Termin'}</h2>
   <label class="fld">Was?<input id="f-title" value="${esc(e.title)}" placeholder="z.B. Basketball-Training" maxlength="60"></label>
   <div class="row2"><label class="fld">${e.repeat === 'weekly' ? 'Ab' : 'Datum'}<input id="f-date" type="date" value="${e.date}"></label><label class="fld">Uhrzeit<input id="f-time" type="time" value="${e.time}"></label></div>
@@ -2421,7 +2539,7 @@ function eventSheet(e, occDate) {
 
 function bookingSheet(b) {
   const cars = state.cars;
-  const d = ui.tab === 'kalender' ? (ui.sel < today() ? today() : ui.sel) : today();
+  const d = isCal() ? (ui.sel < today() ? today() : ui.sel) : today();
   const whoList = isParent() ? MEMBERS : [M(me)];
   openSheet(`<h2>Auto reservieren</h2>
   ${cars.length > 1 ? `<div class="fld">Welches Auto?<div class="tgs" id="f-car">${cars.map((c, i) => `<button class="tg${i === 0 ? ' on' : ''}" data-a="tglOne" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div></div>` : `<input type="hidden" id="f-car1" value="${cars[0].id}">`}
@@ -2444,7 +2562,7 @@ function bookingInfoSheet(b) {
 
 // ---------- Aktionen ----------
 const A = {
-  tab(d) { closeSheet(); ui.tab = d.tab; ui.sub = ''; if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
+  tab(d) { closeSheet(); route(d.tab, ''); if (d.tab === 'aemtchen' && M(me).role === 'child') ui.choreWho = me; renderMain(); window.scrollTo(0, 0); },
   closeSheet(d, el, ev) { if (ev.target === el) closeSheet(); },
   filter(d) { ui.filter = d.f; renderMain(); },
   day(d) { ui.sel = d.d; renderMain(); },
@@ -2537,8 +2655,15 @@ const A = {
     closeSheet(); toast('Ruhezeiten gespeichert.');
   },
   noop() {},
-  go(d) { closeSheet(); ui.tab = d.tab; ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
-  sub(d) { if (d.s === 'rb') { openStory(); return; } ui.sub = d.s || ''; renderMain(); window.scrollTo(0, 0); },
+  go(d) { closeSheet(); route(d.tab, d.s || ''); renderMain(); window.scrollTo(0, 0); },
+  seg(d) { closeSheet(); ui.tab = d.tab; ui.seg[d.tab] = d.k; ui.sub = ''; renderMain(); window.scrollTo(0, 0); },
+  ichSub(d) { ui.tab = 'ich'; ui.sub = d.s; renderMain(); window.scrollTo(0, 0); },
+  sub(d) {
+    if (d.s === 'rb') { openStory(); return; }
+    if (!d.s) { ui.sub = ''; renderMain(); window.scrollTo(0, 0); return; }
+    if (ICH_SUBS.includes(d.s)) ui.tab = 'ich';
+    route(ui.tab === 'ich' && ICH_SUBS.includes(d.s) ? 'ich' : 'familie', d.s); renderMain(); window.scrollTo(0, 0);
+  },
   infoF(d) { ui.infoF = d.f; renderMain(); },
   sizeWho(d) { ui.sizeWho = d.w; renderMain(); },
   pwToggle() { ui.pwShow = !ui.pwShow; renderMain(); },
@@ -2839,7 +2964,7 @@ const A = {
     const n = diffDays(today(), c.date);
     openSheet(`<h2>${esc(c.title)}</h2><div class="note" style="font-size:15px">${fmtLong(c.date)} ${pd(c.date).getFullYear()} · ${n === 0 ? 'heute!' : 'noch ' + n + (n === 1 ? ' Tag' : ' Tage')}${c.by ? '<br>Eingetragen von ' + esc(M(c.by).name) : ''}</div><button class="btn-big" data-a="openPack" data-id="${c.id}">${svg('bag', 18)} Packliste öffnen</button><button class="btn-big danger" data-a="delCountdown" data-id="${c.id}">Countdown löschen</button>`);
   },
-  openPack(d) { closeSheet(); ui.tab = 'familie'; ui.sub = 'pack'; ui.packList = d.id; renderMain(); window.scrollTo(0, 0); },
+  openPack(d) { closeSheet(); ui.tab = 'planen'; ui.seg.planen = 'pack'; ui.sub = ''; ui.packList = d.id; renderMain(); window.scrollTo(0, 0); },
   delCountdown(d) { if (!confirm('Countdown löschen?')) return; dispatch('deleteCountdown', { id: d.id }); closeSheet(); },
   async enablePush() {
     try {
@@ -2873,7 +2998,7 @@ const A = {
     const p = { id: d.id || uid(), title, date, time: val('f-time'), who: onVals('f-who'), driver: document.getElementById('f-driver').checked, repeat: val('f-repeat'), skip: old ? old.skip : [] };
     dispatch(d.id ? 'updateEvent' : 'addEvent', p);
     closeSheet();
-    if (!d.id && ui.tab === 'kalender') { ui.sel = date; ui.week = mondayOf(date); renderMain(); }
+    if (!d.id && isCal()) { ui.sel = date; ui.week = mondayOf(date); renderMain(); }
     toast('Gespeichert.');
   },
   skipOcc(d) { dispatch('skipOcc', { id: d.id, date: d.date }); closeSheet(); toast('Termin am ' + fmtShort(d.date) + ' abgesagt.'); },
