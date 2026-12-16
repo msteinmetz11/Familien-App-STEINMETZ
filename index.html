@@ -561,6 +561,28 @@ details.tripf{border-radius:16px;background:var(--soft);padding:10px 14px}detail
 .wstrip button{position:relative;width:78px;height:94px;flex-shrink:0;border-radius:14px;overflow:hidden;background:var(--soft);padding:0}.wstrip img{width:100%;height:100%;object-fit:cover}.wstrip em{position:absolute;left:6px;bottom:4px;font-style:normal;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .wfull{width:100%;border-radius:18px;display:block;background:var(--soft);min-height:200px}
 @media (prefers-reduced-motion: reduce){.sky>i,.egg,.hcard .hic,.bdcake,.streak .sfl,.lvr i,.trip .tplane{animation:none!important}}
+
+.sky2{position:relative;overflow:hidden;flex-shrink:0;margin:calc(-1 * (env(safe-area-inset-top) + 16px)) -18px 0;height:calc(env(safe-area-inset-top) + 236px)}
+.sky2>i{position:absolute;font-style:normal;pointer-events:none}
+.sky2 .h2row{position:absolute;left:20px;right:20px;bottom:46px;display:flex;align-items:center;gap:12px;z-index:2}
+.sky2 .meav{box-shadow:0 0 0 3px rgba(255,255,255,.6),0 0 0 5px rgba(255,255,255,.95)}
+.sky2 .skyt{flex:1;min-width:0}.sky2 .sub{color:inherit;opacity:.88;font-size:14px}.sky2 h1{color:inherit;font-size:29px}
+.sky2[style*="color:#fff"] h1,.sky2[style*="color:#fff"] .sub{text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.sky2 .u2{right:30px;top:calc(env(safe-area-inset-top) + 26px);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#FFF4C2,#FFC83D 60%,#FF9A3D);box-shadow:0 0 50px 16px rgba(255,200,61,.45);animation:s2up 3s ease-out both}
+.sky2 .u2.low{top:calc(env(safe-area-inset-top) + 40px);right:26px;width:68px;height:68px;opacity:.95;background:radial-gradient(circle,#FFF1C9,#FFB347 60%,#FF7A45)}
+.sky2 .m2{right:40px;top:calc(env(safe-area-inset-top) + 24px);width:58px;height:58px;border-radius:50%;box-shadow:-14px 7px 0 0 #FFE9A8}
+.sky2 .s2{color:#fff;animation:s2tw ease-in-out infinite}
+.sky2 .c2{left:0;border-radius:30px;background:#fff;animation:s2drift linear infinite}.sky2 .c2.st2{animation:none}
+.sky2 .c2:not(.st2){margin-top:env(safe-area-inset-top)}
+.sky2 .r2{top:calc(env(safe-area-inset-top) + 80px);width:2px;height:14px;border-radius:2px;background:rgba(220,235,255,.85);animation:s2rain linear infinite}
+.sky2 .f2{top:calc(env(safe-area-inset-top) + 60px);color:#fff;animation:s2snow linear infinite}
+@keyframes s2up{0%{transform:translateY(18px);opacity:.6}100%{transform:none;opacity:1}}
+@keyframes s2tw{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes s2drift{0%{transform:translateX(-140px)}100%{transform:translateX(min(560px,110vw))}}
+@keyframes s2rain{0%{transform:translateY(-20px)}100%{transform:translateY(200px)}}
+@keyframes s2snow{0%{transform:translateY(-10px) translateX(0)}100%{transform:translateY(190px) translateX(14px)}}
+.skysheet{position:relative;z-index:1;margin:-46px -18px 0;padding:22px 18px 0;border-radius:28px 28px 0 0;background-color:var(--bg);background-image:var(--pat,none);background-size:var(--patsz,auto);display:flex;flex-direction:column;gap:18px}
+@media (prefers-reduced-motion: reduce){.sky2>i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2241,17 +2263,33 @@ ${wall ? `<div class="gwall">${wall}</div>` : `<div class="note" style="margin:0
 function skyOn() { return !LS.get('fa_sky_off', false); }
 function skyHead(t, greet, meM, hat) {
   const h = new Date().getHours(), night = h >= 20 || h < 6, eve = h >= 17 && !night, morn = h < 10 && !night;
-  const k = weather ? WX(weather.c)[1] : 'sun';
-  const cloud = (x, y, w, d, o) => `<i class="cl" style="left:${x}%;top:${y}px;width:${w}px;height:${Math.round(w * .32)}px;animation-duration:${d}s;opacity:${o}"></i>`;
+  const k = weather ? WX(weather.c)[1] : 'sun', rm = reduceMotion();
+  const cloud = (top, w, d, dl, o, col) => `<i class="c2" style="top:${top}px;width:${w}px;height:${Math.round(w * .32)}px;animation-duration:${d}s;animation-delay:-${dl}s;opacity:${o}${col ? ';background:' + col : ''}"></i>`;
   let bg, ink = '#1B1B2F', deco = '';
-  if (night) { bg = 'linear-gradient(160deg,#0B1030,#2A1F5A 70%,#4A3070)'; ink = '#fff'; for (let i = 0; i < 12; i++) deco += `<i class="st" style="left:${40 + (i * 37) % 58}%;top:${8 + (i * 23) % 70}%;animation-delay:-${(i * .4).toFixed(1)}s">✦</i>`; deco += '<i class="moon"></i>'; }
-  else if (k === 'rain') { bg = 'linear-gradient(160deg,#5C6B80,#9AA8BA)'; ink = '#fff'; deco = cloud(66, 8, 70, 0, .9) + cloud(80, 20, 56, 0, .8); for (let i = 0; i < 12; i++) deco += `<i class="dr" style="left:${66 + (i * 13) % 30}%;animation-delay:-${(i * .17).toFixed(2)}s"></i>`; }
-  else if (k === 'snow') { bg = 'linear-gradient(160deg,#9FB3CC,#DCE6F2)'; deco = cloud(68, 8, 74, 0, .95); for (let i = 0; i < 10; i++) deco += `<i class="fk" style="left:${64 + (i * 13) % 32}%;animation-delay:-${(i * .5).toFixed(1)}s">❄</i>`; }
-  else if (k === 'cloud') { bg = 'linear-gradient(160deg,#A9C3DC,#E3ECF5)'; deco = cloud(66, 12, 80, 40, .95) + cloud(76, 46, 60, 55, .8); }
-  else if (eve) { bg = 'linear-gradient(160deg,#FF9A6B,#FF6F91 60%,#8A5BB8)'; ink = '#fff'; deco = '<i class="sun low"></i>'; }
-  else { bg = morn ? 'linear-gradient(160deg,#8FD0F5,#FFE0B0 85%)' : 'linear-gradient(160deg,#6FC3F2,#BFE6FF)'; deco = '<i class="sun"></i>' + cloud(66, 52, 54, 38, .85); }
-  const wx = weather ? ' · ' + weather.t + '° ' + WX(weather.c)[0] : '';
-  return `<div class="sky" style="background:${bg};color:${ink}">${reduceMotion() ? '' : deco}<button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 52)}${stickerTag(meM.id)}</button><div class="skyt"><div class="sub">${fmtLong(t)}${wx}</div><h1>${greet}, ${esc(meM.name)}!</h1></div></div>`;
+  if (night) {
+    bg = 'linear-gradient(180deg,#0B1030,#2A1F5A 70%,#4A3070)'; ink = '#fff';
+    for (let i = 0; i < 22; i++) deco += `<i class="s2" style="left:${(i * 37) % 96}%;top:${14 + (i * 23) % 55}%;font-size:${7 + i % 3 * 3}px;animation-duration:${(1.6 + (i % 4) * .5).toFixed(1)}s">✦</i>`;
+    deco += '<i class="m2"></i>';
+  } else if (k === 'rain') {
+    bg = 'linear-gradient(180deg,#5C6B80,#9AA8BA)'; ink = '#fff';
+    deco = '<i class="c2 st2" style="left:24px;top:calc(env(safe-area-inset-top) + 26px);width:160px;height:48px;background:#8C9BB0"></i><i class="c2 st2" style="left:130px;top:calc(env(safe-area-inset-top) + 44px);width:190px;height:52px;background:#7A889C"></i>';
+    for (let i = 0; i < 26; i++) deco += `<i class="r2" style="left:${(i * 29) % 100}%;animation-duration:${(0.7 + (i % 5) * .12).toFixed(2)}s;animation-delay:-${((i * .37) % 1.2).toFixed(2)}s"></i>`;
+  } else if (k === 'snow') {
+    bg = 'linear-gradient(180deg,#8FA6C2,#DCE6F2)';
+    deco = '<i class="c2 st2" style="left:40px;top:calc(env(safe-area-inset-top) + 30px);width:170px;height:50px;background:#F4F7FB"></i>';
+    for (let i = 0; i < 18; i++) deco += `<i class="f2" style="left:${(i * 37) % 100}%;font-size:${9 + (i * 7) % 8}px;animation-duration:${(4 + (i % 5)).toFixed(1)}s;animation-delay:-${((i * .9) % 5).toFixed(1)}s">❄</i>`;
+  } else if (k === 'cloud') {
+    bg = 'linear-gradient(180deg,#9DB8D3,#E3ECF5)';
+    deco = cloud(60, 110, 40, 5, .95) + cloud(110, 80, 55, 30, .85) + cloud(40, 70, 48, 20, .7);
+  } else if (eve) {
+    bg = 'linear-gradient(180deg,#FF9A6B,#FF6F91 55%,#8A5BB8)'; ink = '#fff';
+    deco = '<i class="u2 low"></i>' + cloud(70, 80, 50, 12, .45, '#FFD1C2');
+  } else {
+    bg = morn ? 'linear-gradient(180deg,#7EC8F2,#FFD9A8 75%,#FFB88A)' : 'linear-gradient(180deg,#5FB8F0,#BFE6FF)';
+    deco = '<i class="u2"></i>' + cloud(66, 90, 34, 4, .8) + cloud(120, 60, 46, 26, .6);
+  }
+  const wx = weather ? ' · ' + (night && k === 'sun' ? '🌙' : WXE(weather.c)) + ' ' + weather.t + '°' : '';
+  return `<div class="sky2" style="background:${bg};color:${ink}">${rm ? '' : deco}<div class="h2row"><button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}${stickerTag(meM.id)}</button><div class="skyt"><div class="sub">${fmtLong(t)}${wx}</div><h1>${greet}, ${esc(meM.name)}!</h1></div></div></div>`;
 }
 
 // ---------- Urlaubs-Modus ----------
@@ -2362,7 +2400,7 @@ function applyLook() {
   const r = document.documentElement.style, L = lookOf(me), C = LOOKC[L.c];
   const set = (a, i) => { r.setProperty('--acc', a); r.setProperty('--navact', a); r.setProperty('--navactink', i); r.setProperty('--accink', i); };
   if (hweenOn()) set('#F97316', '#1B1B2F'); else if (C && L.c !== 'gelb') set(C[1], C[2]); else ['--acc', '--navact', '--navactink', '--accink'].forEach(k => r.removeProperty(k));
-  const [img, sz] = patCss(L.p || 0, C ? C[1] : '#FFC83D'); document.body.style.backgroundImage = img === 'none' ? '' : img; document.body.style.backgroundSize = sz;
+  const [img, sz] = patCss(L.p || 0, C ? C[1] : '#FFC83D'); document.body.style.backgroundImage = img === 'none' ? '' : img; document.body.style.backgroundSize = sz; r.setProperty('--pat', img); r.setProperty('--patsz', sz);
 }
 function viewDesign() {
   const L = lookOf(me), C = LOOKC[L.c] || LOOKC.gelb, m = M(me), [img, sz] = patCss(L.p || 0, C[1]);
@@ -2672,7 +2710,8 @@ function viewHeute() {
   const greet = tod === 'm' ? 'Guten Morgen' : tod === 'n' ? 'Hallo' : 'Guten Abend';
   const ban = holidayBanner(t), info = dayInfo(t);
   const hat = hatOf(t), trip = tripNow(t);
-  let html = skyOn() ? skyHead(t, greet, meM, hat) : `<div class="top hello"><button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}${stickerTag(me)}</button><div style="flex:1;min-width:0"><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
+  const sky = skyOn(), head = sky ? skyHead(t, greet, meM, hat) : '';
+  let html = sky ? '' : `<div class="top hello"><button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}${stickerTag(me)}</button><div style="flex:1;min-width:0"><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
   html += bdayCards(t) + rbBanner(t);
   if (xmasOn(t)) html += xmasCard(t);
@@ -2721,7 +2760,7 @@ function viewHeute() {
   }
   html += `<div class="lts">${tiles.join('')}</div>`;
   html += eggLayer(t);
-  return html;
+  return sky ? head + `<div class="skysheet">${html}</div>` : html;
 }
 
 // ---------- Person antippen ----------
