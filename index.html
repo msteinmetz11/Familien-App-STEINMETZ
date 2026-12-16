@@ -395,6 +395,15 @@ h1{font-size:30px}
 .lt{border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left;color:#1B1B2F}
 .lt .li{font-size:24px}.lt b{display:block;font-family:var(--head);font-size:20px;line-height:1.1}.lt em{display:block;font-style:normal;font-size:12px;font-weight:800;color:#5E586B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}
 :root[data-theme=dark] .lt{filter:brightness(.9)}
+.ptsbig{display:flex;align-items:center;gap:14px;background:#E3F7EE;color:#1B1B2F;border-radius:24px;padding:16px 18px}
+.ptsbig>span{font-size:34px}.ptsbig em{display:block;font-style:normal;font-size:12px;font-weight:800;color:#5E586B}.ptsbig b{display:block;font-family:var(--head);font-size:32px;line-height:1}
+.ptsbig i{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:#0F6B4E;text-align:right;max-width:120px}
+.rqst{display:flex;align-items:center;gap:12px;border-radius:22px;padding:14px 16px;color:#1B1B2F}.rqst>span{font-size:28px}.rqst b{display:block;font-size:15px}.rqst em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#5E586B}
+.focus.paynow{background:#1B1B2F;color:#fff}.focus.paynow .fm span{color:#CFC9E4;opacity:1}
+.paystep{font-size:12px;font-weight:700;color:#CFC9E4;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.rpill{height:34px;padding:0 12px;border-radius:17px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
+.rpill.go{background:var(--acc);color:var(--accink)}
+.rbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.rbar i{display:block;height:100%;background:#3DD6A3;border-radius:3px}
 </style>
 </head>
 <body>
@@ -423,7 +432,7 @@ const MEMBERS = [
   { id: 'amy', name: 'Amy', role: 'child', dot: '#1FA37A', bg: '#CDEFE2', fg: '#0F6B4E' }
 ];
 const MEMBER_IDS = MEMBERS.map(m => m.id);
-const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints', 'infoSet', 'callSend', 'callRing', 'callClose', 'callReply'];
+const PARENT_OPS = ['addChore', 'deleteChore', 'addReward', 'deleteReward', 'decideRequest', 'addCar', 'deleteCar', 'decideBooking', 'txAdd', 'txDel', 'allowSet', 'settingSet', 'pointsAdj', 'pointsAdjDel', 'resetPoints', 'infoSet', 'callSend', 'callRing', 'callClose', 'callReply', 'requestPaid'];
 
 function freshState() {
   return {
@@ -674,7 +683,7 @@ function applyOp(s, op, opts) {
       break;
     }
     case 'addReward':
-      if (p.id) s.rewards.push({ id: str(p.id, 40), title: str(p.title, 40) || 'Belohnung', cost: clampInt(p.cost, 1, 5000) });
+      if (p.id) { const cents = clampInt(p.cents, 0, 100000); const r = { id: str(p.id, 40), title: str(p.title, 40) || 'Belohnung', cost: clampInt(p.cost, 1, 5000) }; if (cents) r.cents = cents; s.rewards.push(r); }
       break;
     case 'deleteReward':
       s.rewards = s.rewards.filter(r => r.id !== p.id);
@@ -682,7 +691,7 @@ function applyOp(s, op, opts) {
     case 'requestReward': {
       const r = s.rewards.find(r => r.id === p.rewardId);
       if (r && validWho(p.who) && balance(s, p.who) >= r.cost)
-        s.requests.push({ id: str(p.id, 40), who: p.who, title: r.title, cost: r.cost, status: 'pending', at: str(p.at, 30) });
+        s.requests.push(Object.assign({ id: str(p.id, 40), who: p.who, title: r.title, cost: r.cost, status: 'pending', at: str(p.at, 30) }, r.cents ? { cents: r.cents } : {}));
       break;
     }
     case 'addCar':
@@ -995,6 +1004,11 @@ function applyOp(s, op, opts) {
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
+    case 'requestPaid': {
+      const q = s.requests.find(q => q.id === p.id);
+      if (q && q.status === 'ok' && q.cents) { q.paid = true; q.paidAt = str(p.at, 30); }
+      break;
+    }
     case 'decideRequest': {
       const q = s.requests.find(q => q.id === p.id);
       if (q && q.status === 'pending') q.status = p.ok ? 'ok' : 'no';
@@ -1366,7 +1380,7 @@ const ICH_SUBS = ['profil', 'wish', 'eltern'];
 // alte Ziele (Tabs/Unterseiten von früher) auf das neue Layout abbilden
 function route(tab, s) {
   const M2 = { kalender: ['planen', 'kal'], aemtchen: ['aufgaben', 'auf'], einkauf: ['zuhause', 'einkauf'] };
-  const F = { essen: ['zuhause', 'essen'], pinn: ['zuhause', 'pinn'], info: ['zuhause', 'info'], schule: ['planen', 'schule'], muell: ['planen', 'muell'], pack: ['planen', 'pack'], geld: ['aufgaben', 'geld'] };
+  const F = { essen: ['zuhause', 'essen'], pinn: ['zuhause', 'pinn'], info: ['zuhause', 'info'], schule: ['planen', 'schule'], muell: ['planen', 'muell'], pack: ['planen', 'pack'], geld: ['aufgaben', 'bel'] };
   if (M2[tab]) { ui.tab = M2[tab][0]; ui.seg[ui.tab] = M2[tab][1]; ui.sub = ''; return; }
   if (tab === 'familie') {
     if (F[s]) { ui.tab = F[s][0]; ui.seg[ui.tab] = F[s][1]; ui.sub = ''; return; }
@@ -1385,9 +1399,53 @@ function viewPlanen() {
   return segBar('planen', [['kal', 'Kalender'], ['schule', 'Stundenplan'], ['muell', 'Müll'], ['pack', 'Packlisten']]) + embedded(inner);
 }
 function viewAufgaben() {
-  const kid = M(me).role === 'child', k = ui.seg.aufgaben;
+  const kid = M(me).role === 'child'; let k = ui.seg.aufgaben;
+  if (k !== 'bel') k = ui.seg.aufgaben = 'auf';
   if (k === 'auf' && kid) ui.choreWho = me;
-  return segBar('aufgaben', [['auf', kid ? 'Meine Aufgaben' : 'Aufgaben & Punkte'], ['geld', 'Taschengeld']]) + embedded(k === 'geld' ? viewGeld : viewAemtchen);
+  ui.noRewards = true;
+  try { return segBar('aufgaben', [['auf', kid ? 'Meine Aufgaben' : 'Aufgaben & Punkte'], ['bel', 'Belohnungen']]) + embedded(k === 'bel' ? viewBelohnungen : viewAemtchen); }
+  finally { ui.noRewards = false; }
+}
+const eurTxt = c => (c / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
+function viewBelohnungen() {
+  const kid = M(me).role === 'child', par = isParent();
+  let html = `<div class="top"><div><div class="sub">${kid ? 'Punkte einlösen' : 'Anfragen & alle Belohnungen'}</div><h1>Belohnungen</h1></div></div>`;
+  const recent = q => (Date.now() - (Date.parse(q.paidAt || q.at) || 0)) < 7 * 864e5;
+  if (kid) {
+    const bal = balance(state, me), money = state.rewards.filter(r => r.cents && r.cost <= bal).sort((a, b) => b.cents - a.cents)[0];
+    html += `<div class="ptsbig"><span>⭐</span><div><em>MEINE PUNKTE</em><b>${bal}</b></div>${money ? `<i>Du kannst ${eurTxt(money.cents)} einlösen! 💸</i>` : ''}</div>`;
+    const mine = state.requests.filter(q => q.who === me && (q.status === 'pending' || (q.status === 'ok' && q.cents && !q.paid) || ((q.paid || q.status === 'no') && recent(q)))).slice(-3).reverse();
+    for (const q of mine) {
+      const [bg, ic, tt, sub] = q.status === 'pending' ? ['#FFF0C2', '⏳', esc(q.title) + ' angefragt', 'Mama oder Papa müssen noch freigeben']
+        : q.status === 'no' ? ['#FFE1DA', '🙅', esc(q.title) + ': diesmal nicht', 'Deine ' + q.cost + ' Punkte hast du zurück']
+        : q.paid ? ['#9FE6C8', '💸', eurTxt(q.cents) + ' sind auf deinem Revolut!', 'Viel Spaß!']
+        : ['#E6F0FF', '👍', 'Freigegeben!', eurTxt(q.cents) + ' kommen gleich auf dein Revolut'];
+      html += `<div class="rqst" style="background:${bg}"><span>${ic}</span><div><b>${tt}</b><em>${sub}</em></div></div>`;
+    }
+  }
+  if (par) {
+    const pend = state.requests.filter(q => q.status === 'pending'), topay = state.requests.filter(q => q.status === 'ok' && q.cents && !q.paid);
+    html += `<div class="sh"><span>Anfragen</span>${pend.length + topay.length ? `<span class="cnt">${pend.length + topay.length}</span>` : ''}</div>`;
+    if (!pend.length && !topay.length) html += `<div class="fdone"><span>🎉</span><div><b>Keine offenen Anfragen</b><span>Alles erledigt</span></div></div>`;
+    for (const q of pend) { const k = M(q.who);
+      html += `<section class="focus" style="background:#FFC83D"><div class="fm">${avatar(k, 44)}<div><b>${esc(k.name)} möchte ${q.cents ? eurTxt(q.cents) + ' auf Revolut' : '„' + esc(q.title) + '“'}</b><span>für ${q.cost} Punkte</span></div></div><div class="fa"><button class="fb" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="fb sq ghost" data-a="decide" data-id="${q.id}" data-ok="" aria-label="Ablehnen">✕</button></div></section>`; }
+    for (const q of topay) { const k = M(q.who);
+      html += `<section class="focus paynow"><div class="fh"><span style="color:#FFC83D;opacity:1">JETZT ÜBERWEISEN</span></div><div class="fm"><span class="fi">💸</span><div><b>${eurTxt(q.cents)} an ${esc(k.name)}</b><span>Über Revolut · Punkte sind schon abgezogen</span></div></div><div class="paystep">1. Revolut öffnen und ${eurTxt(q.cents)} an ${esc(k.name)} senden · 2. Hier bestätigen</div><div class="fa"><button class="fb" style="background:#3DD6A3" data-a="paid" data-id="${q.id}">Überwiesen ✓</button></div></section>`; }
+  }
+  const bal = kid ? balance(state, me) : 0;
+  html += `<div class="sh"><span>Alle Belohnungen</span>${par ? '<button class="link" data-a="newReward">+ Neu</button>' : ''}</div>`;
+  html += `<section class="glist">${state.rewards.slice().sort((a, b) => a.cost - b.cost).map(r => {
+    const pendThis = kid && state.requests.some(q => q.who === me && q.status === 'pending' && q.title === r.title);
+    const ic = r.cents ? '💸' : '🎟️', bg = r.cents ? '#E3F7EE' : '#FFF0C2';
+    let right = '', sub = r.cost + ' Punkte' + (r.cents ? ' · ' + (kid ? 'kommt auf dein Revolut' : 'Auszahlung über Revolut') : ''), bar = '';
+    if (kid) {
+      if (pendThis) right = `<span class="rpill">⏳ Wartet</span>`;
+      else if (bal >= r.cost) right = `<button class="rpill go" data-a="redeem" data-id="${r.id}">Einlösen</button>`;
+      else { right = `<span class="rpill">🔒 ${r.cost}</span>`; sub = 'noch ' + (r.cost - bal) + ' Punkte'; bar = `<span class="rbar"><i style="width:${Math.round(bal / r.cost * 100)}%"></i></span>`; }
+    } else if (par) right = `<button class="rpill" data-a="delReward" data-id="${r.id}" aria-label="${esc(r.title)} löschen">Löschen</button>`;
+    return `<div class="gr"><span class="gi" style="background:${bg}">${ic}</span><div class="gt"><b>${esc(r.title)}</b><span${bar ? ' style="color:var(--warn)"' : ''}>${sub}</span>${bar}</div>${right}</div>`;
+  }).join('') || '<div class="empty">Noch keine Belohnungen.</div>'}</section>`;
+  return html;
 }
 function viewZuhause() {
   const k = ui.seg.zuhause;
@@ -2194,7 +2252,7 @@ function viewAemtchen() {
   if (!ui.choreWho) ui.choreWho = M(me).role === 'child' ? me : KIDS[0].id;
   const who = ui.choreWho, wm = M(who);
   const canTick = who === me || isParent();
-  let html = `<div class="top"><div><div class="sub">Punkte &amp; Belohnungen</div><h1>Aufgaben</h1></div></div>`;
+  let html = `<div class="top"><div><div class="sub">${who === me ? 'Abhaken bringt Punkte' : 'Ämter der Kinder'}</div><h1>${who === me ? 'Meine Aufgaben' : 'Aufgaben'}</h1></div></div>`;
   html += `<div class="chips">${KIDS.map(k => `<button class="chip${who === k.id ? ' on' : ''}" data-a="choreWho" data-w="${k.id}"><span class="dot" style="background:${k.dot}"></span>${esc(k.name)}${k.id === me ? ' (ich)' : ''}</button>`).join('')}</div>`;
   const wp = weekPoints(who, ws), bal = balance(state, who);
   const board = KIDS.map(k => ({ k, p: weekPoints(k.id, ws) })).sort((a, b) => b.p - a.p);
@@ -2211,7 +2269,7 @@ function viewAemtchen() {
   html += `<section class="card"><div class="card-h"><h2>Aufgaben heute</h2><span class="small muted">${cs.filter(c => isDone(c, t)).length}/${cs.length}</span></div>${cs.length ? cs.map(c => choreBtn(c, t, canTick)).join('') : '<div class="empty">Heute keine Aufgaben – frei!</div>'}</section>`;
 
   const myReq = state.requests.filter(q => q.who === who && q.status === 'pending');
-  html += `<section class="card"><h2>Belohnungen</h2>${myReq.map(q => `<div class="rw" style="background:var(--tagbg)"><div class="rw-top"><b style="font-size:14px">${esc(q.title)}</b><span class="small" style="color:var(--tagfg);font-weight:600">wartet auf Freigabe</span></div></div>`).join('')}${state.rewards.map(r => {
+  if (!ui.noRewards) html += `<section class="card"><h2>Belohnungen</h2>${myReq.map(q => `<div class="rw" style="background:var(--tagbg)"><div class="rw-top"><b style="font-size:14px">${esc(q.title)}</b><span class="small" style="color:var(--tagfg);font-weight:600">wartet auf Freigabe</span></div></div>`).join('')}${state.rewards.map(r => {
     const ok = bal >= r.cost;
     const btn = who === me ? `<button class="btn" data-a="redeem" data-id="${r.id}" ${ok ? '' : 'disabled'}>Einlösen</button>` : '';
     return `<div class="rw"><div class="rw-top"><div><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte${ok ? '' : ' · noch ' + (r.cost - bal)}</div></div>${btn}</div><div class="prog"><div style="width:${Math.min(100, Math.round(Math.max(0, bal) / r.cost * 100))}%"></div></div></div>`;
@@ -2219,10 +2277,10 @@ function viewAemtchen() {
 
   if (isParent()) {
     const pend = state.requests.filter(q => q.status === 'pending');
-    if (pend.length) html += `<section class="card"><div class="card-h"><h2>Anfragen</h2><span class="small warn">${pend.length} offen</span></div>${pend.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:var(--card)" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
+    if (pend.length && !ui.noRewards) html += `<section class="card"><div class="card-h"><h2>Anfragen</h2><span class="small warn">${pend.length} offen</span></div>${pend.map(q => { const k = M(q.who); return `<div class="rw"><div style="display:flex;gap:10px;align-items:center">${avatar(k, 32)}<div style="flex:1"><div style="font-size:14px;font-weight:600">${esc(k.name)} will einlösen</div><div class="small muted">${esc(q.title)} · ${q.cost} P</div></div></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="decide" data-id="${q.id}" data-ok="1">Freigeben</button><button class="btn ghost" style="flex:1;background:var(--card)" data-a="decide" data-id="${q.id}" data-ok="">Ablehnen</button></div></div>`; }).join('')}</section>`;
     const all = state.chores.filter(c => c.who === who);
     html += `<section class="card"><div class="card-h"><h2>Aufgaben von ${esc(wm.name)}</h2><span class="small muted">Eltern</span></div>${all.map(c => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(c.title)}</div><div class="small muted">${c.days.length === 7 ? 'Täglich' : c.days.slice().sort().map(d => WD[d]).join(', ')} · ${c.points} P</div></div><button class="x" data-a="delChore" data-id="${c.id}" aria-label="${esc(c.title)} löschen">${svg('x', 16)}</button></div>`).join('') || '<div class="empty">Noch keine Aufgaben.</div>'}<button class="btn dark" data-a="newChore">+ Neue Aufgabe</button><button class="link" style="align-self:flex-start;color:var(--bad)" data-a="resetPts" data-w="${who}">Alle Punkte von ${esc(wm.name)} auf 0 setzen</button></section>`;
-    html += `<section class="card"><div class="card-h"><h2>Belohnungen verwalten</h2></div>${state.rewards.map(r => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte</div></div><button class="x" data-a="delReward" data-id="${r.id}" aria-label="${esc(r.title)} löschen">${svg('x', 16)}</button></div>`).join('')}<button class="btn ghost" data-a="newReward">+ Neue Belohnung</button></section>`;
+    if (!ui.noRewards) html += `<section class="card"><div class="card-h"><h2>Belohnungen verwalten</h2></div>${state.rewards.map(r => `<div class="mgr"><div class="t"><div style="font-size:14px;font-weight:600">${esc(r.title)}</div><div class="small muted">${r.cost} Punkte</div></div><button class="x" data-a="delReward" data-id="${r.id}" aria-label="${esc(r.title)} löschen">${svg('x', 16)}</button></div>`).join('')}<button class="btn ghost" data-a="newReward">+ Neue Belohnung</button></section>`;
   }
   return html;
 }
@@ -3025,15 +3083,25 @@ const A = {
     if (!days.length) return toast('Bitte mindestens einen Tag wählen.');
     dispatch('addChore', { id: uid(), title, who, points: val('f-pts'), days }); closeSheet();
   },
-  newReward() {
-    openSheet(`<h2>Neue Belohnung</h2><label class="fld">Was?<input id="f-title" maxlength="40" placeholder="z.B. Kinoabend"></label>
-    <label class="fld">Kostet Punkte<input id="f-cost" type="number" inputmode="numeric" value="100" min="1"></label>
-    <button class="btn-big" data-a="saveReward">Speichern</button>`);
+  newReward(d) {
+    const money = d && d.k === 'money';
+    openSheet(`<h2>Neue Belohnung</h2><div class="tgs"><button class="tg${money ? '' : ' on'}" data-a="newReward" data-k="">🎟️ Gutschein</button><button class="tg${money ? ' on' : ''}" data-a="newReward" data-k="money">💸 Geld über Revolut</button></div>
+    ${money ? `<label class="fld">Betrag in €<input id="f-eur" type="number" inputmode="decimal" value="5" min="1" step="0.5"></label>` : `<label class="fld">Was?<input id="f-title" maxlength="40" placeholder="z.B. Kinoabend"></label>`}
+    <label class="fld">Kostet Punkte<input id="f-cost" type="number" inputmode="numeric" value="${money ? 250 : 100}" min="1"></label>
+    ${money ? '<div class="note">Nach dem Freigeben überweist du den Betrag in Revolut und tippst hier „Überwiesen ✓“.</div>' : ''}
+    <button class="btn-big" data-a="saveReward" data-k="${money ? 'money' : ''}">Speichern</button>`);
   },
-  saveReward() {
+  saveReward(d) {
+    if (d && d.k === 'money') {
+      const eur = parseFloat(String(val('f-eur')).replace(',', '.')); if (!(eur > 0)) return toast('Bitte einen Betrag eingeben.');
+      const cents = Math.round(eur * 100);
+      dispatch('addReward', { id: uid(), title: eurTxt(cents) + ' auf Revolut', cost: val('f-cost'), cents }); closeSheet(); return;
+    }
     const title = val('f-title').trim(); if (!title) return toast('Bitte einen Namen eingeben.');
     dispatch('addReward', { id: uid(), title, cost: val('f-cost') }); closeSheet();
   },
+  paid(d) { dispatch('requestPaid', { id: d.id, at: new Date().toISOString() }); const q = state.requests.find(x => x.id === d.id); undoToast(q ? eurTxt(q.cents) + ' an ' + M(q.who).name + ' – erledigt' : 'Erledigt', null); },
+
   async loginCode() {
     const c = val('f-code').trim(); if (!c) return;
     famCode = c;
