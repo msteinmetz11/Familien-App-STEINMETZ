@@ -479,6 +479,88 @@ h1{font-size:30px}
 @keyframes nyfall{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(105vh) rotate(540deg)}}
 @keyframes nyspark{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion: reduce){.nyg,.nyg2,.nycard>i,.nybub,#nynum{animation:none!important}}
+.meav{position:relative}
+.meav.hat{position:relative}.meav.hat::after{content:attr(data-hat);position:absolute;top:-18px;left:4px;font-size:27px;transform:rotate(-16deg);pointer-events:none}
+.meav .stk,.ichhead .stk{position:absolute;right:-6px;bottom:-4px;font-size:20px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.ichhead>button:first-child{position:relative}
+.sky{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;border-radius:24px;padding:16px 16px 16px 18px;min-height:92px;box-shadow:var(--sh)}
+.sky .meav{position:relative;z-index:2;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 0 5px var(--acc)}
+.sky .skyt{position:relative;z-index:2;flex:1;min-width:0}.sky .sub{color:inherit;opacity:.85}.sky h1{color:inherit;font-size:27px}
+.sky>i{position:absolute;font-style:normal;pointer-events:none}
+.sky .sun{right:22px;top:16px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#FFF4C2,#FFC83D 60%,#FF9A3D);box-shadow:0 0 30px 10px rgba(255,200,61,.45)}
+.sky .sun.low{top:auto;bottom:-30px;right:-6px;width:60px;height:60px;opacity:.9}
+.sky[style*="color:#fff"] h1,.sky[style*="color:#fff"] .sub{text-shadow:0 1px 8px rgba(0,0,0,.22)}
+.sky .moon{right:28px;top:18px;width:40px;height:40px;border-radius:50%;box-shadow:-10px 6px 0 0 #FFE9A8}
+.sky .st{color:#fff;font-size:9px;animation:skytw 2.4s ease-in-out infinite}
+.sky .cl{border-radius:30px;background:#fff;animation:skydrift linear infinite alternate}
+.sky .cl[style*="duration:0s"]{animation:none;background:#7A889C}
+.sky .dr{top:42%;width:2px;height:11px;border-radius:2px;background:rgba(230,240,255,.9);animation:skyrain .8s linear infinite}
+.sky .fk{top:40%;color:#fff;font-size:10px;animation:skysnow 3s linear infinite}
+@keyframes skytw{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes skydrift{0%{transform:translateX(0)}100%{transform:translateX(-40px)}}
+@keyframes skyrain{0%{transform:translateY(-8px);opacity:0}20%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+@keyframes skysnow{0%{transform:translateY(-6px);opacity:0}20%{opacity:1}100%{transform:translateY(50px) translateX(6px);opacity:0}}
+.hcard,.bdcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;color:#fff;border-radius:22px;padding:14px 16px;box-shadow:var(--sh)}
+.hcard .hic,.bdcake{font-size:46px;line-height:1;flex-shrink:0;animation:wob 2.6s ease-in-out infinite}
+.bdcake{font-size:54px}.bdcard .xt b{font-size:19px}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.eggrow{display:flex;gap:5px;margin-top:8px}
+.egg{position:absolute;z-index:6;width:30px;height:38px;padding:0;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background-image:repeating-linear-gradient(0deg,transparent 0 8px,rgba(255,255,255,.55) 8px 11px);box-shadow:0 3px 8px rgba(0,0,0,.18);animation:wob 2s ease-in-out infinite}
+.egg.sm{position:static;display:block;width:16px;height:21px;box-shadow:none;animation:none}
+.page{position:relative}
+.balloons,.bats{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.balloons i{position:absolute;bottom:-70px;font-style:normal;animation:balloon linear infinite;opacity:.9}
+@keyframes balloon{0%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-55vh) rotate(4deg)}100%{transform:translateY(-115vh) rotate(-4deg)}}
+.bats i{position:absolute;font-style:normal;font-size:22px;animation:batfly 3.4s ease-in-out infinite}
+@keyframes batfly{0%,100%{transform:translate(0,0)}50%{transform:translate(28px,-12px)}}
+:root[data-hw="1"]{--bg:#170F2A;--card:#241A3D;--soft:#2E2350;--line:#3A2D60;--navbg:rgba(36,26,61,.96)}
+.gwall{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-4px}
+.gw{border-radius:18px;padding:12px;color:#1B1B2F;box-shadow:0 4px 14px rgba(27,27,47,.08);animation:xpop .4s ease-out both}
+.gw p{margin:0;font-size:14px;font-weight:700;line-height:1.3;word-break:break-word}.gw div{display:flex;align-items:center;gap:6px;margin-top:8px}.gw div span{flex:1;font-size:12px;font-weight:800;opacity:.75}.gw .x{width:24px;height:24px;background:rgba(255,255,255,.6)}
+.gform{display:flex;gap:8px}.gform input{flex:1;height:48px;border-radius:15px;border:var(--bd);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:15px;font-weight:700;min-width:0}.gform button{width:54px;height:48px;border-radius:15px;font-size:21px;flex-shrink:0}
+.trip{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;border-radius:24px;padding:16px 18px;box-shadow:var(--sh);background:linear-gradient(170deg,#FF9A5A,#FF6B6B 45%,#7B3FA0)}
+.trip.on{background:linear-gradient(160deg,#00A6C8,#0077B6)}
+.trip .tsun{position:absolute;right:22px;top:18px;width:44px;height:44px;border-radius:50%;background:#FFE08A;box-shadow:0 0 34px 8px rgba(255,224,138,.5)}
+.trip .tplane{position:absolute;top:14px;left:-30px;font-style:normal;font-size:18px;animation:tplane 11s linear infinite}
+@keyframes tplane{0%{transform:translateX(0)}100%{transform:translateX(480px)}}
+.trip .xt{position:relative;flex:1;min-width:0}.trip .tlab{display:block;font-size:11px;font-weight:800;letter-spacing:1px;opacity:.9}
+.trip b{display:block;font-family:var(--head);font-size:19px;font-weight:700;line-height:1.15}.trip b em{font-style:normal;font-size:44px;vertical-align:-6px;margin-right:4px}
+.trip .tbig{font-size:46px;line-height:1}.tcs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tc{background:rgba(255,255,255,.2);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:800}
+.tps{display:flex;flex-direction:column;gap:5px;margin-top:10px}.tp{display:flex;align-items:center;gap:8px}.tp .av{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.tb{flex:1;height:7px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}.tb i{display:block;height:100%;border-radius:5px}.tp em{width:34px;text-align:right;font-style:normal;font-size:12px;font-weight:800}
+details.tripf{border-radius:16px;background:var(--soft);padding:10px 14px}details.tripf summary{font-weight:800;font-size:14px;cursor:pointer}details.tripf .fld{margin-top:10px}
+.streak{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;border-radius:22px;padding:12px 16px;background:linear-gradient(150deg,#FF8A3D,#F0542A);box-shadow:var(--sh)}
+.streak .sfl{font-size:36px;line-height:1;animation:sflame 1.2s ease-in-out infinite}.streak b{display:block;font-family:var(--head);font-size:19px}.streak span{display:block;font-size:12px;font-weight:700;opacity:.9}
+.sbars{display:flex;gap:4px;margin-top:7px}.sbars i{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.3)}.sbars i.on{background:#fff}
+@keyframes sflame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bdg{border-radius:20px;padding:12px 6px;text-align:center;background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bdg span{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;background:var(--line);filter:grayscale(1) opacity(.45);margin-bottom:4px}
+.bdg b{font-size:12px;color:var(--mut)}.bdg em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.2}
+.bdg.on{background:var(--card);box-shadow:var(--sh)}.bdg.on span{filter:none;background:linear-gradient(160deg,#FFE9C2,#FFD08A)}.bdg.on b{color:var(--ink)}
+.lvl{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 40%,#FF8A3D,#7A1E0A 75%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px}
+.lvr{position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center}.lvr i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.35) 0 10deg,transparent 10deg 20deg);animation:lvspin 8s linear infinite}
+.lvr span{position:relative;width:130px;height:130px;border-radius:50%;background:linear-gradient(160deg,#FFE08A,#FFB020);display:flex;align-items:center;justify-content:center;font-size:72px;box-shadow:0 0 0 6px #fff,0 10px 40px rgba(0,0,0,.3);animation:xpop .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes lvspin{to{transform:rotate(360deg)}}
+.lvk{font-size:14px;font-weight:800;letter-spacing:2px;color:#FFE08A}.lvl h2{font-family:var(--head);font-size:36px;margin:0;color:#fff}.lvl p{margin:0;font-size:15px;font-weight:700;opacity:.92}
+.lvl button{margin-top:16px;width:100%;max-width:320px;height:54px;border-radius:17px;background:#fff;color:#C2410C;font-size:16px;font-weight:800}
+.dprev{border:2px solid;border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.dfoc{border-radius:18px;padding:12px 14px}.dfoc em{display:block;font-style:normal;font-size:11px;font-weight:800;opacity:.85}.dfoc b{font-size:16px}
+.dcol{display:flex;justify-content:space-between;gap:6px}.dcol button{width:36px;height:36px;border-radius:50%;flex-shrink:0}
+.dstk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.dstk button{height:46px;border-radius:14px;font-size:24px;background:var(--soft);color:var(--mut)}
+.dpat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dpat button{height:58px;border-radius:14px;background-color:var(--soft);font-size:11px;font-weight:800;color:var(--mut);display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+.wph{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:var(--sh)}
+.wimg{display:block;width:100%;aspect-ratio:4/3;background:var(--soft);padding:0}.wimg img{width:100%;height:100%;object-fit:cover;display:block}
+.wload{display:block;width:100%;height:100%;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:wsh 1.2s linear infinite}
+@keyframes wsh{to{background-position:-200% 0}}
+.wmeta{padding:12px 16px 14px}.wby{display:flex;align-items:center;gap:10px}.wby>div{flex:1;min-width:0}.wby b{display:block;font-size:15px}.wby span{font-size:12px;font-weight:700;color:var(--mut)}
+.wrs{display:flex;gap:8px;margin-top:12px}.wr{height:36px;padding:0 12px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:800;color:var(--ink)}.wr.on{background:#FFE8EF;box-shadow:0 0 0 2px #E0457B;color:#1B1B2F}
+.wnone{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--sh);color:var(--ink)}
+.wnone>span{width:44px;height:44px;border-radius:14px;background:#FFF0C2;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}.wnone .xt{flex:1}.wnone b{display:block;font-size:15px}.wnone .xt span{font-size:12px;font-weight:700;color:var(--mut)}
+.wstrip{display:flex;gap:8px;overflow-x:auto;margin:-4px -18px 0;padding:0 18px 4px;scrollbar-width:none}.wstrip::-webkit-scrollbar{display:none}
+.wstrip button{position:relative;width:78px;height:94px;flex-shrink:0;border-radius:14px;overflow:hidden;background:var(--soft);padding:0}.wstrip img{width:100%;height:100%;object-fit:cover}.wstrip em{position:absolute;left:6px;bottom:4px;font-style:normal;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wfull{width:100%;border-radius:18px;display:block;background:var(--soft);min-height:200px}
+@media (prefers-reduced-motion: reduce){.sky>i,.egg,.hcard .hic,.bdcake,.streak .sfl,.lvr i,.trip .tplane{animation:none!important}}
 </style>
 </head>
 <body>
@@ -576,6 +658,11 @@ function norm(s) {
   if (!s.packed || typeof s.packed !== 'object') s.packed = {};
   if (!Array.isArray(s.trash)) s.trash = [];
   if (!s.trashDone || typeof s.trashDone !== 'object') s.trashDone = {};
+  if (!Array.isArray(s.greets)) s.greets = [];
+  if (!s.looks || typeof s.looks !== 'object') s.looks = {};
+  if (!s.eggs || typeof s.eggs !== 'object') s.eggs = {};
+  if (!s.badges || typeof s.badges !== 'object') s.badges = {};
+  if (!s.wph || typeof s.wph !== 'object') s.wph = {};
   if (!s.yr || typeof s.yr !== 'object') backfillYear(s);
   return s;
 }
@@ -1077,6 +1164,59 @@ function applyOp(s, op, opts) {
     case 'nudge':
     case 'prost':
       break;
+    case 'greetAdd':
+      if (p.id && validWho(p.to) && validWho(p.by) && p.to !== p.by && str(p.text, 160) && !s.greets.some(g => g.id === p.id)) {
+        s.greets.push({ id: str(p.id, 40), to: p.to, by: p.by, text: str(p.text, 160), y: str(p.y, 4), at: str(p.at, 30) });
+        if (s.greets.length > 120) s.greets = s.greets.slice(-120);
+      }
+      break;
+    case 'greetDel':
+      s.greets = s.greets.filter(g => g.id !== p.id);
+      break;
+    case 'lookSet':
+      if (validWho(p.who)) s.looks[p.who] = { c: str(p.c, 10), st: str(p.st, 8), p: clampInt(p.p, 0, 3) };
+      break;
+    case 'eggFound': {
+      const i = clampInt(p.i, 0, 4), y = str(p.y, 4);
+      if (validWho(p.who) && /^\d{4}$/.test(y)) {
+        const k = y + '|' + p.who, old = s.eggs[k] || 0, nw = old | (1 << i);
+        s.eggs[k] = nw;
+        const mm = MEMBERS.find(m => m.id === p.who), id = 'egg-' + y + '-' + p.who;
+        if (nw === 31 && mm && mm.role === 'child' && !s.adj.some(a => a.id === id)) s.adj.push({ id, who: p.who, points: 25, reason: 'Alle Ostereier gefunden 🐣', date: _nowD(), by: '' });
+        for (const kk of Object.keys(s.eggs)) if (kk.slice(0, 4) < String(+y - 2)) delete s.eggs[kk];
+      }
+      break;
+    }
+    case 'badgeEarn':
+      if (validWho(p.who) && /^[a-z0-9]{2,16}$/.test(String(p.id || ''))) {
+        const b = s.badges[p.who] || (s.badges[p.who] = {});
+        if (!b[p.id]) b[p.id] = isDate(p.date) ? p.date : _nowD();
+      }
+      break;
+    case 'wphotoSet': {
+      const wk = String(p.wk || '');
+      if (/^\d{4}-W\d{2}$/.test(wk)) {
+        if (p.v && validWho(p.by)) s.wph[wk] = { by: p.by, cap: str(p.cap, 60), v: Number(p.v) || 0, rx: {} };
+        else delete s.wph[wk];
+        const ks = Object.keys(s.wph).sort(); for (const k of ks.slice(0, Math.max(0, ks.length - 26))) delete s.wph[k];
+      }
+      break;
+    }
+    case 'wphotoReact': {
+      const e = s.wph[p.wk];
+      if (e && validWho(p.who)) { if (!e.rx) e.rx = {}; const v = str(p.e, 4); if (!v || e.rx[p.who] === v) delete e.rx[p.who]; else e.rx[p.who] = v; }
+      break;
+    }
+    case 'tripSet': {
+      const c = s.countdowns.find(c => c.id === p.id);
+      if (c) {
+        c.to = isDate(p.to) && p.to >= c.date ? p.to : '';
+        c.dest = str(p.dest, 40); c.flight = str(p.flight, 60); c.place = str(p.place, 60);
+        const la = Number(p.lat), ln = Number(p.lng);
+        c.lat = isFinite(la) && Math.abs(la) <= 90 ? la : 0; c.lng = isFinite(ln) && Math.abs(ln) <= 180 ? ln : 0;
+      }
+      break;
+    }
     case 'photoVer':
       if (validWho(p.who)) { if (p.v) s.photoV[p.who] = Number(p.v) || 0; else delete s.photoV[p.who]; }
       break;
@@ -1452,7 +1592,7 @@ function nav() {
   return `<nav class="nav"><div class="nav-in">${it('heute', 'sun', 'Heute')}${it('planen', 'cal', 'Planen')}${it('aufgaben', kid ? 'star' : 'check', kid ? 'Punkte' : 'Aufgaben')}${it('zuhause', 'home', 'Zuhause')}${it('ich', 'user', 'Ich')}</div></nav>`;
 }
 const isCal = () => ui.tab === 'planen' && ui.seg.planen === 'kal';
-const ICH_SUBS = ['profil', 'wish', 'eltern'];
+const ICH_SUBS = ['profil', 'wish', 'eltern', 'design'];
 // alte Ziele (Tabs/Unterseiten von früher) auf das neue Layout abbilden
 function route(tab, s) {
   const M2 = { kalender: ['planen', 'kal'], aemtchen: ['aufgaben', 'auf'], einkauf: ['zuhause', 'einkauf'] };
@@ -1550,14 +1690,16 @@ function viewIch() {
   const s = ui.sub;
   if (s === 'profil') return viewProfil();
   if (s === 'wish') return viewWish();
+  if (s === 'design') return viewDesign();
   if (s === 'eltern' && isParent()) return viewEltern();
   const m = M(me), par = isParent(), t = today();
   const row = (ic, bg, title, sub, a, right) => `<button class="gr" ${a}><span class="gi" style="background:${bg}">${ic}</span><div class="gt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right ? `<em>${right}</em>` : ''}${svg('right', 18)}</button>`;
   const st = state.status[me];
-  let html = `<div class="ichhead"><button data-a="status" aria-label="Status ändern">${avatar(m, 72)}</button><div><h1>${esc(m.name)}</h1><button class="link" data-a="status">${st ? esc(st) : 'Status setzen'} ›</button></div></div>`;
+  let html = `<div class="ichhead"><button data-a="status" aria-label="Status ändern">${avatar(m, 72)}${stickerTag(me)}</button><div><h1>${esc(m.name)}</h1><button class="link" data-a="status">${st ? esc(st) : 'Status setzen'} ›</button></div></div>`;
   const wl = wishesOf(me).length, bd = state.birthdays[me];
   html += `<section class="glist">${[
     row('🎁', '#FADBE6', 'Wunschlisten', wl ? wl + (wl === 1 ? ' Wunsch' : ' Wünsche') + ' von dir' : 'Was wünschst du dir?', 'data-a="ichSub" data-s="wish"'),
+    row('🎨', '#EEE8FF', 'Mein Design', 'Farbe, Sticker & Muster', 'data-a="ichSub" data-s="design"'),
     row('⚙️', '#F4EEE3', 'Profil & Einstellungen', 'Foto, Mitteilungen, Darstellung, Geburtstag', 'data-a="ichSub" data-s="profil"'),
     row('📞', '#E3F7EE', 'Meine Handynummer', state.phones[me] ? esc(state.phones[me]) : 'Noch nicht eingetragen', 'data-a="phoneEdit"'),
     row('🎉', '#FFF6CC', 'Jahresrückblick ' + rbYear(), rbFinal(rbYear()) ? 'Euer Jahr ansehen' : 'bis jetzt', 'data-a="rbOpen"')].join('')}</section>`;
@@ -1625,8 +1767,9 @@ function heroCard() {
 let themePref = LS.get('fa_theme', 'auto');
 const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
-  const dark = themePref === 'dunkel' || (themePref === 'auto' && darkMQ && darkMQ.matches);
+  const hw = hweenOn(), dark = hw || themePref === 'dunkel' || (themePref === 'auto' && darkMQ && darkMQ.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.hw = hw ? '1' : '';
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark ? '#0F1220' : '#FFF6E5';
 }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', applyTheme);
@@ -2032,6 +2175,245 @@ function nyTick() {
 }
 setInterval(nyTick, 1000);
 
+// ---------- Feiertage (Ostern, Halloween, Schulstart) ----------
+function feierOn() { return !LS.get('fa_xmas_off', false); }
+function easterOn(t) { t = t || today(); const e = easter(+t.slice(0, 4)); return feierOn() && (t === e || t === addDays(e, 1)); }
+function hweenOn(t) { t = t || today(); return feierOn() && t.slice(5) === '10-31'; }
+function schoolStartOf(y) { const su = SCHOOL.find(r => r[2] === 'Sommerferien' && r[1].slice(0, 4) === String(y)); if (!su) return ''; let d = addDays(su[1], 1); while (dow(d) > 4) d = addDays(d, 1); return d; }
+function schoolOn(t) { t = t || today(); return feierOn() && schoolStartOf(t.slice(0, 4)) === t; }
+function bdaysToday(t) { return MEMBERS.map(m => nextBday(m.id, t)).filter(x => x && x.days === 0); }
+function hatOf(t) {
+  if (bdaysToday(t).some(x => x.who === me)) return '👑';
+  if (xmasOn(t)) return '🎅'; if (nyOn(t)) return '🥳'; if (easterOn(t)) return '🐰'; if (hweenOn(t)) return '🎃'; if (schoolOn(t)) return '🎒';
+  return '';
+}
+function decoLayer() {
+  if (ui.tab !== 'heute' || reduceMotion()) return '';
+  const t = today();
+  if (bdaysToday(t).length) { let f = ''; for (let i = 0; i < 7; i++) f += `<i style="left:${(i * 29 + 5) % 96}%;font-size:${24 + (i * 7) % 14}px;animation-duration:${14 + (i * 3) % 7}s;animation-delay:-${(i * 2.3).toFixed(1)}s">🎈</i>`; return `<div class="balloons" aria-hidden="true">${f}</div>`; }
+  if (xmasOn(t)) return snowLayer();
+  if (hweenOn(t)) return `<div class="bats" aria-hidden="true"><i style="left:70%;top:90px">🦇</i><i style="left:12%;top:320px;font-size:16px;animation-delay:-1s">🦇</i><i style="left:84%;top:480px;font-size:18px;animation-delay:-2s">🦇</i></div>`;
+  return '';
+}
+function easterCard(t) {
+  const y = t.slice(0, 4), mask = (state.eggs || {})[y + '|' + me] || 0, n = [0, 1, 2, 3, 4].filter(i => mask & (1 << i)).length;
+  const kid = M(me).role === 'child', cols = ['#FF9AC1', '#8FD3FF', '#FFD66B', '#B8A2FF', '#8EE3B8'];
+  const eggs = cols.map((c, i) => `<i class="egg sm" style="background-color:${mask & (1 << i) ? c : 'rgba(255,255,255,.35)'}"></i>`).join('');
+  return `<section class="hcard" style="background:linear-gradient(150deg,#F59EC4,#B98AE8)"><span class="hic">🐣</span><div class="xt"><b>${n === 5 ? 'Alle Eier gefunden! 🎉' : 'Frohe Ostern! Eiersuche!'}</b><span>${n === 5 ? (kid ? '+25 Oster-Punkte für dich ⭐' : 'Super gesucht!') : 'Auf dieser Seite sind 5 Eier versteckt · ' + n + ' von 5'}</span><div class="eggrow">${eggs}</div></div></section>`;
+}
+function eggLayer(t) {
+  if (!easterOn(t)) return '';
+  const y = t.slice(0, 4), mask = (state.eggs || {})[y + '|' + me] || 0, cols = ['#FF9AC1', '#8FD3FF', '#FFD66B', '#B8A2FF', '#8EE3B8'];
+  const pos = [[6, 14], [84, 33], [44, 55], [88, 72], [10, 90]];
+  return pos.map(([x, yy], i) => mask & (1 << i) ? '' : `<button class="egg" data-a="eggFind" data-i="${i}" aria-label="Osterei" style="left:${x}%;top:${yy}%;background-color:${cols[i]}"></button>`).join('');
+}
+function hweenCard(t) {
+  const nw = new Date(), hm = pad(nw.getHours()) + ':' + pad(nw.getMinutes());
+  const ev = eventsOn(t).filter(e => e.time && e.time >= '16:00' && e.time >= hm)[0];
+  return `<section class="hcard" style="background:linear-gradient(150deg,#F97316,#7C2D12)"><span class="hic">🎃</span><div class="xt"><b>Happy Halloween! 👻</b><span>${ev ? esc(ev.time + ' · ' + ev.title) : 'Süßes oder Saures?'}</span></div></section>`;
+}
+function schoolCard(t) {
+  const names = KIDS.map(k => k.name), nm = names.slice(0, -1).join(', ') + ' und ' + names[names.length - 1];
+  return `<section class="hcard" style="background:linear-gradient(150deg,#2F6FED,#1D4BB0)"><span class="hic">🎒</span><div class="xt"><b>Erster Schultag!</b><span>Viel Glück im neuen Schuljahr, ${esc(nm)}! 🍀</span><button class="xbtn" style="color:#1D4BB0" data-a="wphotoAdd">📸 Foto vor der Tür</button></div></section>`;
+}
+
+// ---------- Geburtstags-Modus ----------
+function bdayCards(t) {
+  const list = bdaysToday(t); if (!list.length) return '';
+  const key = 'fa_bd_' + t;
+  if (!LS.get(key, false)) { LS.set(key, true); setTimeout(confetti, 400); }
+  const y = t.slice(0, 4);
+  return list.map(x => {
+    const m = M(x.who), mine = x.who === me, kidB = m.role === 'child';
+    const gs = (state.greets || []).filter(g => g.to === x.who && g.y === y);
+    const head = mine ? `Happy Birthday, ${esc(m.name)}!` : `Heute hat ${esc(m.name)} Geburtstag!`;
+    const sub = mine ? (x.age ? 'Du wirst heute ' + x.age + '! ' : '') + (kidB ? '+100 Geburtstagspunkte ⭐' : 'Alles Liebe! ❤️') : (x.age ? esc(m.name) + ' wird ' + x.age + ' · ' : '') + 'schreib einen Gruß 💌';
+    const rot = ['-1.5deg', '1.2deg', '1deg', '-1deg', '1.6deg', '-.8deg'];
+    const wall = gs.map((g, i) => { const s = M(g.by); return `<div class="gw" style="background:${s.bg};transform:rotate(${rot[i % 6]})"><p>${esc(g.text)}</p><div>${avatar(s, 22)}<span>${esc(s.name)}</span>${g.by === me || isParent() ? `<button class="x" data-a="greetDel" data-id="${g.id}" aria-label="Gruß löschen">${svg('x', 12)}</button>` : ''}</div></div>`; }).join('');
+    const form = mine ? '' : `<div class="gform"><input id="f-greet-${x.who}" maxlength="160" placeholder="Schreib ${esc(m.name)} etwas Liebes …"><button data-a="greetSend" data-w="${x.who}" style="background:${m.dot}" aria-label="Gruß senden">💌</button></div>`;
+    return `<section class="bdcard" style="background:linear-gradient(150deg,${m.dot},${m.fg})"><span class="bdcake">🎂</span><div class="xt"><b>${head}</b><span>${sub}</span></div></section>
+<div class="sh"><span>Glückwunsch-Wand${mine ? '' : ' für ' + esc(m.name)}</span><span class="small muted">${gs.length} ${gs.length === 1 ? 'Gruß' : 'Grüße'}</span></div>
+${wall ? `<div class="gwall">${wall}</div>` : `<div class="note" style="margin:0 4px">${mine ? 'Gleich kommen die ersten Grüße 💌' : 'Sei der Erste!'}</div>`}${form}`;
+  }).join('');
+}
+
+// ---------- Kleiner Himmel ----------
+function skyOn() { return !LS.get('fa_sky_off', false); }
+function skyHead(t, greet, meM, hat) {
+  const h = new Date().getHours(), night = h >= 20 || h < 6, eve = h >= 17 && !night, morn = h < 10 && !night;
+  const k = weather ? WX(weather.c)[1] : 'sun';
+  const cloud = (x, y, w, d, o) => `<i class="cl" style="left:${x}%;top:${y}px;width:${w}px;height:${Math.round(w * .32)}px;animation-duration:${d}s;opacity:${o}"></i>`;
+  let bg, ink = '#1B1B2F', deco = '';
+  if (night) { bg = 'linear-gradient(160deg,#0B1030,#2A1F5A 70%,#4A3070)'; ink = '#fff'; for (let i = 0; i < 12; i++) deco += `<i class="st" style="left:${40 + (i * 37) % 58}%;top:${8 + (i * 23) % 70}%;animation-delay:-${(i * .4).toFixed(1)}s">✦</i>`; deco += '<i class="moon"></i>'; }
+  else if (k === 'rain') { bg = 'linear-gradient(160deg,#5C6B80,#9AA8BA)'; ink = '#fff'; deco = cloud(66, 8, 70, 0, .9) + cloud(80, 20, 56, 0, .8); for (let i = 0; i < 12; i++) deco += `<i class="dr" style="left:${66 + (i * 13) % 30}%;animation-delay:-${(i * .17).toFixed(2)}s"></i>`; }
+  else if (k === 'snow') { bg = 'linear-gradient(160deg,#9FB3CC,#DCE6F2)'; deco = cloud(68, 8, 74, 0, .95); for (let i = 0; i < 10; i++) deco += `<i class="fk" style="left:${64 + (i * 13) % 32}%;animation-delay:-${(i * .5).toFixed(1)}s">❄</i>`; }
+  else if (k === 'cloud') { bg = 'linear-gradient(160deg,#A9C3DC,#E3ECF5)'; deco = cloud(66, 12, 80, 40, .95) + cloud(76, 46, 60, 55, .8); }
+  else if (eve) { bg = 'linear-gradient(160deg,#FF9A6B,#FF6F91 60%,#8A5BB8)'; ink = '#fff'; deco = '<i class="sun low"></i>'; }
+  else { bg = morn ? 'linear-gradient(160deg,#8FD0F5,#FFE0B0 85%)' : 'linear-gradient(160deg,#6FC3F2,#BFE6FF)'; deco = '<i class="sun"></i>' + cloud(66, 52, 54, 38, .85); }
+  const wx = weather ? ' · ' + weather.t + '° ' + WX(weather.c)[0] : '';
+  return `<div class="sky" style="background:${bg};color:${ink}">${reduceMotion() ? '' : deco}<button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 52)}${stickerTag(meM.id)}</button><div class="skyt"><div class="sub">${fmtLong(t)}${wx}</div><h1>${greet}, ${esc(meM.name)}!</h1></div></div>`;
+}
+
+// ---------- Urlaubs-Modus ----------
+function tripNow(t) { return state.countdowns.filter(c => c.to && c.to >= t && diffDays(t, c.date) <= 45).sort((a, b) => a.date.localeCompare(b.date))[0]; }
+let tripWx = LS.get('fa_twx', {});
+async function loadTripWx(c) {
+  if (!c.lat || DEMO) return; const w = tripWx[c.id];
+  if (w && Date.now() - w.at < 3 * 36e5 && w.lat === c.lat) return;
+  try { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lng + '&current=temperature_2m,weather_code'); const j = await r.json(); tripWx[c.id] = { at: Date.now(), lat: c.lat, t: Math.round(j.current.temperature_2m), c: j.current.weather_code }; LS.set('fa_twx', tripWx); if (ui.tab === 'heute') renderMain(); } catch (e) {}
+}
+const WXE = c => ({ sun: '☀️', cloud: '☁️', rain: '🌧️', snow: '❄️' })[WX(c)[1]];
+function tripCard(c, t) {
+  loadTripWx(c);
+  const w = tripWx[c.id], dest = c.place || c.dest || c.title, wx = w ? `<span class="tc">${WXE(w.c)} ${w.t}° in ${esc((c.dest || dest).split(',')[0])}</span>` : '';
+  if (t >= c.date) {
+    const day = diffDays(c.date, t) + 1, tot = diffDays(c.date, c.to) + 1;
+    return `<button class="trip on" data-a="openCountdown" data-id="${c.id}"><span class="tbig">🏖️</span><div class="xt"><b>Tag ${day} von ${tot}</b><span>${esc(c.title)}${c.to === t ? ' · heute geht\'s heim' : ' · Rückreise ' + fmtShort(c.to)}</span><div class="tcs">${wx}</div></div></button>`;
+  }
+  const n = diffDays(t, c.date), items = state.packs.filter(x => x.list === c.id);
+  const rows = MEMBERS.map(m => { const its = items.filter(x => x.who === m.id); if (!its.length) return ''; const d = its.filter(x => x.done).length, p = Math.round(d / its.length * 100);
+    return `<div class="tp">${avatar(m, 20)}<div class="tb"><i style="width:${p}%;background:${p === 100 ? '#3DD6A3' : '#FFE08A'}"></i></div><em>${p === 100 ? '✓' : p + '%'}</em></div>`; }).join('');
+  return `<button class="trip" data-a="openCountdown" data-id="${c.id}"><i class="tsun"></i><i class="tplane">✈️</i><div class="xt"><span class="tlab">${esc(c.title.toUpperCase())}</span><b><em>${n}</em> ${n === 1 ? 'Tag' : 'Tage'} bis ${esc((c.dest || c.title).split(',')[0])} 🌴</b><div class="tcs">${c.flight ? `<span class="tc">✈️ ${esc(c.flight)}</span>` : ''}${wx}</div>${rows ? `<div class="tps">${rows}</div>` : ''}</div></button>`;
+}
+async function geocode(q) {
+  try { const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&format=json&name=' + encodeURIComponent(q)); const j = await r.json(); const x = j.results && j.results[0]; if (x) return { lat: +x.latitude.toFixed(3), lng: +x.longitude.toFixed(3), place: x.name + (x.country ? ', ' + x.country : '') }; } catch (e) {}
+  return null;
+}
+function tripFields(c) {
+  c = c || {};
+  return `<details class="tripf"${c.to ? ' open' : ''}><summary>✈️ Ist es eine Reise? (optional)</summary><label class="fld">Rückreise<input id="f-to" type="date" value="${c.to || ''}"></label><label class="fld">Reiseziel (für das Wetter)<input id="f-dest" maxlength="40" value="${esc(c.dest || '')}" placeholder="z.B. Dubai"></label><label class="fld">Flug / Abfahrt<input id="f-flight" maxlength="60" value="${esc(c.flight || '')}" placeholder="z.B. Sa 10:40 LUX → DXB"></label></details>`;
+}
+async function saveTrip(id, date) {
+  const to = val('f-to'), dest = val('f-dest').trim(), flight = val('f-flight').trim();
+  if (to && to < date) { toast('Die Rückreise muss nach dem Start liegen.'); return false; }
+  const c = state.countdowns.find(x => x.id === id) || {};
+  let geo = null; if (dest && dest !== c.dest) geo = await geocode(dest);
+  dispatch('tripSet', { id, to, dest, flight, lat: geo ? geo.lat : dest === c.dest ? c.lat : 0, lng: geo ? geo.lng : dest === c.dest ? c.lng : 0, place: geo ? geo.place : dest === c.dest ? c.place : '' });
+  return true;
+}
+
+// ---------- Abzeichen & Serien ----------
+const BADGES = [
+  ['streak7', '🔥', 'Wochen-Held', '7 Tage am Stück alles erledigt'], ['streak30', '☄️', 'Monats-Held', '30 Tage am Stück'],
+  ['ch50', '✅', 'Fleißig', '50 Aufgaben erledigt'], ['ch250', '🏆', 'Aufgaben-Profi', '250 Aufgaben'],
+  ['pt1000', '⭐', '1000 Punkte', 'mit Aufgaben gesammelt'], ['week1', '🥇', 'Wochensieger', 'meiste Punkte einer Woche'],
+  ['shop20', '🛒', 'Einkaufs-Hilfe', '20 Sachen auf die Liste'], ['meal5', '🍝', 'Koch-Idee', '5 Essen geplant'],
+  ['rew1', '🎁', 'Erste Belohnung', 'Punkte eingelöst'], ['egg', '🐣', 'Eier-Finder', 'alle Ostereier gefunden'],
+  ['taxi10', '🚗', 'Taxi', '10 Fahrten übernommen']
+];
+function yrSum(k, who) { let n = 0; for (const y in state.yr || {}) n += ((state.yr[y] || {})[k] || {})[who] || 0; return n; }
+function streakInfo(who) {
+  const t = today(); let run = 0, best = 0;
+  for (let i = 120; i >= 1; i--) { const d = addDays(t, -i), cs = choresFor(who, d); if (!cs.length) continue; if (cs.every(c => isDone(c, d))) { run++; if (run > best) best = run; } else run = 0; }
+  const cs = choresFor(who, t), td = cs.length > 0 && cs.every(c => isDone(c, t)), cur = run + (td ? 1 : 0);
+  return { cur, best: Math.max(best, cur), todayDone: td };
+}
+function badgeList(who) { return BADGES.filter(b => b[0] !== 'taxi10' || DRIVERS.includes(who)); }
+function badgesEarned(who) {
+  const s = streakInfo(who), have = new Set(Object.keys((state.badges || {})[who] || {}));
+  const add = (id, ok) => { if (ok) have.add(id); };
+  add('streak7', s.best >= 7); add('streak30', s.best >= 30);
+  const ch = yrSum('ch', who), cp = yrSum('cp', who);
+  add('ch50', ch >= 50); add('ch250', ch >= 250); add('pt1000', cp >= 1000);
+  add('shop20', yrSum('sb', who) >= 20); add('meal5', yrSum('mb', who) >= 5); add('taxi10', DRIVERS.includes(who) && yrSum('rd', who) >= 10);
+  add('rew1', state.requests.some(q => q.who === who && q.status === 'ok'));
+  add('egg', Object.keys(state.eggs || {}).some(k => k.endsWith('|' + who) && state.eggs[k] === 31));
+  if (!have.has('week1')) { const ws = mondayOf(today()); for (let i = 1; i <= 16 && !have.has('week1'); i++) { const w = addDays(ws, -7 * i), mine = weekPoints(who, w); if (mine > 0 && KIDS.every(k => k.id === who || weekPoints(k.id, w) < mine)) have.add('week1'); } }
+  return have;
+}
+function streakRow(who) {
+  const s = streakInfo(who); if (s.cur < 2) return '';
+  const goal = s.cur < 7 ? 7 : s.cur < 30 ? 30 : 0, bars = 7;
+  const fill = goal === 7 ? s.cur : goal === 30 ? Math.round(s.cur / 30 * 7) : 7;
+  return `<button class="streak" data-a="tab" data-tab="aufgaben"><span class="sfl">🔥</span><div class="xt"><b>${s.cur} Tage am Stück</b><span>${goal ? 'noch ' + (goal - s.cur) + ' bis „' + (goal === 7 ? 'Wochen-Held' : 'Monats-Held') + '“' : 'Unglaublich – weiter so!'}${s.todayDone ? '' : ' · heute noch offen'}</span><div class="sbars">${Array.from({ length: bars }, (_, i) => `<i class="${i < fill ? 'on' : ''}"></i>`).join('')}</div></div></button>`;
+}
+function badgeGrid(who) {
+  const have = badgesEarned(who), list = badgeList(who), n = list.filter(b => have.has(b[0])).length;
+  return `<div class="sh"><span>${who === me ? 'Meine' : esc(gen(M(who).name))} Abzeichen</span><span class="small muted">${n} von ${list.length}</span></div><div class="bgrid">${list.map(([id, ic, t, s]) => `<div class="bdg${have.has(id) ? ' on' : ''}"><span>${ic}</span><b>${t}</b><em>${s}</em></div>`).join('')}</div>`;
+}
+let badgeQ = false;
+function queueBadgeCheck() { if (badgeQ) return; badgeQ = true; setTimeout(() => { badgeQ = false; checkBadges(); }, 900); }
+function checkBadges() {
+  if (!me || M(me).role !== 'child' || !state || pending.length > 20) return;
+  const known = (state.badges || {})[me] || {}, have = badgesEarned(me), fresh = BADGES.filter(b => have.has(b[0]) && !known[b[0]]);
+  if (!fresh.length) return;
+  fresh.forEach((b, i) => dispatch('badgeEarn', { who: me, id: b[0], name: i ? '' : b[2] + (fresh.length > 1 ? ' + ' + (fresh.length - 1) + ' weitere' : ''), quiet: i > 0, date: today() }));
+  const shown = fresh.filter(b => !LS.get('fa_bdg_' + me + '_' + b[0], false)); shown.forEach(b => LS.set('fa_bdg_' + me + '_' + b[0], true));
+  if (shown.length && !(document.getElementById('nyov') || {}).innerHTML) {
+    const b = shown[0];
+    nyOverlay(`<div class="lvl" role="dialog" aria-modal="true" aria-label="Neues Abzeichen"><div class="lvr"><i></i><span>${b[1]}</span></div><div class="lvk">${shown.length > 1 ? shown.length + ' NEUE ABZEICHEN!' : 'NEUES ABZEICHEN!'}</div><h2>${b[2]}</h2><p>${b[3]}${shown.length > 1 ? '<br>und ' + shown.slice(1).map(x => x[1] + ' ' + x[2]).join(', ') : ''}</p><button data-a="lvlClose">Mega! 🙌</button></div>`);
+  }
+}
+
+// ---------- Mein Design ----------
+const LOOKC = { gelb: ['Gelb', '#FFC83D', '#1B1B2F'], lila: ['Lila', '#8B5CF6', '#FFFFFF'], pink: ['Pink', '#EC4899', '#FFFFFF'], blau: ['Blau', '#3B82F6', '#FFFFFF'], mint: ['Mint', '#14B8A6', '#FFFFFF'], gruen: ['Grün', '#22A55B', '#FFFFFF'], orange: ['Orange', '#F97316', '#FFFFFF'], rot: ['Rot', '#EF4444', '#FFFFFF'] };
+const STICKERS = ['', '🦄', '🐱', '🦊', '🐶', '⚽', '🏀', '🎮', '🌸', '🦖', '🚀', '⭐'];
+const PATS = ['Keins', 'Punkte', 'Sterne', 'Streifen'];
+function lookOf(who) { return (state.looks || {})[who] || {}; }
+function stickerTag(who) { const st = lookOf(who).st; return st ? `<span class="stk" aria-hidden="true">${st}</span>` : ''; }
+function patCss(p, col) {
+  if (p === 1) return ['radial-gradient(' + col + '2E 2px,transparent 2.6px)', '18px 18px'];
+  if (p === 2) return ['radial-gradient(' + col + '40 1.4px,transparent 2px),radial-gradient(' + col + '22 3px,transparent 3.6px)', '23px 23px,41px 41px'];
+  if (p === 3) return ['repeating-linear-gradient(45deg,' + col + '17 0 9px,transparent 9px 22px)', 'auto'];
+  return ['none', 'auto'];
+}
+function applyLook() {
+  if (!me || !state) return;
+  const r = document.documentElement.style, L = lookOf(me), C = LOOKC[L.c];
+  const set = (a, i) => { r.setProperty('--acc', a); r.setProperty('--navact', a); r.setProperty('--navactink', i); r.setProperty('--accink', i); };
+  if (hweenOn()) set('#F97316', '#1B1B2F'); else if (C && L.c !== 'gelb') set(C[1], C[2]); else ['--acc', '--navact', '--navactink', '--accink'].forEach(k => r.removeProperty(k));
+  const [img, sz] = patCss(L.p || 0, C ? C[1] : '#FFC83D'); document.body.style.backgroundImage = img === 'none' ? '' : img; document.body.style.backgroundSize = sz;
+}
+function viewDesign() {
+  const L = lookOf(me), C = LOOKC[L.c] || LOOKC.gelb, m = M(me), [img, sz] = patCss(L.p || 0, C[1]);
+  let html = subTop('Mein Design', 'Nur für dich – auf deinem Handy');
+  html += `<section class="dprev" style="border-color:${C[1]};background-color:var(--card);background-image:${img};background-size:${sz}"><div style="display:flex;align-items:center;gap:12px"><span class="meav" style="position:relative;box-shadow:0 0 0 3px var(--card),0 0 0 5px ${C[1]}">${avatar(m, 52)}${stickerTag(me)}</span><div><div class="sub">Vorschau</div><h1 style="font-size:24px">Hallo, ${esc(m.name)}!</h1></div></div><div class="dfoc" style="background:${C[1]};color:${C[2]}"><em>DEINE AUFGABE</em><b>Tisch abräumen · +10 ⭐</b></div></section>`;
+  html += `<section class="card"><h2>Meine Farbe</h2><div class="dcol">${Object.entries(LOOKC).map(([k, [n, v]]) => `<button data-a="lookSet" data-k="c" data-v="${k}" aria-label="${n}" style="background:${v};box-shadow:${(L.c || 'gelb') === k ? '0 0 0 3px var(--card),0 0 0 5px ' + v : 'none'}"></button>`).join('')}</div></section>`;
+  html += `<section class="card"><h2>Mein Sticker</h2><div class="note">Erscheint an deinem Foto auf „Heute“ und „Ich“.</div><div class="dstk">${STICKERS.map(s => `<button data-a="lookSet" data-k="st" data-v="${s}" style="${(L.st || '') === s ? 'box-shadow:0 0 0 2px ' + C[1] + ';background:var(--card)' : ''}" aria-label="${s || 'Kein Sticker'}">${s || '–'}</button>`).join('')}</div></section>`;
+  html += `<section class="card"><h2>Mein Muster</h2><div class="dpat">${PATS.map((n, i) => { const [im, z] = patCss(i, C[1]); return `<button data-a="lookSet" data-k="p" data-v="${i}" style="background-image:${im};background-size:${z};${(L.p || 0) === i ? 'box-shadow:0 0 0 2px ' + C[1] : ''}">${n}</button>`; }).join('')}</div></section>`;
+  return html;
+}
+
+// ---------- Foto der Woche ----------
+function isoWeek(s) { const d = pd(s), u = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = u.getUTCDay() || 7; u.setUTCDate(u.getUTCDate() + 4 - day); const y = u.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((u - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); }
+let wphCache = LS.get('fa_wph', {}), wphLoading = {}, wthumbs = LS.get('fa_wth', {}), wthLoading = false, wphPick = null;
+async function loadWph(wk) {
+  const e = (state.wph || {})[wk]; if (!e || DEMO || wphLoading[wk] || (wphCache[wk] && wphCache[wk].v === e.v)) return;
+  wphLoading[wk] = true;
+  try { const r = await api('/api/wphoto?wk=' + wk); if (r.data) { wphCache[wk] = { v: e.v, data: r.data }; if (wk === isoWeek(today())) { try { LS.set('fa_wph', { [wk]: wphCache[wk] }); } catch (x) {} } renderMain(); const box = document.getElementById('wphview'); if (box && box.dataset.wk === wk) box.src = r.data; } }
+  catch (x) {} finally { wphLoading[wk] = false; }
+}
+async function loadThumbs() {
+  const keys = Object.keys(state.wph || {}); if (DEMO || wthLoading || keys.every(k => wthumbs[k] && wthumbs[k].v === state.wph[k].v)) return;
+  wthLoading = true;
+  try { const r = await api('/api/wthumbs'); wthumbs = r.thumbs || {}; try { LS.set('fa_wth', wthumbs); } catch (x) {} renderMain(); } catch (x) {} finally { wthLoading = false; }
+}
+function wphCard(t) {
+  const wk = isoWeek(t), e = (state.wph || {})[wk];
+  const older = Object.keys(state.wph || {}).filter(k => k < wk).sort().reverse().slice(0, 8);
+  if (older.length) loadThumbs();
+  const strip = older.length ? `<div class="wstrip">${older.map(k => `<button data-a="wphOpen" data-wk="${k}" aria-label="Foto ${k}">${wthumbs[k] ? `<img src="${esc(wthumbs[k].thumb)}" alt="">` : '<span></span>'}<em>KW ${+k.slice(6)}</em></button>`).join('')}</div>` : '';
+  if (!e) return `<div class="sh"><span>📸 Foto der Woche</span></div><button class="wnone" data-a="wphotoAdd"><span>📸</span><div class="xt"><b>Noch kein Foto diese Woche</b><span>Lade das schönste Foto der Woche hoch</span></div>${svg('right', 18)}</button>${strip}`;
+  loadWph(wk);
+  const c = wphCache[wk], by = M(e.by), rx = e.rx || {}, R = ['❤️', '😂', '😍', '🔥'];
+  const reacts = R.map(x => { const n = Object.values(rx).filter(v => v === x).length, on = rx[me] === x; return `<button class="wr${on ? ' on' : ''}" data-a="wphReact" data-e="${x}">${x} ${n || ''}</button>`; }).join('');
+  return `<div class="sh"><span>📸 Foto der Woche</span><span class="small muted">KW ${+wk.slice(6)}</span></div><section class="wph"><button class="wimg" data-a="wphOpen" data-wk="${wk}">${c ? `<img src="${esc(c.data)}" alt="Foto der Woche">` : '<span class="wload"></span>'}</button><div class="wmeta"><div class="wby">${avatar(by, 30)}<div><b>${esc(e.cap || 'Foto der Woche')}</b><span>von ${esc(by.name)}</span></div>${e.by === me || isParent() ? `<button class="link" data-a="wphotoAdd">Ändern</button>` : ''}</div><div class="wrs">${reacts}</div></div></section>${strip}`;
+}
+function cropTo(img, W, H, q) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const r = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r;
+  c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h); return c.toDataURL('image/jpeg', q);
+}
+function readImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); URL.revokeObjectURL(u); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Bild konnte nicht gelesen werden')); }; im.src = u; }); }
+async function uploadWph(file) {
+  const im = await readImg(file), s = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+  const data = cropTo(im, Math.round(im.naturalWidth * s), Math.round(im.naturalHeight * s), 0.8), thumb = cropTo(im, 200, 240, 0.7);
+  const wk = wphPick.wk, cap = wphPick.cap;
+  const r = await api('/api/wphoto', { wk, by: me, cap, data, thumb });
+  wphCache[wk] = { v: r.v, data }; wthumbs[wk] = { v: r.v, thumb }; try { LS.set('fa_wph', { [wk]: wphCache[wk] }); } catch (x) {}
+  adopt(r.state); renderMain();
+}
+
 // ---------- Jahresrückblick ----------
 const rbYear = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
 const rbFinal = y => { const t = today(); return t >= y + '-12-31'; };
@@ -2289,11 +2671,16 @@ function viewHeute() {
   const now = new Date(), h = now.getHours(), hm = pad(h) + ':' + pad(now.getMinutes()), tod = todOf(h);
   const greet = tod === 'm' ? 'Guten Morgen' : tod === 'n' ? 'Hallo' : 'Guten Abend';
   const ban = holidayBanner(t), info = dayInfo(t);
-  let html = `<div class="top hello"><button class="meav${xmasOn(t) ? ' xhat' : nyOn(t) ? ' nyhat' : ''}" data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}</button><div style="flex:1;min-width:0"><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
+  const hat = hatOf(t), trip = tripNow(t);
+  let html = skyOn() ? skyHead(t, greet, meM, hat) : `<div class="top hello"><button class="meav${hat ? ' hat' : ''}" ${hat ? `data-hat="${hat}"` : ''} data-a="tab" data-tab="ich" aria-label="Mein Profil">${avatar(meM, 54)}${stickerTag(me)}</button><div style="flex:1;min-width:0"><div class="sub">${fmtLong(t)}</div><h1>${greet}, ${esc(meM.name)}!</h1></div>${weatherPill()}</div>`;
   if (ban || info.ph || info.extra) html += `<div class="banner">${svg('sun', 20)}<span>${esc([info.ph, info.extra, ban].filter(Boolean).join(' · '))}</span></div>`;
-  html += bdayBanner(t) + rbBanner(t);
+  html += bdayCards(t) + rbBanner(t);
   if (xmasOn(t)) html += xmasCard(t);
   if (nyOn(t)) html += nyCard(t);
+  if (easterOn(t)) html += easterCard(t);
+  if (hweenOn(t)) html += hweenCard(t);
+  if (schoolOn(t)) html += schoolCard(t);
+  if (trip) html += tripCard(trip, t);
 
   // Dringendes bleibt immer sichtbar: Abholungen und „Kinder rufen“
   const active = pickupCards().replace(/<button class="pk-btn"[\s\S]*?<\/button>/, '');
@@ -2304,6 +2691,7 @@ function viewHeute() {
     const bal = balance(state, me), nextR = state.rewards.filter(r => r.cost > bal).sort((a, b) => a.cost - b.cost)[0];
     const big = me === 'ethan' ? `<button class="kidbig" style="background:#5AB8FF" data-a="newBooking">🚙 Auto</button>` : `<button class="kidbig" data-a="pickupOpen">🚗 Hol mich ab</button>`;
     html += `<div class="kidrow">${active ? '' : big}<button class="kidpts" data-a="tab" data-tab="aufgaben"><span>⭐ Punkte</span><b>${bal}</b>${nextR ? `<em>noch ${nextR.cost - bal} bis „${esc(nextR.title)}“</em>` : ''}</button></div>`;
+    html += streakRow(me);
   }
 
   // Fokus-Karte
@@ -2316,10 +2704,11 @@ function viewHeute() {
   if (it.length) html += `<div class="sh"><span>${lbl}</span><button class="link" data-a="tab" data-tab="kalender">Kalender ›</button></div><section class="glist">${it.slice(0, 4).map(x => `<button class="gr" ${x.e ? `data-a="editEvent" data-id="${x.e.id}" data-date="${x.d}"` : x.b ? `data-a="openBooking" data-id="${x.b.id}"` : 'data-a="go" data-tab="familie" data-s="essen"'}><i class="dot" style="background:${x.dot}"></i><span class="tm">${x.time || 'Heute'}</span><div class="gt"><b>${esc(x.title)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</div></button>`).join('')}</section>`;
 
   if (xmasOn(t)) html += xmasUpcoming(t);
+  html += wphCard(t);
 
   // Helle Kacheln
   const tl = (bg, ic, big, l, a) => `<button class="lt" style="background:${bg}" ${a}><span class="li">${ic}</span><span><b>${big}</b><em>${l}</em></span></button>`;
-  const cd = state.countdowns.filter(c => c.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const cd = state.countdowns.filter(c => c.date >= t && (!trip || c.id !== trip.id)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const cdTile = cd ? tl('#E6F0FF', '⏳', daysLabel(diffDays(t, cd.date)).join(' '), esc(cd.title), `data-a="openCountdown" data-id="${cd.id}"`) : '';
   let tiles = [];
   if (kid) {
@@ -2331,6 +2720,7 @@ function viewHeute() {
     tiles = [tl('#E3F7EE', '✅', tot ? dn + ' / ' + tot : '–', 'Aufgaben', 'data-a="tab" data-tab="aufgaben"'), tl('#EEE9FF', '🛒', String(shop), 'Einkauf', 'data-a="tab" data-tab="einkauf"'), tl('#FFF6CC', '📌', String(visibleNotes().length), 'Zettel', 'data-a="go" data-tab="familie" data-s="pinn"'), cdTile || tl('#FFE1DA', '🍝', state.settings.dinner, 'Abendessen', 'data-a="go" data-tab="familie" data-s="essen"')];
   }
   html += `<div class="lts">${tiles.join('')}</div>`;
+  html += eggLayer(t);
   return html;
 }
 
@@ -2440,6 +2830,7 @@ function viewAemtchen() {
   const cs = choresFor(who, t);
   html += `<section class="card"><div class="card-h"><h2>Aufgaben heute</h2><span class="small muted">${cs.filter(c => isDone(c, t)).length}/${cs.length}</span></div>${cs.length ? cs.map(c => choreBtn(c, t, canTick)).join('') : '<div class="empty">Heute keine Aufgaben – frei!</div>'}</section>`;
 
+  if (wm.role === 'child') html += streakRow(who).replace('data-a="tab" data-tab="aufgaben"', 'data-a="noop"') + badgeGrid(who);
   const myReq = state.requests.filter(q => q.who === who && q.status === 'pending');
   if (!ui.noRewards) html += `<section class="card"><h2>Belohnungen</h2>${myReq.map(q => `<div class="rw" style="background:var(--tagbg)"><div class="rw-top"><b style="font-size:14px">${esc(q.title)}</b><span class="small" style="color:var(--tagfg);font-weight:600">wartet auf Freigabe</span></div></div>`).join('')}${state.rewards.map(r => {
     const ok = bal >= r.cost;
@@ -2470,7 +2861,7 @@ function viewProfil() {
   <button class="btn ghost" data-a="switchUser">Profil wechseln</button></section>
   <section class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h2>Meine Handynummer</h2><div class="small muted" style="margin-top:4px">${state.phones[me] ? esc(state.phones[me]) : 'Noch nicht eingetragen'}${m.role === 'parent' ? ' · für „Ruf mich an“' : ''}</div></div><button class="btn ghost" data-a="phoneEdit">${state.phones[me] ? 'Ändern' : 'Eintragen'}</button></section>
   <section class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h2>Geburtstag</h2><div class="small muted" style="margin-top:4px">${state.birthdays[me] ? fmtLong(state.birthdays[me]) + ' ' + state.birthdays[me].slice(0, 4) : 'Noch nicht eingetragen'}</div></div><button class="btn ghost" data-a="bdayEdit" data-w="${me}">${state.birthdays[me] ? 'Ändern' : 'Eintragen'}</button></section>
-  <section class="card"><h2>Darstellung</h2><div class="seg3">${[['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']].map(([k, l]) => `<button class="${themePref === k ? 'on th' : ''}" data-a="setTheme" data-v="${k}">${l}</button>`).join('')}</div><div class="note">„Automatisch“ folgt dem iPhone: tagsüber bunt, im Dunkelmodus dunkel. Gilt nur für dieses Handy.</div><button class="gr" data-a="xmasToggle" style="border-top:1px solid var(--line);margin-top:4px"><span class="gi" style="background:#E3F7EE">🎄</span><div class="gt"><b>Feiertags-Modus</b><span>Weihnachten (1.–26.12.) & Silvester-Countdown mit Feuerwerk</span></div><em style="background:${LS.get('fa_xmas_off', false) ? 'var(--soft);color:var(--mut)' : '#3DD6A3;color:#1B1B2F'}">${LS.get('fa_xmas_off', false) ? 'Aus' : 'An'}</em></button></section>
+  <section class="card"><h2>Darstellung</h2><div class="seg3">${[['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']].map(([k, l]) => `<button class="${themePref === k ? 'on th' : ''}" data-a="setTheme" data-v="${k}">${l}</button>`).join('')}</div><div class="note">„Automatisch“ folgt dem iPhone: tagsüber bunt, im Dunkelmodus dunkel. Gilt nur für dieses Handy.</div><button class="gr" data-a="xmasToggle" style="border-top:1px solid var(--line);margin-top:4px"><span class="gi" style="background:#E3F7EE">🎄</span><div class="gt"><b>Feiertags-Modus</b><span>Geburtstage, Weihnachten, Silvester, Ostern, Halloween & Schulstart</span></div><em style="background:${LS.get('fa_xmas_off', false) ? 'var(--soft);color:var(--mut)' : '#3DD6A3;color:#1B1B2F'}">${LS.get('fa_xmas_off', false) ? 'Aus' : 'An'}</em></button><button class="gr" data-a="skyToggle" style="border-top:1px solid var(--line)"><span class="gi" style="background:#E3F4FA">🌤️</span><div class="gt"><b>Himmel auf „Heute“</b><span>Zeigt Tageszeit und Wetter oben an</span></div><em style="background:${LS.get('fa_sky_off', false) ? 'var(--soft);color:var(--mut)' : '#3DD6A3;color:#1B1B2F'}">${LS.get('fa_sky_off', false) ? 'Aus' : 'An'}</em></button></section>
   ${isParent() ? `<section class="card"><h2>Fotos der Familie</h2><div class="note">Tippe auf eine Person, um ihr Foto zu setzen.</div><div class="avatars">${MEMBERS.map(x => `<button class="av-item" data-a="pickPhoto" data-w="${x.id}" aria-label="Foto für ${esc(x.name)}">${avatar(x, 46)}<span class="n">${esc(x.name)}</span><span class="st">${photos[x.id] ? 'ändern' : '+ Foto'}</span></button>`).join('')}</div></section>` : ''}
   <section class="card"><h2>Synchronisierung</h2><div class="sync">${svg(DEMO ? 'x' : ui.syncErr ? 'x' : 'check', 16)}<span>${esc(sync)}</span></div>${DEMO ? '' : '<button class="btn ghost" data-a="sync">Jetzt aktualisieren</button>'}</section>
   ${pushCard(standalone)}
@@ -2727,8 +3118,10 @@ function renderMain() {
   if (!me || !M(me)) { app.innerHTML = viewPick(); return; }
   if (!['heute', 'planen', 'aufgaben', 'zuhause', 'ich'].includes(ui.tab)) route(ui.tab, ui.sub);
   const v = { heute: viewHeute, planen: viewPlanen, aufgaben: viewAufgaben, zuhause: viewZuhause, ich: viewIch }[ui.tab] || viewHeute;
-  app.innerHTML = `${snowLayer()}<main class="page">${v()}</main>${nav()}`;
+  applyTheme(); applyLook();
+  app.innerHTML = `${decoLayer()}<main class="page">${v()}</main>${nav()}`;
   renderCallOv();
+  queueBadgeCheck();
 }
 
 let toastT;
@@ -3053,6 +3446,46 @@ const A = {
   nyCdClose() { nyCdClosed = true; nyOverlay(''); },
   nyClose() { nyOverlay(''); confetti(); setTimeout(maybeAutoStory, 900); },
   nyProst() { const y = today().slice(0, 4); if (LS.get('fa_prost_' + y, false)) return; LS.set('fa_prost_' + y, true); dispatch('prost', { y }); const b = document.querySelector('.nyprost'); if (b) { b.textContent = 'Prost gesendet! 🥂'; b.disabled = true; } confetti(); },
+  greetSend(d) {
+    const el = document.getElementById('f-greet-' + d.w), text = el ? el.value.trim() : '';
+    if (!text) return toast('Schreib zuerst einen Gruß.');
+    dispatch('greetAdd', { id: uid(), to: d.w, by: me, text, y: today().slice(0, 4), at: new Date().toISOString() }); confetti(); toast('💌 Gruß geschickt!');
+  },
+  greetDel(d) { if (confirm('Gruß löschen?')) dispatch('greetDel', { id: d.id }); },
+  eggFind(d) {
+    const t = today(), y = t.slice(0, 4), i = +d.i, key = y + '|' + me, mask = ((state.eggs || {})[key] || 0) | (1 << i);
+    dispatch('eggFound', { who: me, y, i });
+    const n = [0, 1, 2, 3, 4].filter(k => mask & (1 << k)).length;
+    if (n === 5) { confetti(); toast(M(me).role === 'child' ? '🎉 Alle Eier gefunden! +25 Punkte' : '🎉 Alle Eier gefunden!'); } else toast('🥚 Gefunden! Noch ' + (5 - n));
+  },
+  lookSet(d) {
+    const L = Object.assign({}, lookOf(me)); L[d.k] = d.k === 'p' ? +d.v : d.v;
+    dispatch('lookSet', { who: me, c: L.c || '', st: L.st || '', p: L.p || 0 });
+  },
+  lvlClose() { nyOverlay(''); confetti(); },
+  wphotoAdd() {
+    const wk = isoWeek(today()), e = (state.wph || {})[wk];
+    if (e && e.by !== me && !isParent()) return toast(M(e.by).name + ' hat das Foto dieser Woche schon ausgesucht.');
+    openSheet(`<h2>📸 Foto der Woche</h2><div class="note">Das schönste Foto der Woche – alle sehen es auf „Heute“.</div><label class="fld">Was ist drauf? (optional)<input id="f-wcap" maxlength="60" value="${esc(e && e.by === me ? e.cap || '' : '')}" placeholder="z.B. Schlittenfahren 🛷"></label><button class="btn-big" data-a="wphotoPick">Foto auswählen</button>${e && (e.by === me || isParent()) ? `<button class="btn-big danger" data-a="wphotoDel">Foto entfernen</button>` : ''}`);
+  },
+  wphotoPick() { wphPick = { wk: isoWeek(today()), cap: val('f-wcap').trim() }; photoTarget = 'wk'; closeSheet(); const inp = document.getElementById('photo-input'); inp.value = ''; inp.click(); },
+  async wphotoDel() {
+    if (!confirm('Foto der Woche entfernen?')) return; closeSheet();
+    try { const r = await api('/api/wphoto', { wk: isoWeek(today()), by: me, data: '' }); adopt(r.state); renderMain(); toast('Entfernt.'); } catch (e) { toast('Hat nicht geklappt.'); }
+  },
+  wphReact(d) { dispatch('wphotoReact', { wk: isoWeek(today()), who: me, e: d.e }); },
+  wphOpen(d) {
+    const e = (state.wph || {})[d.wk]; if (!e) return;
+    const c = wphCache[d.wk], th = wthumbs[d.wk];
+    openSheet(`<h2>${esc(e.cap || 'Foto der Woche')}</h2><div class="note">KW ${+d.wk.slice(6)} · von ${esc(M(e.by).name)}</div><img id="wphview" data-wk="${d.wk}" class="wfull" src="${esc(c ? c.data : th ? th.thumb : '')}" alt="">`);
+    if (!c) loadWph(d.wk);
+  },
+  async tripEdit(d) {
+    const c = state.countdowns.find(x => x.id === d.id); if (!c) return;
+    openSheet(`<h2>✈️ Reise: ${esc(c.title)}</h2><div class="note">Ab ${fmtLong(c.date)} – mit Rückreise, Ziel und Flug wird daraus der Urlaubs-Modus.</div>${tripFields(Object.assign({}, c, { to: c.to || addDays(c.date, 7) })).replace('<details class="tripf"', '<details class="tripf" open')}<button class="btn-big" data-a="tripSave" data-id="${c.id}">Speichern</button>`);
+  },
+  async tripSave(d) { const c = state.countdowns.find(x => x.id === d.id); if (!c) return; toast('Speichere …'); if (await saveTrip(c.id, c.date)) { closeSheet(); toast('Reise gespeichert.'); } },
+  skyToggle() { LS.set('fa_sky_off', !LS.get('fa_sky_off', false)); renderMain(); },
   xmasToggle() { LS.set('fa_xmas_off', !LS.get('fa_xmas_off', false)); renderMain(); },
   rbOpen() { LS.set('fa_rb_' + rbYear(), true); openStory(); },
   rbClose() { story = null; renderStory(); },
@@ -3184,18 +3617,21 @@ const A = {
   saveCar() { const n = val('f-title').trim(); if (!n) return toast('Bitte einen Namen eingeben.'); dispatch('addCar', { id: uid(), name: n }); closeSheet(); },
   delCar(d) { if (confirm('Dieses Auto und seine Reservierungen löschen?')) dispatch('deleteCar', { id: d.id }); },
   newCountdown() {
-    openSheet(`<h2>Neuer Countdown</h2><label class="fld">Worauf freut ihr euch?<input id="f-title" maxlength="40" placeholder="z.B. Dubai!"></label><label class="fld">Datum<input id="f-date" type="date" value="${addDays(today(), 30)}"></label><div class="note">Alle sehen den Countdown auf der Startseite. Mit Mitteilungen kommt eine Erinnerung 100, 30, 7 und 1 Tag vorher.</div><button class="btn-big" data-a="saveCountdown">Speichern</button>`);
+    openSheet(`<h2>Neuer Countdown</h2><label class="fld">Worauf freut ihr euch?<input id="f-title" maxlength="40" placeholder="z.B. Dubai!"></label><label class="fld">Datum<input id="f-date" type="date" value="${addDays(today(), 30)}"></label>${tripFields()}<div class="note">Alle sehen den Countdown auf der Startseite. Mit Mitteilungen kommt eine Erinnerung 100, 30, 7 und 1 Tag vorher.</div><button class="btn-big" data-a="saveCountdown">Speichern</button>`);
   },
-  saveCountdown() {
+  async saveCountdown() {
     const title = val('f-title').trim(), date = val('f-date');
     if (!title) return toast('Bitte einen Titel eingeben.');
     if (!date || date < today()) return toast('Bitte ein Datum in der Zukunft wählen.');
-    dispatch('addCountdown', { id: uid(), title, date, by: me }); closeSheet();
+    const to = val('f-to'); if (to && to < date) return toast('Die Rückreise muss nach dem Start liegen.');
+    const id = uid(); dispatch('addCountdown', { id, title, date, by: me });
+    if (to || val('f-dest').trim() || val('f-flight').trim()) await saveTrip(id, date);
+    closeSheet();
   },
   openCountdown(d) {
     const c = state.countdowns.find(c => c.id === d.id); if (!c) return;
     const n = diffDays(today(), c.date);
-    openSheet(`<h2>${esc(c.title)}</h2><div class="note" style="font-size:15px">${fmtLong(c.date)} ${pd(c.date).getFullYear()} · ${n === 0 ? 'heute!' : 'noch ' + n + (n === 1 ? ' Tag' : ' Tage')}${c.by ? '<br>Eingetragen von ' + esc(M(c.by).name) : ''}</div><button class="btn-big" data-a="openPack" data-id="${c.id}">${svg('bag', 18)} Packliste öffnen</button><button class="btn-big danger" data-a="delCountdown" data-id="${c.id}">Countdown löschen</button>`);
+    openSheet(`<h2>${esc(c.title)}</h2><div class="note" style="font-size:15px">${fmtLong(c.date)} ${pd(c.date).getFullYear()} · ${n === 0 ? 'heute!' : 'noch ' + n + (n === 1 ? ' Tag' : ' Tage')}${c.by ? '<br>Eingetragen von ' + esc(M(c.by).name) : ''}</div>${c.to ? `<div class="note">✈️ Reise bis ${fmtLong(c.to)}${c.place ? ' · ' + esc(c.place) : ''}${c.flight ? '<br>' + esc(c.flight) : ''}</div>` : ''}<button class="btn-big" data-a="openPack" data-id="${c.id}">${svg('bag', 18)} Packliste öffnen</button><button class="btn-big ghost" data-a="tripEdit" data-id="${c.id}">✈️ ${c.to ? 'Reise bearbeiten' : 'Als Reise einrichten'}</button><button class="btn-big danger" data-a="delCountdown" data-id="${c.id}">Countdown löschen</button>`);
   },
   openPack(d) { closeSheet(); ui.tab = 'planen'; ui.seg.planen = 'pack'; ui.sub = ''; ui.packList = d.id; renderMain(); window.scrollTo(0, 0); },
   delCountdown(d) { if (!confirm('Countdown löschen?')) return; dispatch('deleteCountdown', { id: d.id }); closeSheet(); },
@@ -3349,6 +3785,7 @@ document.addEventListener('click', ev => {
 document.getElementById('photo-input').addEventListener('change', async ev => {
   const f = ev.target.files && ev.target.files[0];
   if (!f || !photoTarget) return;
+  if (photoTarget === 'wk') { photoTarget = null; toast('Foto wird hochgeladen …'); try { await uploadWph(f); toast('📸 Foto der Woche ist da!'); confetti(); } catch (e) { toast('Hat nicht geklappt: ' + (e.message || e)); } return; }
   toast('Foto wird gespeichert …');
   try { const data = await resizePhoto(f); await savePhoto(photoTarget, data); toast('Foto gespeichert.'); }
   catch (e) { toast('Hat nicht geklappt: ' + (e.message || e)); }
